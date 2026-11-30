@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://cegn1sshtp3mi"]
+
+[ext_resource type="Script" uid="uid://48p3q74ratmv" path="res://MainMenu/main_menu.gd" id="1_otibh"]
+
+[node name="root" type="Control" unique_id=662904117]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_otibh")
+
+[node name="Background" type="ColorRect" parent="." unique_id=970397215]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0627451, 0.08235294, 0.12156863, 1)
+
+[node name="MenuCenter" type="CenterContainer" parent="." unique_id=802523976]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuLayout" type="VBoxContainer" parent="MenuCenter" unique_id=171204071]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="MenuCenter/MenuLayout" unique_id=1442284396]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.92941177, 0.9607843, 1)
+theme_override_font_sizes/font_size = 42
+text = "PyKappa"
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="MenuCenter/MenuLayout" unique_id=925387832]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+disabled = true
+text = "Start"
+
+[node name="OptionsButton" type="Button" parent="MenuCenter/MenuLayout" unique_id=286974126]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+tooltip_text = "Options are not available yet."
+disabled = true
+text = "Options"
+
+[node name="QuitButton" type="Button" parent="MenuCenter/MenuLayout" unique_id=624602300]
+custom_minimum_size = Vector2(240, 48)
+layout_mode = 2
+text = "Quit"
+
+[node name="DesktopCameraRig" type="Node2D" parent="." unique_id=1121819942]
+
+[node name="Camera2D" type="Camera2D" parent="DesktopCameraRig" unique_id=562771204]
