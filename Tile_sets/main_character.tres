@@ -1,0 +1,58 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://c2gxo456iqjt1"]
+
+[ext_resource type="Texture2D" uid="uid://cwe6icuiupk72" path="res://Sprites/Character_Sprites/mago_spritesheet.png" id="1_loemd"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_loemd"]
+atlas = ExtResource("1_loemd")
+region = Rect2(0, 0, 16, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lbnrq"]
+atlas = ExtResource("1_loemd")
+region = Rect2(0, 0, 16, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wkm3j"]
+atlas = ExtResource("1_loemd")
+region = Rect2(16, 0, 16, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mj6fd"]
+atlas = ExtResource("1_loemd")
+region = Rect2(32, 0, 16, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_a2ei2"]
+atlas = ExtResource("1_loemd")
+region = Rect2(48, 0, 16, 20)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_oq7mn"]
+atlas = ExtResource("1_loemd")
+region = Rect2(64, 0, 16, 20)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_loemd")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lbnrq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wkm3j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mj6fd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a2ei2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_oq7mn")
+}],
+"loop": 1,
+"name": &"walking",
+"speed": 24.0
+}]

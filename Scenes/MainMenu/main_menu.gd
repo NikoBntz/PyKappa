@@ -1,11 +1,11 @@
 extends Control
 
-const ESTUARY_NIGHT := Color("#173239")
-const BRACKISH_WATER := Color("#355E59")
-const MOON_FOG := Color("#A5BDB1")
-const SHELL_IVORY := Color("#E7E1D2")
-const LANTERN_AMBER := Color("#D1A15E")
-const MENU_FONT := preload("res://MainMenu/AlegreyaSans-Regular.ttf")
+const BLACK := Color("#000000")
+const DARK_GRAY := Color("#202020")
+const MID_GRAY := Color("#666666")
+const LIGHT_GRAY := Color("#B8B8B8")
+const WHITE := Color("#FFFFFF")
+const MENU_FONT := preload("res://Scenes/MainMenu/AlegreyaSans-Regular.ttf")
 
 @onready var start_button: Button = $MenuLayout/StartButton
 @onready var options_button: Button = $MenuLayout/OptionsButton
@@ -40,14 +40,14 @@ func _style_buttons() -> void:
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		button.add_theme_font_override("font", MENU_FONT)
 		button.add_theme_font_size_override("font_size", 22)
-		button.add_theme_color_override("font_color", SHELL_IVORY)
-		button.add_theme_color_override("font_hover_color", SHELL_IVORY)
-		button.add_theme_color_override("font_pressed_color", LANTERN_AMBER)
-		button.add_theme_color_override("font_disabled_color", MOON_FOG)
+		button.add_theme_color_override("font_color", WHITE)
+		button.add_theme_color_override("font_hover_color", WHITE)
+		button.add_theme_color_override("font_pressed_color", WHITE)
+		button.add_theme_color_override("font_disabled_color", LIGHT_GRAY)
 
 		var normal := StyleBoxFlat.new()
-		normal.bg_color = Color("#24413A")
-		normal.border_color = Color("#6B8C7F")
+		normal.bg_color = DARK_GRAY
+		normal.border_color = MID_GRAY
 		normal.set_border_width_all(1)
 		normal.set_corner_radius_all(2)
 		normal.content_margin_left = 20.0
@@ -57,23 +57,23 @@ func _style_buttons() -> void:
 		button.add_theme_stylebox_override("normal", normal)
 
 		var hover := normal.duplicate() as StyleBoxFlat
-		hover.bg_color = BRACKISH_WATER
-		hover.border_color = LANTERN_AMBER
+		hover.bg_color = MID_GRAY
+		hover.border_color = WHITE
 		button.add_theme_stylebox_override("hover", hover)
 
 		var pressed := normal.duplicate() as StyleBoxFlat
-		pressed.bg_color = ESTUARY_NIGHT
-		pressed.border_color = LANTERN_AMBER
+		pressed.bg_color = BLACK
+		pressed.border_color = WHITE
 		button.add_theme_stylebox_override("pressed", pressed)
 
 		var disabled := normal.duplicate() as StyleBoxFlat
-		disabled.bg_color = Color("#1C3437")
-		disabled.border_color = Color("#49675E")
+		disabled.bg_color = Color("#303030")
+		disabled.border_color = Color("#707070")
 		button.add_theme_stylebox_override("disabled", disabled)
 
 		var focus := StyleBoxFlat.new()
 		focus.draw_center = false
-		focus.border_color = LANTERN_AMBER
+		focus.border_color = WHITE
 		focus.set_border_width_all(2)
 		focus.set_corner_radius_all(2)
 		button.add_theme_stylebox_override("focus", focus)

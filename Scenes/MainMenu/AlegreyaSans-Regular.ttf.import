@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://b8dir670lejep"
-path="res://.godot/imported/AlegreyaSans-Bold.ttf-3b232ae3868aaf474508cd285762f0c7.fontdata"
+uid="uid://co7khwc6xcr6r"
+path="res://.godot/imported/AlegreyaSans-Regular.ttf-99bc3c4a93cc4cd8f88c4a543d9ea428.fontdata"
 
 [deps]
 
-source_file="res://MainMenu/AlegreyaSans-Bold.ttf"
-dest_files=["res://.godot/imported/AlegreyaSans-Bold.ttf-3b232ae3868aaf474508cd285762f0c7.fontdata"]
+source_file="res://Scenes/MainMenu/AlegreyaSans-Regular.ttf"
+dest_files=["res://.godot/imported/AlegreyaSans-Regular.ttf-99bc3c4a93cc4cd8f88c4a543d9ea428.fontdata"]
 
 [params]
 
