@@ -44,8 +44,6 @@ text = "El Tintín"
 
 [node name="StartButton" type="Button" parent="MenuLayout" unique_id=925387832]
 layout_mode = 2
-tooltip_text = "La partida aún no está disponible."
-disabled = true
 text = "Comenzar"
 alignment = 0
 
