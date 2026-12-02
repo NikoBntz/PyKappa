@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://dtbdyp7vc652g"]
+
+[ext_resource type="PackedScene" uid="uid://cvolr36nf3r56" path="res://scenes/Main_character/main_character.tscn" id="1_qxfds"]
+[ext_resource type="PackedScene" uid="uid://cd4to4qyo8x86" path="res://scenes/City/city.tscn" id="2_qikps"]
+[ext_resource type="Script" uid="uid://bhexx6mj1xv3q" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_2d.gd" id="3_bfxw3"]
+[ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4_7dfdq"]
+[ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_7dfdq"]
+
+[sub_resource type="Resource" id="Resource_bfxw3"]
+script = ExtResource("4_7dfdq")
+
+[node name="Game" type="Node2D" unique_id=628683412]
+
+[node name="City" parent="." unique_id=1828329687 instance=ExtResource("2_qikps")]
+
+[node name="Main_Character" parent="." unique_id=536268459 instance=ExtResource("1_qxfds")]
+
+[node name="PhantomCamera2D" type="Node2D" parent="." unique_id=1743899207 node_paths=PackedStringArray("follow_target")]
+top_level = true
+script = ExtResource("3_bfxw3")
+follow_mode = 1
+follow_target = NodePath("../Main_Character")
+zoom = Vector2(1.2, 1.2)
+tween_resource = SubResource("Resource_bfxw3")
+metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1968311431]
+top_level = true
+zoom = Vector2(1.2, 1.2)
+
+[node name="PhantomCameraHost" type="Node" parent="Camera2D" unique_id=825311816]
+process_priority = 300
+process_physics_priority = 300
+script = ExtResource("5_7dfdq")
+metadata/_custom_type_script = "uid://bd046eokvcnu2"
