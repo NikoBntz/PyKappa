@@ -14,6 +14,10 @@ config/name="PyKappa"
 run/main_scene="uid://cegn1sshtp3mi"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+PhantomCameraManager="*uid://duq6jhf6unyis"
+
 [display]
 
 window/size/viewport_width=480
@@ -24,6 +28,10 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/scale_mode="integer"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/phantom_camera/plugin.cfg")
 
 [physics]
 

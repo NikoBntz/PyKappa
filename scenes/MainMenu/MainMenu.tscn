@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://cegn1sshtp3mi"]
+
+[ext_resource type="Script" uid="uid://48p3q74ratmv" path="res://scenes/MainMenu/main_menu.gd" id="1_otibh"]
+[ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="2_bold"]
+[ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="3_gwiro"]
+
+[node name="root" type="Control" unique_id=662904117]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_otibh")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1862818647]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="MenuLayout" type="VBoxContainer" parent="." unique_id=387271168]
+custom_minimum_size = Vector2(420, 360)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 72.0
+offset_top = -180.0
+offset_right = 492.0
+offset_bottom = 180.0
+grow_vertical = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="MenuLayout" unique_id=1442284396]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_bold")
+theme_override_font_sizes/font_size = 58
+text = "El Tintín"
+
+[node name="StartButton" type="Button" parent="MenuLayout" unique_id=925387832]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_gwiro")
+text = "Comenzar"
+alignment = 0
+
+[node name="OptionsButton" type="Button" parent="MenuLayout" unique_id=286974126]
+layout_mode = 2
+tooltip_text = "Las opciones aún no están disponibles."
+theme_override_fonts/font = ExtResource("3_gwiro")
+disabled = true
+text = "Opciones"
+alignment = 0
+
+[node name="QuitButton" type="Button" parent="MenuLayout" unique_id=624602300]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_gwiro")
+text = "Salir"
+alignment = 0
+
+[node name="DesktopCameraRig" type="Node2D" parent="." unique_id=1121819942]
+
+[node name="Camera2D" type="Camera2D" parent="DesktopCameraRig" unique_id=562771204]

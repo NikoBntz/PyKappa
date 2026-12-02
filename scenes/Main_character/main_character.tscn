@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://cvolr36nf3r56"]
+
+[ext_resource type="Script" uid="uid://cc05h4hsklmoo" path="res://scenes/Main_character/main_character.gd" id="1_oi8wb"]
+[ext_resource type="SpriteFrames" uid="uid://c2gxo456iqjt1" path="res://tile_sets/main_character.tres" id="1_vob7u"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_03xeo"]
+size = Vector2(16, 22.5)
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=536268459]
+script = ExtResource("1_oi8wb")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=129675581]
+position = Vector2(0, 1.5)
+scale = Vector2(1.2, 1.2)
+shape = SubResource("RectangleShape2D_03xeo")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=248779975]
+scale = Vector2(1.1, 1.1)
+sprite_frames = ExtResource("1_vob7u")
+animation = &"idle_back"
+frame_progress = 0.6082358
