@@ -1,6 +1,6 @@
 [gd_resource type="TileSet" format=3 uid="uid://cqy0h5jp6ao4h"]
 
-[ext_resource type="Texture2D" uid="uid://gplrx52uq55" path="res://Sprites/Map_Sprites/tilemap.png" id="1_d58rs"]
+[ext_resource type="Texture2D" uid="uid://bd7ysxsapj0e7" path="res://Sprites/Map_Sprites/exterio_tile_map.png" id="1_d58rs"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_igy77"]
 texture = ExtResource("1_d58rs")
@@ -164,4 +164,6 @@ texture = ExtResource("1_d58rs")
 8:15/0 = 0
 
 [resource]
+physics_layer_0/collision_layer = 0
+physics_layer_0/collision_mask = 0
 sources/1 = SubResource("TileSetAtlasSource_igy77")
