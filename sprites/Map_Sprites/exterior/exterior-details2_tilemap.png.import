@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1fnmegwvmft0"
-path="res://.godot/imported/Unarmed_Idle_full_spritesheet.png-39a0b41a654a4e25483aeef1ccbcebb4.ctex"
+uid="uid://dtmyadvgu8nq5"
+path="res://.godot/imported/exterior-details2_tilemap.png-f3c47642f71e591fe36f64ab9791259c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Character_Sprites/Unarmed_Idle_full_spritesheet.png"
-dest_files=["res://.godot/imported/Unarmed_Idle_full_spritesheet.png-39a0b41a654a4e25483aeef1ccbcebb4.ctex"]
+source_file="res://sprites/Map_Sprites/exterior/exterior-details2_tilemap.png"
+dest_files=["res://.godot/imported/exterior-details2_tilemap.png-f3c47642f71e591fe36f64ab9791259c.ctex"]
 
 [params]
 

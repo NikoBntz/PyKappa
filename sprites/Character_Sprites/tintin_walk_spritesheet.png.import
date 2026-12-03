@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cgyst3lk1nxeg"
-path="res://.godot/imported/Unarmed_Walk_full_spritesheet.png-1e7e6a7c50b12b44701c005e73e0dffd.ctex"
+uid="uid://c7rbwnxwjvwsm"
+path="res://.godot/imported/tintin_walk_spritesheet.png-cf91cfbd90e502d8cc180d6bb24912d3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Character_Sprites/Unarmed_Walk_full_spritesheet.png"
-dest_files=["res://.godot/imported/Unarmed_Walk_full_spritesheet.png-1e7e6a7c50b12b44701c005e73e0dffd.ctex"]
+source_file="res://sprites/Character_Sprites/tintin_walk_spritesheet.png"
+dest_files=["res://.godot/imported/tintin_walk_spritesheet.png-cf91cfbd90e502d8cc180d6bb24912d3.ctex"]
 
 [params]
 

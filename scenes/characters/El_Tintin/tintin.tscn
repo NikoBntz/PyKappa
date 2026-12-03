@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b4j5hhu6bax6w"]
 
-[ext_resource type="Script" uid="uid://dylrwv7ctva43" path="res://scenes/El_Tintin/tintin.gd" id="1_irri2"]
+[ext_resource type="Script" uid="uid://dylrwv7ctva43" path="res://scenes/characters/El_Tintin/tintin.gd" id="1_irri2"]
 [ext_resource type="SpriteFrames" uid="uid://2aab5c50yp2" path="res://tile_sets/el_tintin.tres" id="1_tbv8u"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a5p81"]

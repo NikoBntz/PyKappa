@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckdn60nq37h66"
-path="res://.godot/imported/orc1_idle_full.png-801f4a2e5ee2d775d2b4f377df73cde9.ctex"
+uid="uid://cx1kigul70ks1"
+path="res://.godot/imported/exterior-details_tilemap.png-29b52a41861ac1b57aae3183a1e8c7a3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Character_Sprites/orc1_idle_full.png"
-dest_files=["res://.godot/imported/orc1_idle_full.png-801f4a2e5ee2d775d2b4f377df73cde9.ctex"]
+source_file="res://sprites/Map_Sprites/exterior/exterior-details_tilemap.png"
+dest_files=["res://.godot/imported/exterior-details_tilemap.png-29b52a41861ac1b57aae3183a1e8c7a3.ctex"]
 
 [params]
 

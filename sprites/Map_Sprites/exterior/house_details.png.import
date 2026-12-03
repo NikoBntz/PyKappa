@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cw674u5jkn1ys"
-path="res://.godot/imported/interior3_tilemap.png-d23aafce0359e7d8e53a8860a166bfe5.ctex"
+uid="uid://c087l21370751"
+path="res://.godot/imported/house_details.png-fcb1b1373c37dae6de4fb1b371426317.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Map_Sprites/interior3_tilemap.png"
-dest_files=["res://.godot/imported/interior3_tilemap.png-d23aafce0359e7d8e53a8860a166bfe5.ctex"]
+source_file="res://sprites/Map_Sprites/exterior/house_details.png"
+dest_files=["res://.godot/imported/house_details.png-fcb1b1373c37dae6de4fb1b371426317.ctex"]
 
 [params]
 

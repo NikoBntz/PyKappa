@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c11nccbt4mt1k"
-path="res://.godot/imported/Smoke_animation.png-e1703533c63977c2876a6036de18de65.ctex"
+uid="uid://ckdn60nq37h66"
+path="res://.godot/imported/tintin_spritesheet.png-e857ea799ddb186f9aecafdde80ec1ea.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Map_Sprites/Smoke_animation.png"
-dest_files=["res://.godot/imported/Smoke_animation.png-e1703533c63977c2876a6036de18de65.ctex"]
+source_file="res://sprites/Character_Sprites/tintin_spritesheet.png"
+dest_files=["res://.godot/imported/tintin_spritesheet.png-e857ea799ddb186f9aecafdde80ec1ea.ctex"]
 
 [params]
 
