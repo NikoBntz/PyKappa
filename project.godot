@@ -33,6 +33,12 @@ window/stretch/scale_mode="integer"
 
 enabled=PackedStringArray("res://addons/phantom_camera/plugin.cfg")
 
+[layer_names]
+
+2d_physics/layer_1="solid"
+2d_physics/layer_2="events"
+2d_physics/layer_3="player"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"
