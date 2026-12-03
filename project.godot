@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="PyKappa"
-run/main_scene="uid://cegn1sshtp3mi"
+run/main_scene="uid://6sucbggxol7g"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]

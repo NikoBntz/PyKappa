@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="TintinGameplayConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://resources/gameplay/gameplay_config.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/gameplay/defenses/guitar.tres" id="2"]
+[ext_resource type="Resource" path="res://resources/gameplay/defenses/mirror.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/gameplay/defenses/rice_seeds.tres" id="4"]
+
+[resource]
+script = ExtResource("1")
+random_seed = 417317
+dawn_duration_seconds = 720.0
+wave_interval_seconds = 30.0
+stalking_delay_min_seconds = 5.0
+stalking_delay_max_seconds = 12.0
+retreat_duration_seconds = 3.0
+distant_whistle_interval_seconds = 12.0
+close_whistle_interval_seconds = 4.0
+distant_whistle_volume_db = -26.0
+close_whistle_volume_db = -10.0
+decoy_whistle_volume_db = -4.0
+whistle_duration_seconds = 0.9
+whistle_frequency_hz = 850.0
+whistle_vibrato_hz = 5.0
+whistle_vibrato_depth_hz = 32.0
+whistle_wave_amplitude = 0.25
+whistle_fundamental_mix = 0.85
+whistle_harmonic_mix = 0.15
+initial_stalking = 60.0
+maximum_stalking = 100.0
+initial_charm = 0.0
+maximum_charm = 100.0
+decoy_chance = 0.2
+aggression_start_wave = 3
+wave_three_aggression_chance = 0.35
+whistle_charm = 10.0
+reinforce_stalking = 10.0
+attack_charm = 20.0
+unprotected_attack_charm_bonus = 30.0
+steady_resolve_reduction_per_level = 5.0
+whistle_accuracy_base = 55.0
+whistle_accuracy_per_woods_ear_level = 15.0
+whistle_accuracy_max = 95.0
+repels_to_victory = 3
+whistle_action_weight = 1.0
+reinforce_action_weight = 1.0
+attack_action_weight = 1.0
+defense_definitions = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
