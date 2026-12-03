@@ -10,5 +10,4 @@
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1842020623]
 sprite_frames = ExtResource("1_tbv8u")
-animation = &"new_animation"
-frame_progress = 0.717696
+animation = &"walk_right"
