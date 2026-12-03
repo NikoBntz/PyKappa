@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4_7dfdq"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_7dfdq"]
 [ext_resource type="Script" uid="uid://ccn7ofraywugu" path="res://scenes/Game/game.gd" id="6_game"]
+[ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/old_man/old_man.tscn" id="6_t5wam"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7dfdq"]
 size = Vector2(19, 48)
@@ -39,6 +40,9 @@ follow_target = NodePath("../Main_Character")
 zoom = Vector2(1.2, 1.2)
 tween_resource = SubResource("Resource_bfxw3")
 metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
+
+[node name="OldMan" parent="." unique_id=466711567 instance=ExtResource("6_t5wam")]
+position = Vector2(659, -38)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1968311431]
 physics_interpolation_mode = 1
