@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bko40gl5os51b"]
+
+[ext_resource type="SpriteFrames" uid="uid://bki8se855flj2" path="res://tile_sets/old_man.tres" id="1_w8crs"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5rlfh"]
+size = Vector2(13, 11)
+
+[node name="OldMan" type="CharacterBody2D" unique_id=466711567]
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=319216747]
+position = Vector2(-0.5, 6.5)
+shape = SubResource("RectangleShape2D_5rlfh")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1257668477]
+sprite_frames = ExtResource("1_w8crs")
+frame_progress = 0.2798286
