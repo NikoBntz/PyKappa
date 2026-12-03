@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bd7ysxsapj0e7"
-path="res://.godot/imported/exterior_tilemap.png-3a7827499196650a70d8ae62a62e239b.ctex"
+uid="uid://1fnmegwvmft0"
+path="res://.godot/imported/MainCharacter_spritesheet.png-b1d8f572bc0518b9dfbef1942420faf1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Map_Sprites/exterior_tilemap.png"
-dest_files=["res://.godot/imported/exterior_tilemap.png-3a7827499196650a70d8ae62a62e239b.ctex"]
+source_file="res://sprites/Character_Sprites/MainCharacter_spritesheet.png"
+dest_files=["res://.godot/imported/MainCharacter_spritesheet.png-b1d8f572bc0518b9dfbef1942420faf1.ctex"]
 
 [params]
 

@@ -1,8 +1,8 @@
 [gd_resource type="TileSet" format=3 uid="uid://bddxjhe82iywe"]
 
-[ext_resource type="Texture2D" uid="uid://0re5uky04nll" path="res://sprites/Map_Sprites/interior2_tilemap.png" id="1_rcpf4"]
-[ext_resource type="Texture2D" uid="uid://cw674u5jkn1ys" path="res://sprites/Map_Sprites/interior3_tilemap.png" id="2_ehqu5"]
-[ext_resource type="Texture2D" uid="uid://ct07do6qibhh0" path="res://sprites/Map_Sprites/interior_tilemap.png" id="3_xk46m"]
+[ext_resource type="Texture2D" uid="uid://0re5uky04nll" path="res://sprites/Map_Sprites/interior/interior2_tilemap.png" id="1_rcpf4"]
+[ext_resource type="Texture2D" uid="uid://cw674u5jkn1ys" path="res://sprites/Map_Sprites/interior/interior3_tilemap.png" id="2_ehqu5"]
+[ext_resource type="Texture2D" uid="uid://ct07do6qibhh0" path="res://sprites/Map_Sprites/interior/interior_tilemap.png" id="3_xk46m"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cgt0o"]
 texture = ExtResource("1_rcpf4")

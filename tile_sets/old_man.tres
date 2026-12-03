@@ -1,6 +1,6 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://bki8se855flj2"]
 
-[ext_resource type="Texture2D" uid="uid://xceh0h7h6x8t" path="res://sprites/Character_Sprites/Unarmed_Idle_with_shadow.png" id="1_5rlfh"]
+[ext_resource type="Texture2D" uid="uid://xceh0h7h6x8t" path="res://sprites/Character_Sprites/OldMan_spritesheet.png" id="1_5rlfh"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_cpwph"]
 atlas = ExtResource("1_5rlfh")

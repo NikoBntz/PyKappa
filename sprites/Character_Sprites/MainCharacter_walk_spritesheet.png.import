@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c087l21370751"
-path="res://.godot/imported/house_details.png-aa27b8aa48a63c056a8e3d7ff5105ce3.ctex"
+uid="uid://cgyst3lk1nxeg"
+path="res://.godot/imported/MainCharacter_walk_spritesheet.png-58178e01142a54e63dad8272354822ca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Map_Sprites/house_details.png"
-dest_files=["res://.godot/imported/house_details.png-aa27b8aa48a63c056a8e3d7ff5105ce3.ctex"]
+source_file="res://sprites/Character_Sprites/MainCharacter_walk_spritesheet.png"
+dest_files=["res://.godot/imported/MainCharacter_walk_spritesheet.png-58178e01142a54e63dad8272354822ca.ctex"]
 
 [params]
 

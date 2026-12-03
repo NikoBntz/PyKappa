@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xceh0h7h6x8t"
-path="res://.godot/imported/Unarmed_Idle_with_shadow.png-c89944625500b010e0324dab3419ef98.ctex"
+uid="uid://deetrchm5ylkr"
+path="res://.godot/imported/SuperRetroWorld_Farming_Tileset.png-a561db60fb4560d32608bb740190176b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Character_Sprites/Unarmed_Idle_with_shadow.png"
-dest_files=["res://.godot/imported/Unarmed_Idle_with_shadow.png-c89944625500b010e0324dab3419ef98.ctex"]
+source_file="res://sprites/Map_Sprites/exterior/SuperRetroWorld_Farming_Tileset.png"
+dest_files=["res://.godot/imported/SuperRetroWorld_Farming_Tileset.png-a561db60fb4560d32608bb740190176b.ctex"]
 
 [params]
 

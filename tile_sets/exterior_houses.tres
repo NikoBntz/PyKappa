@@ -1,10 +1,10 @@
 [gd_resource type="TileSet" format=3 uid="uid://gis6k7frwjbr"]
 
-[ext_resource type="Texture2D" uid="uid://cd6mm4amgifmh" path="res://sprites/Map_Sprites/Doors_windows_animation.png" id="2_81auo"]
-[ext_resource type="Texture2D" uid="uid://c087l21370751" path="res://sprites/Map_Sprites/house_details.png" id="5_gmjky"]
-[ext_resource type="Texture2D" uid="uid://bswf25yaehgvf" path="res://sprites/Map_Sprites/exterior2_tilemap.png" id="5_tsdif"]
-[ext_resource type="Texture2D" uid="uid://c11nccbt4mt1k" path="res://sprites/Map_Sprites/Smoke_animation.png" id="6_mmjf4"]
-[ext_resource type="Texture2D" uid="uid://deetrchm5ylkr" path="res://sprites/Map_Sprites/SuperRetroWorld_Farming_Tileset.png" id="7_wfcmw"]
+[ext_resource type="Texture2D" uid="uid://cd6mm4amgifmh" path="res://sprites/Map_Sprites/exterior/Doors_windows_animation.png" id="2_81auo"]
+[ext_resource type="Texture2D" uid="uid://c087l21370751" path="res://sprites/Map_Sprites/exterior/house_details.png" id="5_gmjky"]
+[ext_resource type="Texture2D" uid="uid://bswf25yaehgvf" path="res://sprites/Map_Sprites/exterior/exterior2_tilemap.png" id="5_tsdif"]
+[ext_resource type="Texture2D" uid="uid://c11nccbt4mt1k" path="res://sprites/Map_Sprites/exterior/Smoke_animation.png" id="6_mmjf4"]
+[ext_resource type="Texture2D" uid="uid://deetrchm5ylkr" path="res://sprites/Map_Sprites/exterior/SuperRetroWorld_Farming_Tileset.png" id="7_wfcmw"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gyuml"]
 texture = ExtResource("2_81auo")

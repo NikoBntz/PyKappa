@@ -1,12 +1,12 @@
 [gd_resource type="TileSet" format=3 uid="uid://kkoox10clrta"]
 
-[ext_resource type="Texture2D" uid="uid://ct07do6qibhh0" path="res://sprites/Map_Sprites/interior_tilemap.png" id="1_qq4vu"]
-[ext_resource type="Texture2D" uid="uid://cd6mm4amgifmh" path="res://sprites/Map_Sprites/Doors_windows_animation.png" id="2_ttf7d"]
-[ext_resource type="Texture2D" uid="uid://0re5uky04nll" path="res://sprites/Map_Sprites/interior2_tilemap.png" id="3_pqylw"]
-[ext_resource type="Texture2D" uid="uid://cw674u5jkn1ys" path="res://sprites/Map_Sprites/interior3_tilemap.png" id="4_0tp65"]
-[ext_resource type="Texture2D" uid="uid://c087l21370751" path="res://sprites/Map_Sprites/house_details.png" id="5_4xy67"]
-[ext_resource type="Texture2D" uid="uid://c11nccbt4mt1k" path="res://sprites/Map_Sprites/Smoke_animation.png" id="6_aiu6g"]
-[ext_resource type="Texture2D" uid="uid://deetrchm5ylkr" path="res://sprites/Map_Sprites/SuperRetroWorld_Farming_Tileset.png" id="7_ttf7d"]
+[ext_resource type="Texture2D" uid="uid://ct07do6qibhh0" path="res://sprites/Map_Sprites/interior/interior_tilemap.png" id="1_qq4vu"]
+[ext_resource type="Texture2D" uid="uid://cd6mm4amgifmh" path="res://sprites/Map_Sprites/exterior/Doors_windows_animation.png" id="2_ttf7d"]
+[ext_resource type="Texture2D" uid="uid://0re5uky04nll" path="res://sprites/Map_Sprites/interior/interior2_tilemap.png" id="3_pqylw"]
+[ext_resource type="Texture2D" uid="uid://cw674u5jkn1ys" path="res://sprites/Map_Sprites/interior/interior3_tilemap.png" id="4_0tp65"]
+[ext_resource type="Texture2D" uid="uid://c087l21370751" path="res://sprites/Map_Sprites/exterior/house_details.png" id="5_4xy67"]
+[ext_resource type="Texture2D" uid="uid://c11nccbt4mt1k" path="res://sprites/Map_Sprites/exterior/Smoke_animation.png" id="6_aiu6g"]
+[ext_resource type="Texture2D" uid="uid://deetrchm5ylkr" path="res://sprites/Map_Sprites/exterior/SuperRetroWorld_Farming_Tileset.png" id="7_ttf7d"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gx8vo"]
 texture = ExtResource("1_qq4vu")
