@@ -1,0 +1,41 @@
+extends Resource
+class_name TintinGameplayConfig
+
+@export_range(1, 2147483647, 1) var random_seed: int = 1
+@export_range(60.0, 3600.0, 1.0) var dawn_duration_seconds: float = 0.0
+@export_range(1.0, 600.0, 1.0) var wave_interval_seconds: float = 0.0
+@export_range(0.1, 120.0, 0.1) var stalking_delay_min_seconds: float = 0.0
+@export_range(0.1, 120.0, 0.1) var stalking_delay_max_seconds: float = 0.0
+@export_range(0.1, 60.0, 0.1) var retreat_duration_seconds: float = 0.0
+@export_range(0.1, 60.0, 0.1) var distant_whistle_interval_seconds: float = 0.0
+@export_range(0.1, 30.0, 0.1) var close_whistle_interval_seconds: float = 0.0
+@export_range(-60.0, 0.0, 0.1) var distant_whistle_volume_db: float = 0.0
+@export_range(-60.0, 0.0, 0.1) var close_whistle_volume_db: float = 0.0
+@export_range(-60.0, 0.0, 0.1) var decoy_whistle_volume_db: float = 0.0
+@export_range(0.2, 3.0, 0.1) var whistle_duration_seconds: float = 0.0
+@export_range(200.0, 3000.0, 1.0) var whistle_frequency_hz: float = 0.0
+@export_range(0.0, 10.0, 0.1) var whistle_vibrato_hz: float = 0.0
+@export_range(0.0, 500.0, 1.0) var whistle_vibrato_depth_hz: float = 0.0
+@export_range(0.0, 1.0, 0.01) var whistle_wave_amplitude: float = 0.0
+@export_range(0.0, 1.0, 0.01) var whistle_fundamental_mix: float = 0.0
+@export_range(0.0, 1.0, 0.01) var whistle_harmonic_mix: float = 0.0
+@export_range(1.0, 100.0, 1.0) var initial_stalking: float = 0.0
+@export_range(1.0, 100.0, 1.0) var maximum_stalking: float = 0.0
+@export_range(0.0, 100.0, 1.0) var initial_charm: float = 0.0
+@export_range(1.0, 100.0, 1.0) var maximum_charm: float = 0.0
+@export_range(0.0, 1.0, 0.01) var decoy_chance: float = 0.0
+@export_range(1, 100, 1) var aggression_start_wave: int = 0
+@export_range(0.0, 1.0, 0.01) var wave_three_aggression_chance: float = 0.0
+@export_range(0.0, 100.0, 1.0) var whistle_charm: float = 0.0
+@export_range(0.0, 100.0, 1.0) var reinforce_stalking: float = 0.0
+@export_range(0.0, 100.0, 1.0) var attack_charm: float = 0.0
+@export_range(0.0, 100.0, 1.0) var unprotected_attack_charm_bonus: float = 0.0
+@export_range(0.0, 100.0, 1.0) var steady_resolve_reduction_per_level: float = 0.0
+@export_range(0.0, 100.0, 1.0) var whistle_accuracy_base: float = 0.0
+@export_range(0.0, 100.0, 1.0) var whistle_accuracy_per_woods_ear_level: float = 0.0
+@export_range(0.0, 100.0, 1.0) var whistle_accuracy_max: float = 100.0
+@export_range(1, 10, 1) var repels_to_victory: int = 1
+@export_range(0.0, 100.0, 1.0) var whistle_action_weight: float = 0.0
+@export_range(0.0, 100.0, 1.0) var reinforce_action_weight: float = 0.0
+@export_range(0.0, 100.0, 1.0) var attack_action_weight: float = 0.0
+@export var defense_definitions: Array[TintinDefenseDefinition] = []

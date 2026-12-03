@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TintinDefenseDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/gameplay/defense_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+defense_id = &"guitar"
+display_name = "Out-of-tune guitar"
+stalking_reduction = 15.0
+unlock_after_repels = 0
+prevents_next_enemy_attack = true
+dismisses_stalking_without_combat = true
