@@ -2,12 +2,17 @@
 
 [ext_resource type="SpriteFrames" uid="uid://2aab5c50yp2" path="res://tile_sets/el_tintin.tres" id="1_tbv8u"]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a5p81"]
+size = Vector2(20, 25)
+
 [node name="Tintin" type="Node2D" unique_id=1765727876]
 
 [node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1114964131]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1463014729]
+position = Vector2(0, -3.5)
+shape = SubResource("RectangleShape2D_a5p81")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=1842020623]
 sprite_frames = ExtResource("1_tbv8u")
-animation = &"walk_right"
+animation = &"walk_front"
