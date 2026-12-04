@@ -10,6 +10,12 @@ const ENTRY_POINTS: Array[StringName] = [
 	&"chimney",
 ]
 
+const DEFENSE_SPOTS := {
+	&"Mirror": { "defense_id": &"mirror", "entry_point": &"front_door" },
+	&"Guitar": { "defense_id": &"guitar", "entry_point": &"chimney" },
+	&"Window_seeds": { "defense_id": &"rice_seeds", "entry_point": &"window" },
+}
+
 signal wave_started(wave_number: int, entry_point: StringName, clue_entry: StringName, is_decoy: bool, attack_immediately: bool)
 signal run_finished(outcome: StringName)
 
@@ -35,14 +41,16 @@ var _steady_resolve_level := 0
 var _window_open := false
 var _wave_active := false
 var _upgrade_pending := false
-var _pending_victory := false
 var _run_finished := false
 var _run_seed := 1
 var transition_started := false
+var _nearby_defense_spots: Dictionary[StringName, bool] = {}
+var _active_defense_spot: StringName = &""
 
 
 func _ready() -> void:
 	entrance.body_entered.connect(_on_entrance_body_entered)
+	_connect_defense_spots()
 	_config = gameplay_config
 	_combat = TintinCombatController.new()
 	add_child(_combat)
@@ -63,7 +71,6 @@ func _ready() -> void:
 	_hud.defense_selected.connect(_on_defense_selected)
 	_hud.whistle_back_selected.connect(_on_whistle_back_selected)
 	_hud.book_selected.connect(_on_book_selected)
-	_hud.window_toggled.connect(_on_window_toggled)
 	_hud.upgrade_selected.connect(_on_upgrade_selected)
 	_hud.restart_selected.connect(_on_restart_selected)
 
@@ -73,15 +80,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _run_finished:
 		return
-	if _pending_victory:
-		_refresh_status()
-		return
 
 	_elapsed_seconds += delta
 	if _elapsed_seconds >= _config.dawn_duration_seconds:
 		_finish_run(
-			"Final ambiguo",
-			"Amanece. El silbido se pierde entre los árboles."
+			"Victoria",
+			"Amanece. Has sobrevivido la noche.",
+			&"victory"
 		)
 		return
 
@@ -109,7 +114,6 @@ func _start_new_run(seed_value: int) -> void:
 	_window_open = false
 	_wave_active = false
 	_upgrade_pending = false
-	_pending_victory = false
 	_run_finished = false
 
 	_combat.configure(tintin, _config, _rng)
@@ -119,7 +123,7 @@ func _start_new_run(seed_value: int) -> void:
 	_hud.hide_overlays()
 	_hud.set_window_open(_window_open)
 	_hud.set_message("Semilla: %d. El silbido aún está lejos." % _run_seed)
-	_hud.set_clue("Silbido lejano: bosque")
+	_hud.set_entry_cue(&"woods")
 	_refresh_hud()
 
 
@@ -128,6 +132,9 @@ func _start_wave() -> void:
 		return
 
 	var entry_point := _choose_entry_point()
+	if entry_point.is_empty():
+		_wave_cooldown = _config.wave_interval_seconds
+		return
 	_last_entry_point = entry_point
 	_wave_number += 1
 	_wave_active = true
@@ -149,13 +156,8 @@ func _start_wave() -> void:
 	if _wave_number >= _config.aggression_start_wave:
 		attack_immediately = _rng.randf() < _config.wave_three_aggression_chance
 
+	_hud.set_entry_cue(clue_entry, is_decoy and clue_entry != entry_point)
 	tintin.start_stalking(entry_point, attack_immediately)
-	var clue_description := "Silbido cercano junto a %s." % _entry_point_label(clue_entry)
-	if is_decoy and clue_entry == entry_point:
-		clue_description = "El Oído del monte detecta el engaño. El silbido real viene de %s." % _entry_point_label(entry_point)
-	elif is_decoy:
-		clue_description = "Un silbido fuerte suena junto a %s. Podría ser un engaño." % _entry_point_label(clue_entry)
-	_hud.set_clue(clue_description)
 	_hud.set_message("Oleada %d: escucha antes de elegir." % _wave_number)
 	if is_decoy:
 		_play_whistle(_config.decoy_whistle_volume_db)
@@ -164,10 +166,27 @@ func _start_wave() -> void:
 
 
 func _choose_entry_point() -> StringName:
-	var choices := ENTRY_POINTS.duplicate()
+	var choices: Array[StringName] = []
+	for entry_point in ENTRY_POINTS:
+		if _has_unlocked_defense_at_entry(entry_point):
+			choices.append(entry_point)
 	if not _last_entry_point.is_empty():
 		choices.erase(_last_entry_point)
+	if choices.is_empty():
+		push_error("No unlocked defense is available for a non-repeating entry point.")
+		return &""
 	return choices[_rng.randi_range(0, choices.size() - 1)]
+
+
+func _has_unlocked_defense_at_entry(entry_point: StringName) -> bool:
+	var available_defenses := _combat.get_available_defenses(_repels, true)
+	for spot_data in DEFENSE_SPOTS.values():
+		if spot_data.entry_point != entry_point:
+			continue
+		for defense in available_defenses:
+			if defense.defense_id == spot_data.defense_id:
+				return true
+	return false
 
 
 func _choose_different_entry(entry_point: StringName) -> StringName:
@@ -179,6 +198,11 @@ func _choose_different_entry(entry_point: StringName) -> StringName:
 func _on_tintin_state_changed(previous_state: int, new_state: int) -> void:
 	if _run_finished:
 		return
+
+	if new_state == TintinController.State.HIDDEN:
+		_hud.set_entry_cue(&"woods")
+	elif new_state == TintinController.State.ATTACKING or new_state == TintinController.State.RETREATED:
+		_hud.set_entry_cue(&"")
 
 	if previous_state == TintinController.State.STALKING and new_state == TintinController.State.HIDDEN:
 		_register_repel()
@@ -200,7 +224,8 @@ func _on_encounter_finished(victory: bool) -> void:
 	if not victory and not _run_finished:
 		_finish_run(
 			"Derrota",
-			"El encanto llega a su límite. La noche termina aquí."
+			"El encanto llega a su límite. La noche termina aquí.",
+			&"defeat"
 		)
 	_refresh_hud()
 
@@ -208,22 +233,108 @@ func _on_encounter_finished(victory: bool) -> void:
 func _on_whistle_cue_changed(cue: int) -> void:
 	match cue:
 		TintinController.WhistleCue.DISTANT:
-			_hud.set_clue("Silbido lejano: bosque")
 			_whistle_cooldown = _config.distant_whistle_interval_seconds
 			_play_whistle(_config.distant_whistle_volume_db)
 		TintinController.WhistleCue.CLOSE:
-			_hud.set_clue("Silbido cercano junto a %s." % _entry_point_label(tintin.get_entry_point()))
 			_whistle_cooldown = _config.close_whistle_interval_seconds
 			_play_whistle(_config.close_whistle_volume_db)
 		TintinController.WhistleCue.SILENT:
-			_hud.set_clue("El silbido se corta.")
+			pass
 
 
 func _on_defense_selected(defense_id: StringName) -> void:
 	if _run_finished or _upgrade_pending:
 		return
-	if _combat.use_defense(defense_id, _repels, _window_open):
-		_refresh_hud()
+	if _active_defense_spot.is_empty():
+		_hud.set_message("Acércate a una defensa para usarla.")
+		return
+	var spot_data: Dictionary = DEFENSE_SPOTS[_active_defense_spot]
+	if defense_id != spot_data.defense_id:
+		_hud.set_message("Esa defensa no está en este lugar.")
+		return
+	_use_defense_at_spot(_active_defense_spot)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey):
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+
+	if key_event.physical_keycode == KEY_Q:
+		if _active_defense_spot != &"Window_seeds":
+			return
+		if _window_open:
+			_set_window_open(false)
+		else:
+			_hud.set_message("La ventana ya está cerrada.")
+		get_viewport().set_input_as_handled()
+		return
+
+	if key_event.physical_keycode != KEY_E:
+		return
+	if _active_defense_spot.is_empty():
+		_hud.set_message("Acércate a la ventana o a una defensa y presiona E.")
+		return
+
+	if _active_defense_spot == &"Window_seeds" and not _window_open:
+		_set_window_open(true)
+		get_viewport().set_input_as_handled()
+		return
+
+	_use_defense_at_spot(_active_defense_spot)
+	get_viewport().set_input_as_handled()
+
+
+func _connect_defense_spots() -> void:
+	for spot_name in DEFENSE_SPOTS:
+		var spot := get_node_or_null(NodePath(str(spot_name))) as Area2D
+		if spot == null:
+			push_error("Missing defense interaction area: %s" % spot_name)
+			continue
+		spot.collision_layer = 0
+		spot.collision_mask = 4
+		spot.body_entered.connect(_on_defense_spot_body_entered.bind(spot_name))
+		spot.body_exited.connect(_on_defense_spot_body_exited.bind(spot_name))
+
+
+func _on_defense_spot_body_entered(body: Node2D, spot_name: StringName) -> void:
+	if body != main_character:
+		return
+	_nearby_defense_spots[spot_name] = true
+	_active_defense_spot = spot_name
+	_refresh_actions()
+
+
+func _on_defense_spot_body_exited(body: Node2D, spot_name: StringName) -> void:
+	if body != main_character:
+		return
+	_nearby_defense_spots.erase(spot_name)
+	if _active_defense_spot == spot_name:
+		_active_defense_spot = &""
+		for nearby_spot in _nearby_defense_spots:
+			_active_defense_spot = nearby_spot
+			break
+	_refresh_actions()
+
+
+func _use_defense_at_spot(spot_name: StringName) -> bool:
+	if _run_finished or _upgrade_pending or not _nearby_defense_spots.has(spot_name):
+		return false
+
+	var spot_data: Dictionary = DEFENSE_SPOTS[spot_name]
+	if tintin.get_entry_point() != spot_data.entry_point:
+		_hud.set_message("La amenaza aún no está en esta entrada.")
+		return false
+	var unavailable_message := _defense_unavailable_message(spot_data.defense_id)
+	if not unavailable_message.is_empty():
+		_hud.set_message(unavailable_message)
+		return false
+	if not _combat.use_defense(spot_data.defense_id, _repels, _window_open):
+		return false
+	_refresh_hud()
+	return true
 
 
 func _on_whistle_back_selected() -> void:
@@ -242,10 +353,15 @@ func _on_book_selected() -> void:
 	_hud.show_book(_woods_ear_level, _steady_resolve_level, unlocked_names)
 
 
-func _on_window_toggled() -> void:
-	if _run_finished or _upgrade_pending:
+func _set_window_open(is_open: bool) -> void:
+	if (
+		_run_finished
+		or _upgrade_pending
+		or not _nearby_defense_spots.has(&"Window_seeds")
+		or _window_open == is_open
+	):
 		return
-	_window_open = not _window_open
+	_window_open = is_open
 	_hud.set_window_open(_window_open)
 	_hud.set_message("La ventana está abierta." if _window_open else "La ventana está cerrada.")
 	_refresh_actions()
@@ -268,12 +384,6 @@ func _on_upgrade_selected(upgrade_id: StringName) -> void:
 
 	_upgrade_pending = false
 	_hud.hide_overlays()
-	if _pending_victory:
-		_finish_run(
-			"Victoria",
-			"Has repelido a Tintín tres veces antes del amanecer."
-		)
-		return
 	if not _wave_active:
 		_wave_cooldown = _config.wave_interval_seconds
 	_refresh_hud()
@@ -289,7 +399,6 @@ func _register_repel() -> void:
 
 	_repels += 1
 	_upgrade_pending = true
-	_pending_victory = _repels >= _config.repels_to_victory
 	_hud.show_upgrade_choices(_woods_ear_level, _steady_resolve_level)
 	_hud.set_message("Tintín retrocede. Elige qué aprender del libro.")
 	_refresh_actions()
@@ -301,7 +410,7 @@ func _complete_wave() -> void:
 	_refresh_actions()
 
 
-func _finish_run(title_text: String, body_text: String) -> void:
+func _finish_run(title_text: String, body_text: String, outcome: StringName) -> void:
 	if _run_finished:
 		return
 	_run_finished = true
@@ -309,11 +418,6 @@ func _finish_run(title_text: String, body_text: String) -> void:
 	_upgrade_pending = false
 	_hud.show_ending(title_text, body_text)
 	_refresh_actions()
-	var outcome: StringName = &"ambiguous"
-	if title_text == "Victoria":
-		outcome = &"victory"
-	elif title_text == "Derrota":
-		outcome = &"defeat"
 	run_finished.emit(outcome)
 
 
@@ -330,8 +434,6 @@ func _refresh_status(_charm: float = 0.0, _charm_max: float = 0.0, _stalking: fl
 	_hud.set_status(
 		_config.dawn_duration_seconds - _elapsed_seconds,
 		_wave_number,
-		_repels,
-		_config.repels_to_victory,
 		player_state,
 		tintin.get_stalking(),
 		_config.maximum_stalking,
@@ -348,13 +450,91 @@ func _refresh_actions() -> void:
 		current_state == TintinController.State.STALKING or _combat.is_player_turn()
 	)
 	var defenses := _combat.get_available_defenses(_repels, _window_open)
-	_hud.set_defenses(defenses, can_defend)
+	var usable_defense_id: StringName = &""
+	if can_defend and not _active_defense_spot.is_empty():
+		var spot_data: Dictionary = DEFENSE_SPOTS[_active_defense_spot]
+		if tintin.get_entry_point() == spot_data.entry_point:
+			usable_defense_id = spot_data.defense_id
+	_hud.set_defenses(defenses, usable_defense_id)
 	_hud.set_whistle_available(
 		not _run_finished
 		and not _upgrade_pending
 		and current_state == TintinController.State.STALKING
 	)
 	_hud.set_noncombat_actions_available(not _run_finished and not _upgrade_pending)
+	_refresh_interaction_prompt(can_defend, usable_defense_id)
+
+
+func _refresh_interaction_prompt(can_defend: bool, usable_defense_id: StringName) -> void:
+	if _run_finished:
+		_hud.set_interaction_prompt("")
+		return
+	if _upgrade_pending:
+		_hud.set_interaction_prompt("Elige una mejora del libro.")
+		return
+	if _active_defense_spot.is_empty():
+		_hud.set_interaction_prompt("Acércate a la ventana o a una defensa y presiona E.")
+		return
+
+	if _active_defense_spot == &"Window_seeds":
+		if not _window_open:
+			_hud.set_interaction_prompt("Presiona E para abrir la ventana.")
+			return
+
+		var unavailable_message := _defense_unavailable_message(&"rice_seeds")
+		if not unavailable_message.is_empty():
+			_hud.set_interaction_prompt(
+				"%s Presiona Q para cerrar la ventana." % unavailable_message
+			)
+		elif tintin.get_entry_point() != &"window":
+			_hud.set_interaction_prompt(
+				"La amenaza aún no está en la ventana. Presiona Q para cerrar."
+			)
+		elif not can_defend:
+			_hud.set_interaction_prompt("Espera tu turno; presiona Q para cerrar la ventana.")
+		else:
+			_hud.set_interaction_prompt("Presiona E para lanzar las semillas o Q para cerrar.")
+		return
+
+	var spot_data: Dictionary = DEFENSE_SPOTS[_active_defense_spot]
+	var defense_name := _defense_display_name(spot_data.defense_id)
+	if tintin.get_entry_point() != spot_data.entry_point:
+		_hud.set_interaction_prompt("%s: espera la señal en esta entrada." % defense_name)
+	elif not can_defend:
+		_hud.set_interaction_prompt("%s: espera tu turno." % defense_name)
+	else:
+		var unavailable_message := _defense_unavailable_message(spot_data.defense_id)
+		if not unavailable_message.is_empty() or usable_defense_id != spot_data.defense_id:
+			_hud.set_interaction_prompt(
+				unavailable_message if not unavailable_message.is_empty()
+				else "%s: aún no está disponible." % defense_name
+			)
+		else:
+			_hud.set_interaction_prompt("Presiona E para usar %s." % defense_name)
+
+
+func _defense_display_name(defense_id: StringName) -> String:
+	match defense_id:
+		&"guitar":
+			return "la guitarra"
+		&"mirror":
+			return "el espejo"
+		&"rice_seeds":
+			return "las semillas de arroz"
+		_:
+			return str(defense_id)
+
+
+func _defense_unavailable_message(defense_id: StringName) -> String:
+	for defense in _config.defense_definitions:
+		if defense.defense_id != defense_id:
+			continue
+		if defense.unlock_after_repels > _repels:
+			return "Esta defensa se desbloquea tras %d repelido(s)." % defense.unlock_after_repels
+		if defense.requires_open_window and not _window_open:
+			return "Abre la ventana antes de usar las semillas de arroz."
+		return ""
+	return "Esta defensa no está configurada."
 
 
 func _state_label(state_name: String) -> String:
@@ -369,18 +549,6 @@ func _state_label(state_name: String) -> String:
 			return "Retirado"
 		_:
 			return state_name
-
-
-func _entry_point_label(entry_point: StringName) -> String:
-	match entry_point:
-		&"window":
-			return "la ventana"
-		&"front_door":
-			return "la puerta"
-		&"chimney":
-			return "la chimenea"
-		_:
-			return str(entry_point)
 
 
 func _update_whistle(delta: float) -> void:

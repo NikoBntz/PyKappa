@@ -55,18 +55,24 @@ metadata/_custom_type_script = "uid://bd046eokvcnu2"
 
 [node name="Mirror" type="Area2D" parent="." unique_id=222640490]
 position = Vector2(64, 37)
+collision_layer = 0
+collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Mirror" unique_id=585766905]
 shape = SubResource("RectangleShape2D_72kqn")
 
 [node name="Guitar" type="Area2D" parent="." unique_id=759377109]
 position = Vector2(-152, -116)
+collision_layer = 0
+collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Guitar" unique_id=1366368629]
 shape = SubResource("RectangleShape2D_72kqn")
 
 [node name="Window_seeds" type="Area2D" parent="." unique_id=1600920259]
 position = Vector2(-38, -118)
+collision_layer = 0
+collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Window_seeds" unique_id=330311124]
 shape = SubResource("RectangleShape2D_72kqn")

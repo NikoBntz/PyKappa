@@ -34,7 +34,6 @@ class_name TintinGameplayConfig
 @export_range(0.0, 100.0, 1.0) var whistle_accuracy_base: float = 0.0
 @export_range(0.0, 100.0, 1.0) var whistle_accuracy_per_woods_ear_level: float = 0.0
 @export_range(0.0, 100.0, 1.0) var whistle_accuracy_max: float = 100.0
-@export_range(1, 10, 1) var repels_to_victory: int = 1
 @export_range(0.0, 100.0, 1.0) var whistle_action_weight: float = 0.0
 @export_range(0.0, 100.0, 1.0) var reinforce_action_weight: float = 0.0
 @export_range(0.0, 100.0, 1.0) var attack_action_weight: float = 0.0

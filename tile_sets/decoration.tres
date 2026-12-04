@@ -4583,7 +4583,6 @@ texture = ExtResource("5_jig3j")
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gp46k"]
 texture = ExtResource("6_ubbev")
-texture_region_size = Vector2i(16, 16)
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
