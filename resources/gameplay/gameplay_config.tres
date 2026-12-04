@@ -40,7 +40,6 @@ steady_resolve_reduction_per_level = 5.0
 whistle_accuracy_base = 55.0
 whistle_accuracy_per_woods_ear_level = 15.0
 whistle_accuracy_max = 95.0
-repels_to_victory = 3
 whistle_action_weight = 1.0
 reinforce_action_weight = 1.0
 attack_action_weight = 1.0

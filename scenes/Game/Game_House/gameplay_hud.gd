@@ -4,26 +4,27 @@ class_name TintinGameplayHUD
 signal defense_selected(defense_id: StringName)
 signal whistle_back_selected
 signal book_selected
-signal window_toggled
 signal upgrade_selected(upgrade_id: StringName)
 signal restart_selected
 
 var _status_label: Label
-var _clue_label: Label
 var _meter_label: Label
+var _window_status_label: Label
 var _message_label: Label
+var _interaction_label: Label
+var _cue_labels: Dictionary[StringName, Label] = {}
 var _defense_row: HBoxContainer
 var _book_panel: PanelContainer
 var _upgrade_panel: PanelContainer
 var _ending_panel: PanelContainer
 var _book_button: Button
-var _window_button: Button
 var _whistle_button: Button
 var _window_open := false
 
 
 func _ready() -> void:
 	var overlay := Control.new()
+	overlay.name = "Overlay"
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
 
@@ -38,14 +39,28 @@ func _ready() -> void:
 	var status_box := VBoxContainer.new()
 	top_panel.add_child(status_box)
 	_status_label = Label.new()
-	_status_label.text = "Noche 00:00 | Oleada 0 | Repelidos 0/3"
+	_status_label.text = "Noche 00:00 | Oleada 0"
 	status_box.add_child(_status_label)
-	_clue_label = Label.new()
-	_clue_label.text = "Silbido: lejano"
-	status_box.add_child(_clue_label)
+	var cue_row := HBoxContainer.new()
+	cue_row.name = "EntryCues"
+	status_box.add_child(cue_row)
+	for cue in [
+		[&"woods", "Woods", "Bosque"],
+		[&"window", "Window", "Ventana"],
+		[&"front_door", "FrontDoor", "Puerta"],
+		[&"chimney", "Chimney", "Chimenea"],
+	]:
+		var cue_label := Label.new()
+		cue_label.name = cue[1]
+		cue_row.add_child(cue_label)
+		_cue_labels[cue[0]] = cue_label
+	set_entry_cue(&"woods")
+
 	_meter_label = Label.new()
 	_meter_label.text = "Acecho 60/100 | Encanto 0/100"
 	status_box.add_child(_meter_label)
+	_window_status_label = Label.new()
+	status_box.add_child(_window_status_label)
 	_message_label = Label.new()
 	_message_label.text = "Explora la casa y prepara una defensa."
 	status_box.add_child(_message_label)
@@ -62,6 +77,9 @@ func _ready() -> void:
 
 	var action_box := VBoxContainer.new()
 	bottom_panel.add_child(action_box)
+	_interaction_label = Label.new()
+	_interaction_label.text = "Acércate a una defensa y presiona E."
+	action_box.add_child(_interaction_label)
 	_defense_row = HBoxContainer.new()
 	action_box.add_child(_defense_row)
 	var action_row := HBoxContainer.new()
@@ -69,7 +87,6 @@ func _ready() -> void:
 
 	_whistle_button = _make_button(action_row, "Responder", Callable(self, "_on_whistle_pressed"))
 	_book_button = _make_button(action_row, "Libro", Callable(self, "_on_book_pressed"))
-	_window_button = _make_button(action_row, "Ventana cerrada", Callable(self, "_on_window_pressed"))
 
 	_book_panel = _make_center_panel(overlay)
 	_book_panel.visible = false
@@ -82,8 +99,6 @@ func _ready() -> void:
 func set_status(
 		remaining_seconds: float,
 		wave_number: int,
-		repels: int,
-		repels_to_win: int,
 		state_name: String,
 		stalking: float,
 		stalking_max: float,
@@ -93,12 +108,10 @@ func set_status(
 	var total_seconds := maxi(0, ceili(remaining_seconds))
 	var minutes := floori(total_seconds / 60.0)
 	var seconds := total_seconds % 60
-	_status_label.text = "Noche %02d:%02d | Oleada %d | Repelidos %d/%d | %s" % [
+	_status_label.text = "Noche %02d:%02d | Oleada %d | %s" % [
 		minutes,
 		seconds,
 		wave_number,
-		repels,
-		repels_to_win,
 		state_name,
 	]
 	_meter_label.text = "Acecho %d/%d | Encanto %d/%d" % [
@@ -109,17 +122,23 @@ func set_status(
 	]
 
 
-func set_clue(text: String) -> void:
-	_clue_label.text = text
+func set_entry_cue(entry_point: StringName, is_decoy: bool = false) -> void:
+	for cue_id in _cue_labels:
+		var marker := "[ ]"
+		if cue_id == &"woods" and entry_point == &"woods":
+			marker = "[~]"
+		elif cue_id == entry_point:
+			marker = "[?]" if is_decoy else "[!]"
+		_cue_labels[cue_id].text = "%s %s" % [marker, _cue_name(cue_id)]
 
 
-func set_whistle_cue(text: String) -> void:
-	_clue_label.text = text
+func set_interaction_prompt(text: String) -> void:
+	_interaction_label.text = text
 
 
 func set_window_open(is_open: bool) -> void:
 	_window_open = is_open
-	_window_button.text = "Ventana abierta" if _window_open else "Ventana cerrada"
+	_window_status_label.text = "Ventana: abierta" if _window_open else "Ventana: cerrada"
 
 
 func set_whistle_available(is_available: bool) -> void:
@@ -128,16 +147,18 @@ func set_whistle_available(is_available: bool) -> void:
 
 func set_noncombat_actions_available(is_available: bool) -> void:
 	_book_button.disabled = not is_available
-	_window_button.disabled = not is_available
 
 
-func set_defenses(defenses: Array[TintinDefenseDefinition], can_use: bool) -> void:
+func set_defenses(
+		defenses: Array[TintinDefenseDefinition],
+		usable_defense_id: StringName
+	) -> void:
 	for child in _defense_row.get_children():
 		child.queue_free()
 	for defense in defenses:
 		var button := Button.new()
 		button.text = _defense_label(defense.defense_id)
-		button.disabled = not can_use
+		button.disabled = defense.defense_id != usable_defense_id
 		button.custom_minimum_size = Vector2(112.0, 30.0)
 		button.pressed.connect(func() -> void: defense_selected.emit(defense.defense_id))
 		_defense_row.add_child(button)
@@ -256,16 +277,26 @@ func _defense_label(defense_id: StringName) -> String:
 			return str(defense_id)
 
 
+func _cue_name(cue_id: StringName) -> String:
+	match cue_id:
+		&"woods":
+			return "Bosque"
+		&"window":
+			return "Ventana"
+		&"front_door":
+			return "Puerta"
+		&"chimney":
+			return "Chimenea"
+		_:
+			return str(cue_id)
+
+
 func _on_whistle_pressed() -> void:
 	whistle_back_selected.emit()
 
 
 func _on_book_pressed() -> void:
 	book_selected.emit()
-
-
-func _on_window_pressed() -> void:
-	window_toggled.emit()
 
 
 func _select_woods_ear() -> void:

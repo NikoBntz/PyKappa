@@ -8,5 +8,4 @@ defense_id = &"mirror"
 display_name = "Mirror"
 stalking_reduction = 25.0
 unlock_after_repels = 1
-requires_open_window = true
 is_light_defense = true

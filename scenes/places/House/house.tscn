@@ -28,7 +28,7 @@ tile_set = ExtResource("1_251tq")
 [node name="Decoration-3" type="TileMapLayer" parent="." unique_id=1586332003]
 z_index = 3
 y_sort_enabled = true
-tile_map_data = PackedByteArray("AAAJAPz/AgAPAAYAAAAKAPz/AAABABcAAAAKAP3/AAABABgAAAD0/wUAAgAPAAcAAAD2//f/BQAGAAEAAAA=")
+tile_map_data = PackedByteArray("AAAJAPz/AgAPAAYAAAAKAPz/AAABABcAAAAKAP3/AAABABgAAAD0/wUAAgAPAAcAAAD2//f/BQAMAAMAAAD2//b/BQAMAAIAAAD3//b/BQANAAIAAAD3//f/BQANAAMAAAA=")
 tile_set = ExtResource("1_0h42k")
 
 [node name="Decoration-2" type="TileMapLayer" parent="." unique_id=315584278]
