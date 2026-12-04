@@ -21,11 +21,11 @@ script = ExtResource("6_game")
 z_index = 1
 y_sort_enabled = true
 
-[node name="Area2D2" type="Area2D" parent="City" unique_id=857678914]
+[node name="MainHouse_door" type="Area2D" parent="City" unique_id=857678914]
 collision_layer = 2
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="City/Area2D2" unique_id=749137862]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="City/MainHouse_door" unique_id=749137862]
 z_index = 4
 position = Vector2(735.5, -61.5)
 shape = SubResource("RectangleShape2D_7dfdq")

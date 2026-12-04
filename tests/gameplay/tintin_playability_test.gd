@@ -12,6 +12,11 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	await _test_house_exit_setup()
+	if _failures > 0:
+		quit(1)
+		return
+
 	await _test_seed_replay()
 	if _failures > 0:
 		quit(1)
@@ -29,6 +34,19 @@ func _run() -> void:
 
 	print("Tintín playability tests passed.")
 	quit()
+
+
+func _test_house_exit_setup() -> void:
+	var game := GAME_SCENE.instantiate() as TintinGameHouse
+	root.add_child(game)
+	_check(game.entrance == game.get_node("MainDoor"), "House exit should bind the root MainDoor.")
+	_check((game.entrance.collision_mask & 4) != 0, "House exit should detect the player's collision layer.")
+	_check(
+		game.entrance.body_entered.is_connected(game._on_entrance_body_entered),
+		"House exit should connect body_entered."
+	)
+	game.queue_free()
+	await create_timer(0.1).timeout
 
 
 func _test_seed_replay() -> void:

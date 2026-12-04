@@ -11,6 +11,12 @@
 [sub_resource type="Resource" id="Resource_tq7gt"]
 script = ExtResource("4_lhdwk")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_72kqn"]
+size = Vector2(64, 9)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3gdcn"]
+size = Vector2(64, 9)
+
 [node name="GameHouse" type="Node2D" unique_id=1867446524]
 script = ExtResource("6_gamehouse_script")
 
@@ -22,7 +28,7 @@ y_sort_enabled = true
 position = Vector2(33, -242)
 
 [node name="Main_Character" parent="." unique_id=536268459 instance=ExtResource("2_jdrt3")]
-z_index = 11
+z_index = 3
 position = Vector2(0, 104)
 
 [node name="PhantomCamera2D" type="Node2D" parent="." unique_id=304531631 node_paths=PackedStringArray("follow_target")]
@@ -37,6 +43,7 @@ metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=186655405]
 physics_interpolation_mode = 1
+top_level = true
 position = Vector2(0, 104)
 zoom = Vector2(1.2, 1.2)
 
@@ -45,3 +52,28 @@ process_priority = 300
 process_physics_priority = 300
 script = ExtResource("5_pu2q7")
 metadata/_custom_type_script = "uid://bd046eokvcnu2"
+
+[node name="Mirror" type="Area2D" parent="." unique_id=222640490]
+position = Vector2(64, 37)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Mirror" unique_id=585766905]
+shape = SubResource("RectangleShape2D_72kqn")
+
+[node name="Guitar" type="Area2D" parent="." unique_id=759377109]
+position = Vector2(-152, -116)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Guitar" unique_id=1366368629]
+shape = SubResource("RectangleShape2D_72kqn")
+
+[node name="Window_seeds" type="Area2D" parent="." unique_id=1600920259]
+position = Vector2(-38, -118)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Window_seeds" unique_id=330311124]
+shape = SubResource("RectangleShape2D_72kqn")
+
+[node name="MainDoor" type="Area2D" parent="." unique_id=251863170]
+position = Vector2(0, 140)
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="MainDoor" unique_id=783343027]
+shape = SubResource("RectangleShape2D_3gdcn")
