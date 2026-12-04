@@ -32,7 +32,7 @@ func _on_quit_button_pressed() -> void:
 
 
 func _on_start_button_pressed() -> void:
-	var error := get_tree().change_scene_to_file("res://scenes/game/Game/game.tscn")
+	var error := get_tree().change_scene_to_file("res://scenes/Game/Game/game.tscn")
 	if error != OK:
 		push_error("Could not open game scene. Error code: %s" % error)
 

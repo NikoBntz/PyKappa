@@ -1,6 +1,6 @@
 extends SceneTree
 
-const GAME_SCENE := preload("res://scenes/game/Game_House/game_house.tscn")
+const GAME_SCENE := preload("res://scenes/Game/Game_House/game_house.tscn")
 const DEFAULT_CONFIG: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
 

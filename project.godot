@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="PyKappa"
-run/main_scene="uid://6sucbggxol7g"
+run/main_scene="uid://cegn1sshtp3mi"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
@@ -23,8 +23,8 @@ PhantomCameraManager="*uid://duq6jhf6unyis"
 window/size/viewport_width=480
 window/size/viewport_height=270
 window/size/borderless=true
-window/size/window_width_override=1280
-window/size/window_height_override=720
+window/size/window_width_override=1440
+window/size/window_height_override=810
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/stretch/scale_mode="integer"

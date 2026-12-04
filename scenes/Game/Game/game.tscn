@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://bhexx6mj1xv3q" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_2d.gd" id="3_bfxw3"]
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4_7dfdq"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_7dfdq"]
-[ext_resource type="Script" uid="uid://ccn7ofraywugu" path="res://scenes/game/Game/game.gd" id="6_game"]
+[ext_resource type="Script" uid="uid://ccn7ofraywugu" path="res://scenes/Game/Game/game.gd" id="6_game"]
 [ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/old_man/old_man.tscn" id="6_t5wam"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7dfdq"]

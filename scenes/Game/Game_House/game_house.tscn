@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://dlbgmxv38fs67" path="res://scenes/places/House/house.tscn" id="3_jdrt3"]
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4_lhdwk"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_pu2q7"]
-[ext_resource type="Script" path="res://scenes/game/Game_House/game_house.gd" id="6_gamehouse_script"]
+[ext_resource type="Script" uid="uid://vrtd1kfjpepp" path="res://scenes/Game/Game_House/game_house.gd" id="6_gamehouse_script"]
 
 [sub_resource type="Resource" id="Resource_tq7gt"]
 script = ExtResource("4_lhdwk")
@@ -22,7 +22,7 @@ y_sort_enabled = true
 position = Vector2(33, -253)
 
 [node name="Main_Character" parent="." unique_id=536268459 instance=ExtResource("2_jdrt3")]
-z_index = 0
+z_index = 11
 position = Vector2(0, 104)
 
 [node name="PhantomCamera2D" type="Node2D" parent="." unique_id=304531631 node_paths=PackedStringArray("follow_target")]
