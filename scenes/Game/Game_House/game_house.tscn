@@ -38,6 +38,7 @@ script = ExtResource("3_g6dd4")
 follow_mode = 1
 follow_target = NodePath("../Main_Character")
 zoom = Vector2(1.2, 1.2)
+limit_target = NodePath("../House/Exterior-2")
 tween_resource = SubResource("Resource_tq7gt")
 metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
 

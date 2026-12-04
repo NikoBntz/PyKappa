@@ -8,6 +8,22 @@
 [ext_resource type="Script" uid="uid://ccn7ofraywugu" path="res://scenes/Game/Game/game.gd" id="6_game"]
 [ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/old_man/old_man.tscn" id="6_t5wam"]
 
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_ihh3e"]
+a = Vector2(-238, 144)
+b = Vector2(-238, -144)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_y8rqm"]
+a = Vector2(-240, -142)
+b = Vector2(800, -142)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_k6snb"]
+a = Vector2(800, 142)
+b = Vector2(-240, 142)
+
+[sub_resource type="SegmentShape2D" id="SegmentShape2D_xwhcx"]
+a = Vector2(798, 144)
+b = Vector2(798, -144)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7dfdq"]
 size = Vector2(19, 31)
 
@@ -20,6 +36,20 @@ script = ExtResource("6_game")
 [node name="City" parent="." unique_id=1828329687 instance=ExtResource("2_qikps")]
 z_index = 1
 y_sort_enabled = true
+
+[node name="Limits" type="StaticBody2D" parent="City" unique_id=360281319]
+
+[node name="1" type="CollisionShape2D" parent="City/Limits" unique_id=1513312343]
+shape = SubResource("SegmentShape2D_ihh3e")
+
+[node name="2" type="CollisionShape2D" parent="City/Limits" unique_id=1137424829]
+shape = SubResource("SegmentShape2D_y8rqm")
+
+[node name="3" type="CollisionShape2D" parent="City/Limits" unique_id=642373351]
+shape = SubResource("SegmentShape2D_k6snb")
+
+[node name="4" type="CollisionShape2D" parent="City/Limits" unique_id=2007642791]
+shape = SubResource("SegmentShape2D_xwhcx")
 
 [node name="MainHouse_door" type="Area2D" parent="City" unique_id=857678914]
 collision_layer = 2
@@ -39,6 +69,7 @@ follow_mode = 1
 follow_target = NodePath("../Main_Character")
 zoom = Vector2(1.2, 1.2)
 tween_resource = SubResource("Resource_bfxw3")
+limit_target = NodePath("../City/Floor")
 metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
 
 [node name="OldMan" parent="." unique_id=466711567 instance=ExtResource("6_t5wam")]
@@ -48,6 +79,10 @@ position = Vector2(659, -38)
 physics_interpolation_mode = 1
 top_level = true
 zoom = Vector2(1.2, 1.2)
+limit_left = -240
+limit_top = -144
+limit_right = 800
+limit_bottom = 144
 
 [node name="PhantomCameraHost" type="Node" parent="Camera2D" unique_id=825311816]
 process_priority = 300
