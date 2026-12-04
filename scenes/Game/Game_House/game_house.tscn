@@ -19,7 +19,7 @@ script = ExtResource("6_gamehouse_script")
 [node name="Tintin" parent="." unique_id=1765727876 instance=ExtResource("1_vig86")]
 z_index = 10
 y_sort_enabled = true
-position = Vector2(33, -253)
+position = Vector2(33, -242)
 
 [node name="Main_Character" parent="." unique_id=536268459 instance=ExtResource("2_jdrt3")]
 z_index = 11
@@ -37,7 +37,6 @@ metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=186655405]
 physics_interpolation_mode = 1
-top_level = true
 position = Vector2(0, 104)
 zoom = Vector2(1.2, 1.2)
 
