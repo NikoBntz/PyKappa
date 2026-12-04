@@ -2,6 +2,7 @@ extends Node2D
 class_name TintinGameHouse
 
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
+const CITY_GAME := "res://scenes/Game/Game/game.tscn"
 
 const ENTRY_POINTS: Array[StringName] = [
 	&"window",
@@ -15,6 +16,8 @@ signal run_finished(outcome: StringName)
 @export var gameplay_config: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 
 @onready var tintin: TintinController = $Tintin
+@onready var entrance: Area2D = $MainDoor
+@onready var main_character: CharacterBody2D = $Main_Character
 
 var _config: TintinGameplayConfig
 var _rng := RandomNumberGenerator.new()
@@ -35,9 +38,11 @@ var _upgrade_pending := false
 var _pending_victory := false
 var _run_finished := false
 var _run_seed := 1
+var transition_started := false
 
 
 func _ready() -> void:
+	entrance.body_entered.connect(_on_entrance_body_entered)
 	_config = gameplay_config
 	_combat = TintinCombatController.new()
 	add_child(_combat)
@@ -428,3 +433,16 @@ func _make_whistle_stream() -> AudioStreamWAV:
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.data = samples
 	return stream
+
+func _on_entrance_body_entered(body: Node2D) -> void:
+	if body != main_character or transition_started:
+		return
+
+	transition_started = true
+	call_deferred("_change_to_city")
+
+func _change_to_city() -> void:
+	var error := get_tree().change_scene_to_file(CITY_GAME)
+	if error != OK:
+		transition_started = false
+		push_error("Could not change to the city scene: %s" % error)

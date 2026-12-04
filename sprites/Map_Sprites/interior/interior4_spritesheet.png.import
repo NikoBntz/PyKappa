@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ct07do6qibhh0"
-path="res://.godot/imported/interior_tilemap.png-02e28342fb90a5f85249c35fd1d0104e.ctex"
+uid="uid://wn4dcdghtppe"
+path="res://.godot/imported/interior4_spritesheet.png-d4432d0954fbf3eb5740751616f61868.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Map_Sprites/interior/interior_tilemap.png"
-dest_files=["res://.godot/imported/interior_tilemap.png-02e28342fb90a5f85249c35fd1d0104e.ctex"]
+source_file="res://sprites/Map_Sprites/interior/interior4_spritesheet.png"
+dest_files=["res://.godot/imported/interior4_spritesheet.png-d4432d0954fbf3eb5740751616f61868.ctex"]
 
 [params]
 

@@ -2,7 +2,7 @@ extends Node2D
 
 const HOUSE_SCENE := "res://scenes/Game/Game_House/game_house.tscn"
 
-@onready var entrance: Area2D = $City/Area2D2
+@onready var entrance: Area2D = $City/MainHouse_door
 @onready var main_character: CharacterBody2D = $Main_Character
 
 var transition_started := false

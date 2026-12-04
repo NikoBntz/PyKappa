@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0re5uky04nll"
-path="res://.godot/imported/interior2_tilemap.png-586a236a757efb0e9ece30b2f6a86b45.ctex"
+uid="uid://cawvab5i4lul0"
+path="res://.godot/imported/instruments_spritesheet.png-b6c73aee4606349d44af6b0b6ddcb0b9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://sprites/Map_Sprites/interior/interior2_tilemap.png"
-dest_files=["res://.godot/imported/interior2_tilemap.png-586a236a757efb0e9ece30b2f6a86b45.ctex"]
+source_file="res://sprites/Map_Sprites/interior/instruments_spritesheet.png"
+dest_files=["res://.godot/imported/instruments_spritesheet.png-b6c73aee4606349d44af6b0b6ddcb0b9.ctex"]
 
 [params]
 
