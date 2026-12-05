@@ -7,8 +7,12 @@ class_name TintinGameplayConfig
 @export_range(0.1, 120.0, 0.1) var stalking_delay_min_seconds: float = 0.0
 @export_range(0.1, 120.0, 0.1) var stalking_delay_max_seconds: float = 0.0
 @export_range(0.1, 60.0, 0.1) var retreat_duration_seconds: float = 0.0
-@export_range(0.1, 60.0, 0.1) var distant_whistle_interval_seconds: float = 0.0
-@export_range(0.1, 30.0, 0.1) var close_whistle_interval_seconds: float = 0.0
+@export_range(1.0, 60.0, 0.1) var whistle_interval_min_seconds: float = 3.0
+@export_range(1.0, 60.0, 0.1) var whistle_interval_max_seconds: float = 8.0
+@export_range(1.0, 200.0, 1.0) var patrol_speed: float = 80.0
+@export_range(1.0, 120.0, 0.1) var entry_attempt_delay_min_seconds: float = 4.0
+@export_range(1.0, 120.0, 0.1) var entry_attempt_delay_max_seconds: float = 8.0
+@export_range(3.0, 120.0, 0.1) var defense_timeout_seconds: float = 30.0
 @export_range(-60.0, 0.0, 0.1) var distant_whistle_volume_db: float = 0.0
 @export_range(-60.0, 0.0, 0.1) var close_whistle_volume_db: float = 0.0
 @export_range(-60.0, 0.0, 0.1) var decoy_whistle_volume_db: float = 0.0

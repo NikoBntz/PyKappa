@@ -7,14 +7,19 @@
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4_lhdwk"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_pu2q7"]
 [ext_resource type="Script" uid="uid://vrtd1kfjpepp" path="res://scenes/Game/Game_House/game_house.gd" id="6_gamehouse_script"]
+[ext_resource type="PackedScene" path="res://scenes/TintinBattle/TintinBattle.tscn" id="7_tintinbattle"]
+[ext_resource type="PackedScene" path="res://scenes/TintinChimneyDodge/ChimneyDodge.tscn" id="8_chimneydodge"]
 
 [sub_resource type="Resource" id="Resource_tq7gt"]
 script = ExtResource("4_lhdwk")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_72kqn"]
-size = Vector2(64, 9)
+size = Vector2(52, 36)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3gdcn"]
+size = Vector2(56, 44)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
 size = Vector2(64, 9)
 
 [node name="GameHouse" type="Node2D" unique_id=1867446524]
@@ -25,7 +30,8 @@ script = ExtResource("6_gamehouse_script")
 [node name="Tintin" parent="." unique_id=1765727876 instance=ExtResource("1_vig86")]
 z_index = 10
 y_sort_enabled = true
-position = Vector2(33, -242)
+position = Vector2(-264, -208)
+visible_to_player = false
 
 [node name="Main_Character" parent="." unique_id=536268459 instance=ExtResource("2_jdrt3")]
 z_index = 3
@@ -53,33 +59,35 @@ process_physics_priority = 300
 script = ExtResource("5_pu2q7")
 metadata/_custom_type_script = "uid://bd046eokvcnu2"
 
-[node name="Mirror" type="Area2D" parent="." unique_id=222640490]
-position = Vector2(64, 37)
+[node name="WindowEntry" type="Area2D" parent="." unique_id=1600920259]
+position = Vector2(-48, -112)
 collision_layer = 0
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Mirror" unique_id=585766905]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WindowEntry" unique_id=330311124]
 shape = SubResource("RectangleShape2D_72kqn")
 
-[node name="Guitar" type="Area2D" parent="." unique_id=759377109]
-position = Vector2(-152, -116)
+[node name="ChimneyEntry" type="Area2D" parent="." unique_id=759377109]
+position = Vector2(-120, -96)
 collision_layer = 0
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Guitar" unique_id=1366368629]
-shape = SubResource("RectangleShape2D_72kqn")
-
-[node name="Window_seeds" type="Area2D" parent="." unique_id=1600920259]
-position = Vector2(-38, -118)
-collision_layer = 0
-collision_mask = 4
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Window_seeds" unique_id=330311124]
-shape = SubResource("RectangleShape2D_72kqn")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ChimneyEntry" unique_id=1366368629]
+shape = SubResource("RectangleShape2D_3gdcn")
 
 [node name="MainDoor" type="Area2D" parent="." unique_id=251863170]
 position = Vector2(0, 140)
 collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MainDoor" unique_id=783343027]
-shape = SubResource("RectangleShape2D_3gdcn")
+shape = SubResource("RectangleShape2D_door")
+
+[node name="TintinBattle" parent="." instance=ExtResource("7_tintinbattle")]
+visible = false
+process_mode = 4
+auto_start = false
+
+[node name="TintinChimneyDodge" parent="." instance=ExtResource("8_chimneydodge")]
+visible = false
+process_mode = 4
+auto_start = false

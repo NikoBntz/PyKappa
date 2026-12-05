@@ -1,0 +1,257 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scenes/TintinBattle/tintin_battle.gd" id="1_battle"]
+[ext_resource type="PackedScene" path="res://scenes/characters/El_Tintin/tintin.tscn" id="2_tintin"]
+[ext_resource type="FontFile" path="res://scenes/TintinBattle/PressStart2P-Regular.ttf" id="3_font"]
+
+[sub_resource type="Theme" id="Theme_pixel"]
+default_font = ExtResource("3_font")
+default_font_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.05, 0.06, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.3, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_fill"]
+bg_color = Color(0.26, 0.82, 0.46, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 1, 0.72, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tintin_fill"]
+bg_color = Color(0.85, 0.22, 0.27, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.55, 0.55, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_result"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.04, 0.05, 0.09, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.55, 0.78, 1)
+
+[node name="TintinBattle" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_battle")
+
+[node name="BattleRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Background" type="ColorRect" parent="BattleRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.04, 0.07, 1)
+
+[node name="ShakeRoot" type="Control" parent="BattleRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tintin" parent="BattleRoot/ShakeRoot" instance=ExtResource("2_tintin")]
+position = Vector2(410, 132)
+scale = Vector2(1.6, 1.6)
+
+[node name="SpawnArea" type="ReferenceRect" parent="BattleRoot/ShakeRoot"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 64.0
+offset_right = 380.0
+offset_bottom = 240.0
+mouse_filter = 2
+border_color = Color(0.2, 0.32, 0.5, 0.35)
+border_width = 1.0
+editor_only = false
+
+[node name="HUD" type="Control" parent="BattleRoot/ShakeRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PlayerName" type="Label" parent="BattleRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 120.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.65, 0.95, 0.75, 1)
+theme_override_font_sizes/font_size = 8
+text = "TU"
+
+[node name="PlayerBar" type="ProgressBar" parent="BattleRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 26.0
+offset_right = 202.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_player_fill")
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="PlayerHP" type="Label" parent="BattleRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 208.0
+offset_top = 22.0
+offset_right = 250.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+text = "100"
+
+[node name="TintinHP" type="Label" parent="BattleRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 254.0
+offset_top = 22.0
+offset_right = 286.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.6, 0.6, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+text = "100"
+
+[node name="TintinBar" type="ProgressBar" parent="BattleRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 292.0
+offset_top = 26.0
+offset_right = 468.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_tintin_fill")
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="TintinName" type="Label" parent="BattleRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 360.0
+offset_top = 8.0
+offset_right = 468.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.65, 0.65, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+text = "EL TINTIN"
+
+[node name="PhaseLabel" type="Label" parent="BattleRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 180.0
+offset_top = 44.0
+offset_right = 300.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+text = "FASE 1"
+
+[node name="FeedbackLabel" type="Label" parent="BattleRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 100.0
+offset_right = 440.0
+offset_bottom = 140.0
+pivot_offset = Vector2(200, 20)
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RedFlash" type="ColorRect" parent="BattleRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.06, 0.06, 0)
+
+[node name="ResultPanel" type="PanelContainer" parent="BattleRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -70.0
+offset_right = 140.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_result")
+
+[node name="VBox" type="VBoxContainer" parent="BattleRoot/ResultPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResultTitle" type="Label" parent="BattleRoot/ResultPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+text = "VICTORIA"
+
+[node name="ResultBody" type="Label" parent="BattleRoot/ResultPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text = "El Tintin retrocede."
+
+[node name="ResultButtons" type="HBoxContainer" parent="BattleRoot/ResultPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ContinueButton" type="Button" parent="BattleRoot/ResultPanel/VBox/ResultButtons"]
+custom_minimum_size = Vector2(130, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "CONTINUAR"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]

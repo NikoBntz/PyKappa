@@ -1,4 +1,4 @@
-extends Node2D
+extends CharacterBody2D
 
 enum State {
 	HIDDEN,
@@ -7,17 +7,18 @@ enum State {
 	RETREATED,
 }
 
-enum WhistleCue {
-	SILENT,
-	DISTANT,
-	CLOSE,
-}
-
 signal state_changed(previous_state: State, new_state: State)
-signal whistle_cue_changed(cue: WhistleCue)
 signal entry_point_changed(entry_point: StringName)
 signal stalking_changed(current: float, maximum: float)
 signal encounter_started(entry_point: StringName)
+signal arrived_at_target
+
+@export var patrol_speed: float = 80.0
+@export var visible_to_player: bool = true:
+	set(value):
+		visible_to_player = value
+		if _visual != null:
+			_visual.visible = value
 
 var _config: TintinGameplayConfig
 var _rng: RandomNumberGenerator
@@ -26,15 +27,22 @@ var _entry_point: StringName = &""
 var _stalking: float = 0.0
 var _timer_generation: int = 0
 
+var _patrol_points: Array[Vector2] = []
+var _patrol_index := 0
+var _patrol_active := false
+var _move_target := Vector2.ZERO
+var _has_move_target := false
+var _facing := "front"
+
 @onready var _visual := get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 @onready var _collision_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 
 
 func _ready() -> void:
-	if _visual != null:
-		_visual.hide()
 	if _collision_shape != null:
 		_collision_shape.disabled = true
+	show_character(true)
+	_play_idle()
 
 
 func configure(gameplay_config: TintinGameplayConfig, run_rng: RandomNumberGenerator) -> void:
@@ -50,9 +58,68 @@ func reset_for_new_run(gameplay_config: TintinGameplayConfig, run_rng: RandomNum
 	_entry_point = &""
 	_stalking = _config.initial_stalking
 	_state = State.HIDDEN
+	_patrol_active = false
+	_has_move_target = false
+	_patrol_points.clear()
 	entry_point_changed.emit(_entry_point)
 	stalking_changed.emit(_stalking, _config.maximum_stalking)
-	whistle_cue_changed.emit(WhistleCue.DISTANT)
+	show_character(true)
+	_play_idle()
+
+
+func setup_patrol(points: Array[Vector2], speed: float = -1.0) -> void:
+	_patrol_points = points.duplicate()
+	_patrol_index = 0
+	if speed > 0.0:
+		patrol_speed = speed
+
+
+func start_patrol() -> void:
+	if _patrol_points.is_empty():
+		push_warning("Tintin needs at least one patrol point before patrolling.")
+		return
+	_patrol_active = true
+	_has_move_target = false
+	_state = State.HIDDEN
+	show_character(true)
+	_play_idle()
+
+
+func stop_patrol() -> void:
+	_patrol_active = false
+	_has_move_target = false
+	_play_idle()
+
+
+func walk_to(target: Vector2) -> void:
+	_patrol_active = false
+	_move_target = target
+	_has_move_target = true
+	show_character(true)
+
+
+func is_patrolling() -> bool:
+	return _patrol_active
+
+
+func is_moving() -> bool:
+	return _has_move_target
+
+
+func show_character(is_visible: bool) -> void:
+	if _visual != null:
+		_visual.visible = is_visible and visible_to_player
+
+
+func look_toward(target: Vector2) -> void:
+	var direction := global_position.direction_to(target)
+	if direction.is_zero_approx():
+		return
+	if absf(direction.x) > absf(direction.y):
+		_facing = "right" if direction.x > 0.0 else "left"
+	else:
+		_facing = "front" if direction.y > 0.0 else "back"
+	_play_idle()
 
 
 func get_state() -> State:
@@ -67,16 +134,6 @@ func get_stalking() -> float:
 	return _stalking
 
 
-func get_whistle_cue() -> WhistleCue:
-	match _state:
-		State.HIDDEN:
-			return WhistleCue.DISTANT
-		State.STALKING:
-			return WhistleCue.CLOSE
-		_:
-			return WhistleCue.SILENT
-
-
 func start_stalking(entry_point: StringName, attack_immediately: bool = false) -> bool:
 	if _state != State.HIDDEN:
 		push_warning("Tintin can only start stalking from HIDDEN.")
@@ -88,6 +145,7 @@ func start_stalking(entry_point: StringName, attack_immediately: bool = false) -
 		push_error("Tintin must be configured before a wave starts.")
 		return false
 
+	stop_patrol()
 	_entry_point = entry_point
 	_stalking = _config.initial_stalking
 	_transition_to(State.STALKING)
@@ -145,6 +203,53 @@ func resolve_encounter() -> bool:
 	return change_stalking(-_stalking)
 
 
+func _physics_process(delta: float) -> void:
+	if _has_move_target:
+		_advance_toward(_move_target, delta)
+		if global_position.distance_to(_move_target) <= 0.5:
+			global_position = _move_target
+			_has_move_target = false
+			_play_idle()
+			arrived_at_target.emit()
+		return
+
+	if not _patrol_active or _patrol_points.is_empty():
+		return
+
+	var patrol_target := _patrol_points[_patrol_index]
+	_advance_toward(patrol_target, delta)
+	if global_position.distance_to(patrol_target) <= 0.5:
+		global_position = patrol_target
+		_patrol_index = (_patrol_index + 1) % _patrol_points.size()
+
+
+func _advance_toward(target: Vector2, delta: float) -> void:
+	var direction := global_position.direction_to(target)
+	if direction.is_zero_approx():
+		return
+	global_position = global_position.move_toward(target, patrol_speed * delta)
+	_update_walk_animation(direction)
+
+
+func _update_walk_animation(direction: Vector2) -> void:
+	if absf(direction.x) > absf(direction.y):
+		_facing = "right" if direction.x > 0.0 else "left"
+	else:
+		_facing = "front" if direction.y > 0.0 else "back"
+	_play_animation("walk_%s" % _facing)
+
+
+func _play_idle() -> void:
+	_play_animation("idle_%s" % _facing)
+
+
+func _play_animation(animation_name: String) -> void:
+	if _visual == null:
+		return
+	if _visual.animation != animation_name:
+		_visual.play(animation_name)
+
+
 func _transition_to(next_state: State) -> bool:
 	if not _is_transition_allowed(next_state):
 		push_warning("Invalid Tintin state transition: %s -> %s." % [
@@ -162,7 +267,6 @@ func _transition_to(next_state: State) -> bool:
 		entry_point_changed.emit(_entry_point)
 
 	state_changed.emit(previous_state, _state)
-	whistle_cue_changed.emit(get_whistle_cue())
 
 	if next_state == State.ATTACKING:
 		encounter_started.emit(_entry_point)

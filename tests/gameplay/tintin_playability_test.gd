@@ -1,8 +1,12 @@
 extends SceneTree
 
 const GAME_SCENE := preload("res://scenes/Game/Game_House/game_house.tscn")
+const DUEL_SCENE := preload("res://scenes/Game/Tintin_Duel/tintin_duel.tscn")
+const BATTLE_SCENE := preload("res://scenes/TintinBattle/TintinBattle.tscn")
+const HIT_CIRCLE_SCENE := preload("res://scenes/TintinBattle/HitCircle.tscn")
+const DODGE_SCENE := preload("res://scenes/TintinChimneyDodge/ChimneyDodge.tscn")
 const DEFAULT_CONFIG: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
-const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
+const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
 
 var _failures := 0
 
@@ -12,47 +16,64 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	await _test_house_exit_setup()
+	_reset_session()
+
+	await _test_house_setup()
 	if _failures > 0:
 		quit(1)
 		return
 
-	await _test_entry_selection_has_available_defense()
+	await _test_battle_alphabet_only()
 	if _failures > 0:
 		quit(1)
 		return
 
-	await _test_location_gated_defenses()
+	await _test_chimney_dodge()
 	if _failures > 0:
 		quit(1)
 		return
 
-	await _test_defenses_work_during_combat()
+	await _test_house_minigame_routing()
 	if _failures > 0:
 		quit(1)
 		return
 
-	await _test_visual_clue_markers()
+	await _test_entry_alternation()
 	if _failures > 0:
 		quit(1)
 		return
 
-	await _test_seed_replay()
+	await _test_patrol_movement()
 	if _failures > 0:
 		quit(1)
 		return
 
-	await _test_three_wave_run()
+	await _test_whistle_interval()
 	if _failures > 0:
 		quit(1)
 		return
 
-	await _test_dawn_victory()
+	await _test_entry_alert_and_timeout()
 	if _failures > 0:
 		quit(1)
 		return
 
-	await _test_charm_defeat()
+	await _test_player_prepares_duel()
+	if _failures > 0:
+		quit(1)
+		return
+
+	await _test_duel_victory()
+	if _failures > 0:
+		quit(1)
+		return
+
+	await _test_duel_defeat()
+	if _failures > 0:
+		quit(1)
+		return
+
+	await _test_house_victory_banner()
 	if _failures > 0:
 		quit(1)
 		return
@@ -61,446 +82,495 @@ func _run() -> void:
 	quit()
 
 
-func _test_house_exit_setup() -> void:
-	var game := GAME_SCENE.instantiate() as TintinGameHouse
-	root.add_child(game)
+func _test_house_setup() -> void:
+	var config := _fast_config(123)
+	config.entry_attempt_delay_min_seconds = 30.0
+	config.entry_attempt_delay_max_seconds = 30.0
+	var game := _create_game(config)
+	await process_frame
+
 	_check(game.entrance == game.get_node("MainDoor"), "House exit should bind the root MainDoor.")
 	_check((game.entrance.collision_mask & 4) != 0, "House exit should detect the player's collision layer.")
+	_check(game.tintin.is_patrolling(), "Tintín should start patrolling outside the house.")
 	_check(
-		game.entrance.body_entered.is_connected(game._on_entrance_body_entered),
-		"House exit should connect body_entered."
+		not game.tintin._visual.visible,
+		"Tintín should stay hidden so the player must follow his whistle."
 	)
-	game.queue_free()
-	await create_timer(0.1).timeout
+	_check(
+		game._whistle_player is AudioStreamPlayer2D,
+		"The whistle should be positional audio."
+	)
+	_check(
+		game._whistle_player.get_parent() == game.tintin,
+		"The whistle should move with Tintín."
+	)
+	_check(game.tintin._patrol_points.size() == 4, "Tintín should have a patrol route around the house.")
+	_check(
+		game.window_entry.position.is_equal_approx(Vector2(-48, -112)),
+		"The window interaction area should sit inside the window at tiles (-3,-10) and (-4,-10)."
+	)
+	_check(
+		game.chimney_entry.position.is_equal_approx(Vector2(-120, -96)),
+		"The chimney interaction area should sit inside the chimney rectangle."
+	)
+	_check((game.window_entry.collision_mask & 4) != 0, "The window should detect the player.")
+	_check((game.chimney_entry.collision_mask & 4) != 0, "The chimney should detect the player.")
+	_check(
+		TintinGameHouse.ENTRY_POINTS[&"window"]["outside_position"].is_equal_approx(Vector2(-48, -184)),
+		"Tintín should interact with the window from outside the top wall."
+	)
+	_check(
+		TintinGameHouse.ENTRY_POINTS[&"chimney"]["outside_position"].is_equal_approx(Vector2(-120, -192)),
+		"Tintín should interact with the chimney from outside."
+	)
 
-
-func _test_entry_selection_has_available_defense() -> void:
-	var config := _fast_config(739)
-	config.wave_interval_seconds = 30.0
-	var game := _create_game(config)
-
-	for seed_value in range(1, 21):
-		game._repels = 0
-		game._last_entry_point = &""
-		game._rng.seed = seed_value
-		_check(
-			game._choose_entry_point() == &"chimney",
-			"Only chimney should be chosen before Guitar's first repel unlocks other entries."
-		)
-
-	for seed_value in range(1, 21):
-		game._repels = 1
-		game._last_entry_point = &"chimney"
-		game._rng.seed = seed_value
-		_check(
-			game._choose_entry_point() == &"front_door",
-			"After one repel, front door should be chosen when chimney was used last."
-		)
-
-	for seed_value in range(1, 21):
-		game._repels = 2
-		game._last_entry_point = &"front_door"
-		game._rng.seed = seed_value
-		var entry_point: StringName = game._choose_entry_point()
-		_check(
-			entry_point == &"chimney" or entry_point == &"window",
-			"Window and chimney should be valid after two repels, without repeating front door."
-		)
+	var interval := game._roll_whistle_interval()
+	_check(interval >= 3.0 and interval <= 8.0, "Whistles should be scheduled between 3 and 8 seconds.")
+	_check(game.tintin_battle != null, "The house should embed the music battle minigame.")
+	_check(game.chimney_dodge != null, "The house should embed the chimney dodge minigame.")
 
 	game.queue_free()
-	await create_timer(0.1).timeout
+	await create_timer(0.05).timeout
 
 
-func _test_visual_clue_markers() -> void:
-	var config := _fast_config(347)
-	config.decoy_chance = 1.0
-	var game := _create_game(config)
-	var woods_marker := game._hud.find_child("Woods", true, false) as Label
-	_check(woods_marker != null, "HUD should show a labeled woods clue marker.")
-	if woods_marker != null:
-		_check(woods_marker.text.begins_with("[~]"), "Hidden Tintín should show a distant woods cue.")
-
-	var waves: Array = []
-	game.wave_started.connect(func(number: int, entry: StringName, clue: StringName, decoy: bool, aggression: bool) -> void:
-		waves.append([number, entry, clue, decoy, aggression])
+func _test_battle_alphabet_only() -> void:
+	for code in [KEY_A, KEY_M, KEY_Z]:
+		_check(TintinHitCircle.is_alphabet_key(code), "Letters must be playable keys.")
+	for code in [KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN, KEY_1, KEY_SPACE, KEY_ENTER]:
+		_check(
+			not TintinHitCircle.is_alphabet_key(code),
+			"Non-letter keys must not be playable."
+		)
+	for code in TintinHitCircle.KEY_CHOICES:
+		_check(TintinHitCircle.is_alphabet_key(code), "Every note key must be a letter.")
+	_check(
+		TintinBattleMinigame.MAX_ACTIVE_NOTES == 3,
+		"The window minigame should allow at most 3 bubbles at once."
 	)
-	if not await _wait_until(func() -> bool: return not waves.is_empty(), 1.0):
-		_check(false, "Wave did not start for visual clue test.")
+	_check(
+		TintinBattleMinigame.SPAWN_INTERVAL_MIN > 1.0,
+		"Bubbles should spawn staggered in time."
+	)
+
+	var battle := BATTLE_SCENE.instantiate()
+	battle.auto_start = false
+	root.add_child(battle)
+	await process_frame
+	battle.start_battle(&"window")
+
+	var circle := HIT_CIRCLE_SCENE.instantiate()
+	battle._spawn_area.add_child(circle)
+	circle.configure(battle._rng, 1.0, false)
+	circle.note_type = TintinHitCircle.NoteType.KEY
+	circle.keycode = KEY_A
+	circle.set_managed_key_input(true)
+	battle._active_circles.append(circle)
+
+	var ignored := InputEventKey.new()
+	ignored.keycode = KEY_LEFT
+	ignored.physical_keycode = KEY_LEFT
+	ignored.pressed = true
+	battle._unhandled_input(ignored)
+	_check(not circle.is_resolved(), "Non-letter keys must not resolve a note.")
+	_check(battle._player_hp == 100, "Non-letter keys must not damage the player.")
+
+	var letter := InputEventKey.new()
+	letter.keycode = KEY_A
+	letter.pressed = true
+	battle._unhandled_input(letter)
+	_check(circle.is_resolved(), "Alphabetic keys must still resolve notes.")
+
+	battle.queue_free()
+	await create_timer(0.05).timeout
+
+
+func _test_chimney_dodge() -> void:
+	var dodge := DODGE_SCENE.instantiate()
+	dodge.auto_start = false
+	root.add_child(dodge)
+	await process_frame
+
+	var results: Array[bool] = []
+	dodge.dodge_finished.connect(func(victory: bool) -> void: results.append(victory))
+
+	dodge.start_dodge(&"chimney")
+	_check(dodge.is_running(), "The chimney dodge should start.")
+	_check(dodge.visible, "The chimney dodge should be visible while running.")
+	_check(dodge._hp == 100, "The chimney dodge should start with full health.")
+	_check(
+		not dodge._result_panel.visible,
+		"The result panel should stay hidden during the dodge."
+	)
+
+	var start_x: float = dodge._player.position.x
+	dodge.set_move_input(true, false)
+	for _frame in range(10):
+		await process_frame
+	dodge.set_move_input(false, false)
+	_check(dodge._player.position.x < start_x, "A should move the player to the left.")
+
+	var ignored := InputEventKey.new()
+	ignored.keycode = KEY_LEFT
+	ignored.pressed = true
+	dodge._unhandled_input(ignored)
+	_check(
+		not dodge._move_left and not dodge._move_right,
+		"Non-letter keys must not move the player in the dodge."
+	)
+
+	dodge._spawn_projectile()
+	_check(dodge._objects.size() == 1, "Tintín should throw objects.")
+	dodge._take_hit()
+	_check(dodge._hp == 80, "Hits should reduce the player's health.")
+
+	dodge._finish_dodge(true)
+	_check(dodge._result_panel.visible, "Finishing the dodge should show the result panel.")
+	_check(dodge._result_title.text == "VICTORIA", "A survived round should be a victory.")
+	dodge._on_continue_pressed()
+	_check(results.size() == 1 and results[0], "Continuing should report the dodge result.")
+	_check(not dodge.visible, "Continuing should hide the dodge overlay.")
+
+	dodge.queue_free()
+	await create_timer(0.05).timeout
+
+
+func _test_house_minigame_routing() -> void:
+	var config := _fast_config(131)
+	config.entry_attempt_delay_min_seconds = 30.0
+	config.entry_attempt_delay_max_seconds = 30.0
+	var game := _create_game(config)
+	await process_frame
+
+	_start_house_encounter(game, &"chimney")
+	_check(game.chimney_dodge.is_running(), "The chimney must start the dodge minigame.")
+	_check(
+		not game.tintin_battle._battle_active,
+		"The chimney must not start the music battle."
+	)
+	game.chimney_dodge._finish_dodge(true)
+	game.chimney_dodge._on_continue_pressed()
+	await process_frame
+	_check(not game._battle_active, "Finishing the chimney dodge should unlock the house.")
+	_check(game._wave_number == 2, "Winning the chimney dodge should advance the wave.")
+
+	game.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+	var window_config := _fast_config(132)
+	window_config.entry_attempt_delay_min_seconds = 30.0
+	window_config.entry_attempt_delay_max_seconds = 30.0
+	var window_game := _create_game(window_config)
+	await process_frame
+
+	_start_house_encounter(window_game, &"window")
+	_check(
+		window_game.tintin_battle._battle_active,
+		"The window must start the music battle."
+	)
+	_check(
+		not window_game.chimney_dodge.is_running(),
+		"The window must not start the chimney dodge."
+	)
+
+	window_game.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+
+func _test_entry_alternation() -> void:
+	_reset_session()
+	var config := _fast_config(133)
+	config.entry_attempt_delay_min_seconds = 30.0
+	config.entry_attempt_delay_max_seconds = 30.0
+	var game := _create_game(config)
+	await process_frame
+
+	# Simula seis oleadas seguidas por la misma ruta que usa una victoria
+	# (_choose_entry_point -> _begin_entry_attempt -> _start_round). Tintín
+	# debe alternar ventana/chimenea: la chimenea no puede quedar fuera
+	# durante varias oleadas seguidas.
+	var seen: Array[StringName] = []
+	for _wave in range(6):
+		var entry_point := game._choose_entry_point()
+		_check(
+			entry_point == &"window" or entry_point == &"chimney",
+			"Cada oleada debe elegir la ventana o la chimenea."
+		)
+		if not seen.is_empty():
+			_check(
+				entry_point != seen.back(),
+				"Tintín no debe repetir la misma entrada en dos oleadas seguidas."
+			)
+		seen.append(entry_point)
+
+		game._active_entry = entry_point
+		game._last_entry = entry_point
+		TintinDuel.last_entry_point = entry_point
+		game._start_round()
+		_check(
+			game._last_entry == entry_point,
+			"Empezar una oleada nueva no debe borrar la última entrada."
+		)
+
+	_check(seen.count(&"chimney") == 3, "La chimenea debe aparecer la mitad de las oleadas.")
+	_check(seen.count(&"window") == 3, "La ventana debe aparecer la mitad de las oleadas.")
+
+	# La alternancia también debe sobrevivir a una recarga de la escena.
+	var last_seen: StringName = seen.back()
+	game.queue_free()
+	await create_timer(0.05).timeout
+
+	var reloaded := _create_game(config)
+	await process_frame
+	_check(
+		reloaded._last_entry == last_seen,
+		"La última entrada debe restaurarse desde la sesión al recargar la casa."
+	)
+	_check(
+		reloaded._choose_entry_point() != last_seen,
+		"Tras recargar, Tintín debe seguir alternando la entrada."
+	)
+
+	reloaded.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+
+func _start_house_encounter(game: TintinGameHouse, entry_point: StringName) -> void:
+	game._state = TintinGameHouse.RunState.ENTRY_ALERT
+	game._active_entry = entry_point
+	game._near_entries[entry_point] = true
+	game._entry_timeout = 30.0
+	game.tintin.start_stalking(entry_point, true)
+
+
+func _test_patrol_movement() -> void:
+	var config := _fast_config(124)
+	config.patrol_speed = 100.0
+	config.entry_attempt_delay_min_seconds = 30.0
+	config.entry_attempt_delay_max_seconds = 30.0
+	var game := _create_game(config)
+	await process_frame
+
+	var start_position := game.tintin.global_position
+	await create_timer(0.3).timeout
+	var moved_distance := game.tintin.global_position.distance_to(start_position)
+	_check(moved_distance > 10.0, "Tintín should move along his patrol route.")
+	_check(
+		str(game.tintin._visual.animation).begins_with("walk_"),
+		"Tintín should use his walking animation while patrolling."
+	)
+
+	game.queue_free()
+	await create_timer(0.05).timeout
+
+
+func _test_whistle_interval() -> void:
+	var config := _fast_config(125)
+	var game := _create_game(config)
+	await process_frame
+
+	for _attempt in range(100):
+		var interval := game._roll_whistle_interval()
+		_check(interval >= 3.0 and interval <= 8.0, "Every whistle interval must stay between 3 and 8 seconds.")
+	_check(
+		game._whistle_cooldown >= 3.0 and game._whistle_cooldown <= 8.0,
+		"The first whistle should wait a random 3-8 seconds."
+	)
+
+	game._whistle_cooldown = 0.001
+	await create_timer(0.05).timeout
+	_check(
+		game._whistle_cooldown >= 3.0 and game._whistle_cooldown <= 8.0,
+		"After whistling, Tintín should schedule another 3-8 second interval."
+	)
+
+	game.queue_free()
+	await create_timer(0.05).timeout
+
+
+func _test_entry_alert_and_timeout() -> void:
+	var config := _fast_config(126)
+	config.entry_attempt_delay_min_seconds = 0.1
+	config.entry_attempt_delay_max_seconds = 0.1
+	config.defense_timeout_seconds = 0.2
+	config.patrol_speed = 300.0
+	var game := _create_game(config)
+
+	var reached_alert := await _wait_until(
+		func() -> bool: return game._state == TintinGameHouse.RunState.ENTRY_ALERT,
+		2.0
+	)
+	_check(reached_alert, "Tintín should reach the window or chimney and alert the player.")
+	if not reached_alert:
 		game.queue_free()
 		return
 
-	var clue_entry: StringName = waves[0][2]
-	var true_entry: StringName = waves[0][1]
-	var clue_marker := game._hud.find_child(_entry_marker_name(clue_entry), true, false) as Label
-	var true_marker := game._hud.find_child(_entry_marker_name(true_entry), true, false) as Label
-	_check(clue_marker != null, "HUD should have a marker for each entry point.")
-	_check(true_marker != null, "HUD should have a marker for Tintín's true entry.")
-	if clue_marker != null:
-		_check(clue_marker.text.begins_with("[?]"), "Decoy clue should have a distinct visual marker.")
-	if true_marker != null:
-		_check(true_marker.text.begins_with("[ ]"), "Decoy clue must not reveal Tintín's true entry.")
+	_check(
+		game._active_entry == &"window" or game._active_entry == &"chimney",
+		"Tintín should only target the window or the chimney."
+	)
+	var active_label: String = game._entry_label(game._active_entry)
+	_check(
+		game._hud._alert_label.text.contains(active_label),
+		"The alert should tell the player where Tintín is trying to enter."
+	)
+	_check(
+		game.tintin.global_position.is_equal_approx(
+			TintinGameHouse.ENTRY_POINTS[game._active_entry]["outside_position"]
+		),
+		"Tintín should wait outside the targeted entry."
+	)
+
+	var timed_out := await _wait_until(func() -> bool: return game._run_finished, 1.0)
+	_check(timed_out, "Ignoring the alert should let Tintín enter and end the game.")
+	if timed_out:
+		_check(game._hud._ending_panel.visible, "The defeat should show an ending panel.")
+		_check(
+			game._hud._ending_title_label.text == "Derrota",
+			"Letting Tintín enter should end the game with a defeat."
+		)
 
 	game.queue_free()
-	await create_timer(0.1).timeout
-
-	var accurate_config := _fast_config(348)
-	accurate_config.decoy_chance = 1.0
-	accurate_config.whistle_accuracy_base = 100.0
-	accurate_config.whistle_accuracy_max = 100.0
-	var accurate_game := _create_game(accurate_config)
-	accurate_game._woods_ear_level = 1
-	var accurate_waves: Array = []
-	accurate_game.wave_started.connect(func(number: int, entry: StringName, clue: StringName, decoy: bool, aggression: bool) -> void:
-		accurate_waves.append([number, entry, clue, decoy, aggression])
-	)
-	if await _wait_until(func() -> bool: return not accurate_waves.is_empty(), 1.0):
-		var actual_entry: StringName = accurate_waves[0][1]
-		var corrected_marker := accurate_game._hud.find_child(
-			_entry_marker_name(actual_entry),
-			true,
-			false
-		) as Label
-		_check(corrected_marker != null and corrected_marker.text.begins_with("[!]"), "Woods Ear should mark a correctly recovered clue as reliable.")
-	else:
-		_check(false, "Wave did not start for Woods Ear visual clue test.")
-	accurate_game.queue_free()
-	await create_timer(0.1).timeout
+	await create_timer(0.05).timeout
 
 
-func _test_location_gated_defenses() -> void:
-	var config := _fast_config(419)
-	config.wave_interval_seconds = 30.0
-	config.stalking_delay_min_seconds = 30.0
-	config.stalking_delay_max_seconds = 30.0
+func _test_player_prepares_duel() -> void:
+	var config := _fast_config(127)
+	config.entry_attempt_delay_min_seconds = 0.1
+	config.entry_attempt_delay_max_seconds = 0.1
+	config.defense_timeout_seconds = 30.0
+	config.patrol_speed = 300.0
 	var game := _create_game(config)
-	var mirror := game.get_node("Mirror") as Area2D
-	var guitar := game.get_node("Guitar") as Area2D
-	var seeds := game.get_node("Window_seeds") as Area2D
-	for spot in [mirror, guitar, seeds]:
-		_check((spot.collision_mask & 4) != 0, "%s should detect the player." % spot.name)
-		_check(not spot.body_entered.get_connections().is_empty(), "%s should handle player proximity." % spot.name)
+
+	var reached_alert := await _wait_until(
+		func() -> bool: return game._state == TintinGameHouse.RunState.ENTRY_ALERT,
+		2.0
+	)
+	_check(reached_alert, "Tintín should reach an entry before the duel can start.")
+	if not reached_alert:
+		game.queue_free()
+		return
+
+	var entry_point: StringName = game._active_entry
+	game.main_character.global_position = TintinGameHouse.ENTRY_POINTS[entry_point]["inside_position"]
+	for _frame in 6:
+		await physics_frame
 	_check(
-		_find_button(game._hud, "Ventana cerrada") == null,
-		"Window state must not be controlled by a HUD button."
+		game._near_entries.has(entry_point),
+		"The player should detect the active entry when standing next to it."
 	)
 
-	game.tintin.start_stalking(&"front_door")
-	_press_interact(game)
-	_check(not game._window_open, "Window must not open when the player is away from it.")
-	_press_key(game, KEY_Q)
-	_check(not game._window_open, "Q outside the window must not change its state.")
-	await _move_player_to_spot(game, &"Window_seeds")
-	var guitar_button := _find_button(game._hud, "Guitarra")
-	_check(guitar_button != null and guitar_button.disabled, "HUD defense buttons should stay disabled at the wrong entry.")
-	_press_interact(game)
-	_check(game._window_open, "E at the window should open it.")
-	_check(
-		game.tintin.get_state() == TintinController.State.STALKING,
-		"Opening a closed window must not also use Rice Seeds."
+	var requested_entries: Array[StringName] = []
+	game.duel_requested.connect(func(requested_entry: StringName) -> void:
+		requested_entries.append(requested_entry)
 	)
-	_press_interact(game)
-	_check(game._window_open, "Unavailable Rice Seeds must not close the window.")
+	game._prepare_duel()
 	_check(
-		game._hud._message_label.text == "La amenaza aún no está en esta entrada.",
-		"E with an open window should report when Tintín is not at the window."
+		requested_entries.size() == 1 and requested_entries[0] == entry_point,
+		"Preparing the duel should request the active entry."
 	)
+	_check(TintinDuel.entry_point == entry_point, "The duel should receive the active entry.")
+	_check(TintinDuel.wave_number == game._wave_number, "The duel should receive the current wave.")
 
-	await _move_player_to_spot(game, &"Mirror")
-	_press_key(game, KEY_Q)
-	_check(game._window_open, "Q outside the window must not close it.")
-
-	await _move_player_to_spot(game, &"Window_seeds")
-	_press_key(game, KEY_Q)
-	_check(not game._window_open, "Q at the window should close it.")
-	_check(
-		game.tintin.get_state() == TintinController.State.STALKING,
-		"A defense must not work when Tintín is stalking a different entry."
-	)
-
-	game._start_new_run(config.random_seed + 1)
-	game._repels = 1
-	game.tintin.start_stalking(&"front_door")
-	await _move_player_to_spot(game, &"Mirror")
-	_press_interact(game)
-	_check(is_equal_approx(game.tintin.get_stalking(), 35.0), "Mirror should work at the front door while the window is closed.")
-
-	game._start_new_run(config.random_seed + 2)
-	game._repels = 2
-	game.tintin.start_stalking(&"window")
-	await _move_player_to_spot(game, &"Window_seeds")
-	_press_interact(game)
-	_check(game._window_open, "E at the window should open it before Rice Seeds can be used.")
-	_check(is_equal_approx(game.tintin.get_stalking(), 60.0), "Opening the window must not also use Rice Seeds.")
-	_press_interact(game)
-	_check(is_equal_approx(game.tintin.get_stalking(), 50.0), "Rice seeds should work at the configured window entry.")
-	game._on_defense_selected(&"rice_seeds")
-	_check(is_equal_approx(game.tintin.get_stalking(), 40.0), "Nearby HUD defense action should still throw Rice Seeds.")
-	_press_key(game, KEY_Q)
-	_check(not game._window_open, "Q at the window should close it.")
-	var stalking_after_seeds := game.tintin.get_stalking()
-	game._on_defense_selected(&"rice_seeds")
-	_check(
-		is_equal_approx(game.tintin.get_stalking(), stalking_after_seeds),
-		"Rice Seeds must not work while the window is closed."
-	)
-	_check(
-		game._hud._message_label.text == "Abre la ventana antes de usar las semillas de arroz.",
-		"Closed-window Rice Seeds should explain how to become available."
-	)
-	_press_interact(game)
-	_check(game._window_open, "E should open the window after it was closed.")
-	game._repels = 1
-	_press_interact(game)
-	_check(game._window_open, "Locked Rice Seeds must not close an open window.")
-	_check(
-		game._hud._message_label.text == "Esta defensa se desbloquea tras 2 repelido(s).",
-		"E should explain why Rice Seeds cannot be used."
-	)
-	await _move_player_to_spot(game, &"Mirror")
-	_press_key(game, KEY_Q)
-	_check(game._window_open, "Q outside the window must not close it.")
-	await _move_player_to_spot(game, &"Window_seeds")
-	_press_key(game, KEY_Q)
-	_check(not game._window_open, "Q at the window should close it.")
-
-	game._start_new_run(config.random_seed + 3)
-	game.tintin.start_stalking(&"chimney")
-	await _move_player_to_spot(game, &"Guitar")
-	guitar_button = _find_button(game._hud, "Guitarra")
-	_check(guitar_button != null and not guitar_button.disabled, "The matching defense should be enabled at its entry.")
-	_press_interact(game)
-	_check(
-		game.tintin.get_state() == TintinController.State.HIDDEN,
-		"Guitar at the chimney should dismiss Tintín when E is pressed nearby."
-	)
-	_check(game._repels == 1, "Successful physical defense should count one repel.")
 	game.queue_free()
-	await create_timer(0.1).timeout
+	await create_timer(0.05).timeout
+	_reset_session()
 
 
-func _test_defenses_work_during_combat() -> void:
-	var config := _fast_config(587)
-	config.wave_interval_seconds = 30.0
+func _test_duel_victory() -> void:
+	_reset_session()
+	TintinDuel.entry_point = &"window"
+	TintinDuel.wave_number = 1
+
+	var config := _fast_config(128)
 	config.whistle_action_weight = 1.0
 	config.reinforce_action_weight = 0.0
 	config.attack_action_weight = 0.0
-	var game := _create_game(config)
+	config.whistle_charm = 0.0
+	var duel := DUEL_SCENE.instantiate()
+	duel.gameplay_config = config
+	root.add_child(duel)
+	await process_frame
 
-	for test_case in [
-		[0, &"chimney", &"Guitar", 45.0, 10.0],
-		[1, &"front_door", &"Mirror", 35.0, 10.0],
-		[2, &"window", &"Window_seeds", 50.0, 0.0],
-	]:
-		game._start_new_run(game._run_seed + 1)
-		game._repels = test_case[0]
-		if test_case[1] == &"front_door":
-			await _move_player_to_spot(game, &"Window_seeds")
-			_press_interact(game)
-		await _move_player_to_spot(game, test_case[2])
-		game.tintin.start_stalking(test_case[1], true)
-		_check(game._combat.is_player_turn(), "%s should allow a player action when combat starts." % test_case[2])
-		if test_case[1] == &"window":
-			_press_interact(game)
-			_check(game._window_open, "Window entry defense should first require opening the window.")
-			game._on_defense_selected(&"rice_seeds")
-		else:
-			_press_interact(game)
-		_check(
-			is_equal_approx(game.tintin.get_stalking(), test_case[3]),
-			"%s should reduce Tintín's Stalking during combat." % test_case[2]
-		)
-		_check(
-			is_equal_approx(game._combat.get_charm(), test_case[4]),
-			"%s should resolve its configured enemy-turn effect." % test_case[2]
-		)
-		_check(game._combat.is_player_turn(), "Player turn should return after the enemy acts.")
+	_check(duel._combat != null and duel._combat.is_in_encounter(), "The duel should start in combat.")
+	_check(duel._combat.is_player_turn(), "The player should act first in the duel.")
+	_check(duel._result_panel.visible == false, "The result panel should stay hidden during combat.")
 
-	game.queue_free()
-	await create_timer(0.1).timeout
+	for _turn in range(4):
+		if duel._combat_finished:
+			break
+		duel._use_defense(&"mirror")
+		await process_frame
 
-
-func _move_player_to_spot(game: TintinGameHouse, spot_name: StringName) -> void:
-	var spot := game.get_node(str(spot_name)) as Area2D
-	game.main_character.global_position = spot.global_position
-	for _frame in 5:
-		await physics_frame
+	_check(duel._combat_finished, "The duel should finish when Tintín's Stalking reaches zero.")
+	_check(TintinDuel.last_result == &"victory", "Winning the duel should store a victory.")
+	_check(TintinDuel.cleared_wave == 1, "The first victory should clear wave one.")
+	_check(TintinDuel.next_wave == 2, "Winning wave one should unlock wave two.")
+	_check(duel._result_panel.visible, "Winning should show the result panel.")
 	_check(
-		game._nearby_defense_spots.has(spot_name),
-		"%s should detect the player through physics overlap." % spot_name
+		duel._result_title.text.contains("primera oleada"),
+		"Winning wave one should announce that the first wave was cleared."
 	)
 
-
-func _press_interact(game: TintinGameHouse) -> void:
-	_press_key(game, KEY_E)
-
-
-func _press_key(game: TintinGameHouse, keycode: Key) -> void:
-	var event := InputEventKey.new()
-	event.keycode = keycode
-	event.physical_keycode = keycode
-	event.pressed = true
-	game.call("_unhandled_input", event)
+	duel.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
 
 
-func _entry_marker_name(entry_point: StringName) -> String:
-	match entry_point:
-		&"window":
-			return "Window"
-		&"front_door":
-			return "FrontDoor"
-		&"chimney":
-			return "Chimney"
-		_:
-			return "Woods"
+func _test_duel_defeat() -> void:
+	_reset_session()
+	TintinDuel.entry_point = &"chimney"
+	TintinDuel.wave_number = 1
 
-
-func _find_button(parent: Node, button_text: String) -> Button:
-	for child_index in range(parent.get_child_count() - 1, -1, -1):
-		var child := parent.get_child(child_index)
-		if child is Button and (child as Button).text == button_text:
-			return child as Button
-		var nested := _find_button(child, button_text)
-		if nested != null:
-			return nested
-	return null
-
-
-func _test_seed_replay() -> void:
-	var first := await _first_wave_record(_fast_config(9137))
-	var replay := await _first_wave_record(_fast_config(9137))
-	_check(first == replay, "Same seed must reproduce the first wave and decoy.")
-
-
-func _first_wave_record(config: TintinGameplayConfig) -> Array:
-	var game := _create_game(config)
-	var waves: Array = []
-	game.wave_started.connect(func(number: int, entry: StringName, clue: StringName, decoy: bool, aggression: bool) -> void:
-		waves.append([number, entry, clue, decoy, aggression])
-	)
-	var started := await _wait_until(func() -> bool: return not waves.is_empty(), 1.0)
-	_check(started, "A wave should start after its configured interval.")
-	var record: Array = waves[0] if not waves.is_empty() else []
-	game.queue_free()
-	await create_timer(0.1).timeout
-	return record
-
-
-func _test_three_wave_run() -> void:
-	var game := _create_game(_fast_config(417317))
-	var waves: Array = []
-	var transitions: Array = []
-	var outcomes: Array[StringName] = []
-	game.tintin.state_changed.connect(func(previous: int, current: int) -> void:
-		transitions.append([previous, current])
-	)
-	game.wave_started.connect(func(number: int, entry: StringName, clue: StringName, decoy: bool, aggression: bool) -> void:
-		waves.append([number, entry, clue, decoy, aggression])
-	)
-	game.run_finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
-
-	if not await _wait_until(func() -> bool: return waves.size() >= 1, 1.0):
-		_check(false, "First wave did not start.")
-		game.queue_free()
-		return
-	_check(waves[0][3], "Configured decoy chance must produce one decoy in the first wave.")
-	_check(waves[0][1] != waves[0][2], "A decoy clue must identify a different entry before Woods Ear.")
-	_check(not waves[0][4], "Aggression must not skip the stalking delay before wave three.")
-
-	_check(game._combat.use_defense(&"guitar", 0, false), "Starting guitar should dismiss Tintín during STALKING.")
-	_check(game._upgrade_pending, "A repel should require a book upgrade before the next wave.")
-	_check(game._hud._book_button.disabled, "Book access should be locked while choosing an upgrade.")
-	game._on_book_selected()
-	_press_interact(game)
-	_check(not game._window_open, "Window state should not change while choosing an upgrade.")
-	_check(game._hud._upgrade_panel.visible, "Opening the book must not hide a pending upgrade choice.")
-	game._on_upgrade_selected(&"woods_ear")
-
-	if not await _wait_until(func() -> bool: return waves.size() >= 2, 1.0):
-		_check(false, "Second wave did not start.")
-		game.queue_free()
-		return
-	_check(waves[1][1] != waves[0][1], "Consecutive waves must use different entries.")
-	_check(game._combat.whistle_back(), "Whistling back should dismiss a stalking Tintín.")
-	game._on_upgrade_selected(&"steady_resolve")
-	var mirror_is_available := false
-	for defense in game._combat.get_available_defenses(1, false):
-		mirror_is_available = mirror_is_available or defense.defense_id == &"mirror"
-	_check(mirror_is_available, "Mirror should remain available while the window is closed.")
-
-	if not await _wait_until(func() -> bool: return waves.size() >= 3, 1.0):
-		_check(false, "Third wave did not start.")
-		game.queue_free()
-		return
-	_check(waves[2][4], "Wave three aggression should use the configured immediate-attack chance.")
-	_check(waves[2][1] != waves[1][1], "Third wave must not repeat the preceding entry.")
-	_check(game._combat.is_in_encounter(), "Aggressive wave should start a combat encounter.")
-
-	await _move_player_to_spot(game, &"Window_seeds")
-	_press_interact(game)
-	_check(game._combat.use_defense(&"mirror", 2, true), "Mirror should work when the window is open.")
-	_check(game._combat.use_defense(&"rice_seeds", 2, true), "Rice seeds should be unlocked after two repels.")
-	_check(game._combat.use_defense(&"guitar", 2, true), "Guitar should remain available in combat.")
-	_check(game._combat.use_defense(&"mirror", 2, true), "Mirror should finish combat when Stalking reaches zero.")
-	game._on_upgrade_selected(&"woods_ear")
-	_check(outcomes.is_empty(), "Three repels must not end the run before dawn.")
-	_check(not game._hud._ending_panel.visible, "Three repels must not show an ending before dawn.")
-	_check(game._repels == 3, "The run should count each successful repel once.")
-	game._on_book_selected()
-	_check(not game._hud._ending_panel.visible, "Opening the book must not trigger an ending.")
-	for transition in transitions:
-		_check(_is_legal_transition(transition[0], transition[1]), "Observed Tintín transition must be allowed.")
-	game.queue_free()
-	await create_timer(0.1).timeout
-
-
-func _test_dawn_victory() -> void:
-	var config := _fast_config(831)
-	config.wave_interval_seconds = 60.0
-	var game := _create_game(config)
-	game._start_wave()
-	game._elapsed_seconds = config.dawn_duration_seconds - 0.01
-	var outcomes: Array[StringName] = []
-	game.run_finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
-
-	_check(
-		game.tintin.get_state() == TintinController.State.STALKING,
-		"Tintín should still be stalking when the player reaches dawn."
-	)
-	_check(
-		await _wait_until(func() -> bool: return not outcomes.is_empty(), 0.5),
-		"Surviving until dawn should finish the run."
-	)
-	if not outcomes.is_empty():
-		_check(outcomes[0] == &"victory", "Dawn survival must produce victory, even while Tintín is active.")
-	_check(game._hud._ending_panel.visible, "Dawn victory should show its ending panel.")
-	_check(not game._hud._status_label.text.contains("Repelidos"), "HUD must not show a repel-to-victory count.")
-	game.queue_free()
-	await create_timer(0.1).timeout
-
-
-func _test_charm_defeat() -> void:
-	var config := _fast_config(521)
+	var config := _fast_config(129)
 	config.whistle_action_weight = 0.0
 	config.reinforce_action_weight = 0.0
 	config.attack_action_weight = 1.0
-	config.attack_charm = config.maximum_charm
+	config.attack_charm = 100.0
 	config.unprotected_attack_charm_bonus = 0.0
-	config.defense_definitions[0].prevents_next_enemy_attack = false
+	config.initial_charm = 0.0
+	var duel := DUEL_SCENE.instantiate()
+	duel.gameplay_config = config
+	root.add_child(duel)
+	await process_frame
+
+	duel._use_defense(&"mirror")
+	await process_frame
+
+	_check(duel._combat_finished, "Tintín winning should finish the duel.")
+	_check(TintinDuel.last_result == &"defeat", "Losing the duel should store a defeat.")
+	_check(duel._result_panel.visible, "Losing should show the result panel.")
+	_check(duel._result_title.text == "Has perdido", "Losing should tell the player the game is over.")
+
+	duel.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+
+func _test_house_victory_banner() -> void:
+	_reset_session()
+	TintinDuel.last_result = &"victory"
+	TintinDuel.next_wave = 2
+	TintinDuel.cleared_wave = 1
+
+	var config := _fast_config(130)
+	config.entry_attempt_delay_min_seconds = 30.0
+	config.entry_attempt_delay_max_seconds = 30.0
 	var game := _create_game(config)
-	var outcomes: Array[StringName] = []
-	game.run_finished.connect(func(outcome: StringName) -> void: outcomes.append(outcome))
+	await process_frame
 
-	if not await _wait_until(func() -> bool: return game._combat.is_in_encounter(), 1.0):
-		_check(false, "Combat did not start for the defeat-path test.")
-		game.queue_free()
-		return
+	_check(game._wave_number == 2, "Returning after a victory should advance to the next wave.")
+	_check(
+		game._hud._message_label.text.contains("primera oleada"),
+		"Returning after wave one should announce the first wave victory."
+	)
+	_check(TintinDuel.last_result == &"", "The house should consume the pending duel result.")
 
-	_check(game._combat.use_defense(&"guitar", 0, false), "Player should be able to act before the enemy attack.")
-	_check(not outcomes.is_empty(), "Charm reaching its maximum must end the run.")
-	if not outcomes.is_empty():
-		_check(outcomes[0] == &"defeat", "Charm maximum must produce the defeat ending.")
 	game.queue_free()
-	await create_timer(0.1).timeout
+	await create_timer(0.05).timeout
+	_reset_session()
 
 
 func _create_game(config: TintinGameplayConfig) -> TintinGameHouse:
@@ -513,13 +583,15 @@ func _create_game(config: TintinGameplayConfig) -> TintinGameHouse:
 func _fast_config(seed_value: int) -> TintinGameplayConfig:
 	var config := DEFAULT_CONFIG.duplicate(true) as TintinGameplayConfig
 	config.random_seed = seed_value
-	config.dawn_duration_seconds = 60.0
-	config.wave_interval_seconds = 0.05
+	config.entry_attempt_delay_min_seconds = 0.05
+	config.entry_attempt_delay_max_seconds = 0.05
+	config.defense_timeout_seconds = 30.0
+	config.patrol_speed = 120.0
+	config.whistle_interval_min_seconds = 3.0
+	config.whistle_interval_max_seconds = 8.0
 	config.stalking_delay_min_seconds = 0.05
 	config.stalking_delay_max_seconds = 0.05
 	config.retreat_duration_seconds = 0.05
-	config.decoy_chance = 1.0
-	config.wave_three_aggression_chance = 1.0
 	config.whistle_action_weight = 1.0
 	config.reinforce_action_weight = 0.0
 	config.attack_action_weight = 0.0
@@ -536,24 +608,17 @@ func _wait_until(condition: Callable, timeout_seconds: float) -> bool:
 	return condition.call()
 
 
+func _reset_session() -> void:
+	TintinDuel.last_result = &""
+	TintinDuel.entry_point = &"window"
+	TintinDuel.last_entry_point = &""
+	TintinDuel.wave_number = 1
+	TintinDuel.next_wave = 1
+	TintinDuel.cleared_wave = 0
+
+
 func _check(condition: bool, message: String) -> void:
 	if condition:
 		return
 	_failures += 1
 	push_error(message)
-
-
-func _is_legal_transition(previous_state: int, new_state: int) -> bool:
-	match previous_state:
-		TintinController.State.HIDDEN:
-			return new_state == TintinController.State.STALKING
-		TintinController.State.STALKING:
-			return (
-				new_state == TintinController.State.HIDDEN
-				or new_state == TintinController.State.ATTACKING
-			)
-		TintinController.State.ATTACKING:
-			return new_state == TintinController.State.RETREATED
-		TintinController.State.RETREATED:
-			return new_state == TintinController.State.HIDDEN
-	return false

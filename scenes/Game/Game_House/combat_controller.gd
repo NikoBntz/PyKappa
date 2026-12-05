@@ -76,27 +76,27 @@ func get_available_defenses(repels: int, window_open: bool) -> Array[TintinDefen
 func use_defense(defense_id: StringName, repels: int, window_open: bool) -> bool:
 	var defense = _find_defense(defense_id)
 	if defense == null or defense not in get_available_defenses(repels, window_open):
-		combat_log.emit("That defense is not available.")
+		combat_log.emit("Esa defensa no está disponible.")
 		return false
 
 	var tintin_state := _tintin.get_state()
 	if tintin_state == TintinController.State.STALKING:
 		if defense.dismisses_stalking_without_combat:
-			combat_log.emit("The guitar sends Tintín back into the night.")
+			combat_log.emit("La guitarra hace retroceder a Tintín.")
 			return _tintin.dismiss_from_stalking()
 		return _tintin.apply_stalking_defense(defense.stalking_reduction)
 
 	if tintin_state != TintinController.State.ATTACKING:
-		combat_log.emit("That defense cannot be used right now.")
+		combat_log.emit("Esa defensa no se puede usar ahora.")
 		return false
 	if not is_player_turn():
-		combat_log.emit("Wait for your turn before choosing a defense.")
+		combat_log.emit("Espera tu turno antes de elegir una defensa.")
 		return false
 
 	_light_defense_active = defense.is_light_defense
 	_skip_next_enemy_attack = defense.prevents_next_enemy_attack
 	_suppressed_enemy_turns = maxi(_suppressed_enemy_turns, defense.suppressed_enemy_turns)
-	combat_log.emit("%s reduces Tintín's Stalking by %s." % [
+	combat_log.emit("%s reduce el Acecho de Tintín en %s." % [
 		defense.display_name,
 		_format_number(defense.stalking_reduction),
 	])
@@ -110,9 +110,9 @@ func use_defense(defense_id: StringName, repels: int, window_open: bool) -> bool
 
 func whistle_back() -> bool:
 	if _tintin.get_state() != TintinController.State.STALKING:
-		combat_log.emit("There is no close whistle to answer.")
+		combat_log.emit("No hay un silbido cercano al que responder.")
 		return false
-	combat_log.emit("You whistle back. The close whistle fades.")
+	combat_log.emit("Respondes con un silbido. El silbido cercano se aleja.")
 	return _tintin.dismiss_from_stalking()
 
 
@@ -123,7 +123,7 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 	_suppressed_enemy_turns = 0
 	_skip_next_enemy_attack = false
 	_light_defense_active = false
-	combat_log.emit("Tintín attacks from %s. Choose a defense." % _entry_point_label(entry_point))
+	combat_log.emit("Tintín ataca desde %s. Elige una defensa." % _entry_point_label(entry_point))
 	_emit_stats()
 	encounter_started.emit(entry_point)
 
@@ -140,7 +140,7 @@ func _run_enemy_turn() -> void:
 
 	if _suppressed_enemy_turns > 0:
 		_suppressed_enemy_turns -= 1
-		combat_log.emit("The rice seeds hold Tintín still.")
+		combat_log.emit("Las semillas de arroz inmovilizan a Tintín.")
 		_finish_enemy_turn()
 		return
 
@@ -148,13 +148,13 @@ func _run_enemy_turn() -> void:
 	match action:
 		&"whistle":
 			_charm = minf(_config.maximum_charm, _charm + _config.whistle_charm)
-			combat_log.emit("Tintín whistles. Charm rises.")
+			combat_log.emit("Tintín silba. El Encanto sube.")
 		&"reinforce":
 			_tintin.change_stalking(_config.reinforce_stalking)
-			combat_log.emit("Tintín reinforces its presence.")
+			combat_log.emit("Tintín refuerza su presencia.")
 		&"attack":
 			if _skip_next_enemy_attack:
-				combat_log.emit("The guitar distracts Tintín; its attack fails.")
+				combat_log.emit("La guitarra distrae a Tintín; su ataque falla.")
 			else:
 				var charm_gain := _config.attack_charm
 				if not _light_defense_active:
@@ -164,7 +164,7 @@ func _run_enemy_turn() -> void:
 					charm_gain - _steady_resolve_level * _config.steady_resolve_reduction_per_level
 				)
 				_charm = minf(_config.maximum_charm, _charm + charm_gain)
-				combat_log.emit("Tintín attacks. Charm rises by %s." % _format_number(charm_gain))
+				combat_log.emit("Tintín ataca. El Encanto sube %s." % _format_number(charm_gain))
 
 	if _skip_next_enemy_attack:
 		_skip_next_enemy_attack = false
@@ -174,7 +174,7 @@ func _run_enemy_turn() -> void:
 	if _charm >= _config.maximum_charm:
 		_in_encounter = false
 		_player_turn = false
-		combat_log.emit("Charm overwhelms you.")
+		combat_log.emit("El Encanto te supera.")
 		encounter_finished.emit(false)
 		return
 
@@ -217,7 +217,7 @@ func _finish_encounter(victory: bool) -> void:
 	_in_encounter = false
 	_player_turn = false
 	_light_defense_active = false
-	combat_log.emit("Tintín retreats." if victory else "The encounter ends.")
+	combat_log.emit("Tintín retrocede." if victory else "El enfrentamiento termina.")
 	encounter_finished.emit(victory)
 
 
@@ -241,10 +241,8 @@ func _format_number(value: float) -> String:
 func _entry_point_label(entry_point: StringName) -> String:
 	match entry_point:
 		&"window":
-			return "the window"
-		&"front_door":
-			return "the front door"
+			return "la ventana"
 		&"chimney":
-			return "the chimney"
+			return "la chimenea"
 		_:
 			return str(entry_point)

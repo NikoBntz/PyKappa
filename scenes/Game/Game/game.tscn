@@ -11,6 +11,12 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7dfdq"]
 size = Vector2(19, 31)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bound_vertical"]
+size = Vector2(32, 352)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bound_horizontal"]
+size = Vector2(1088, 32)
+
 [sub_resource type="Resource" id="Resource_bfxw3"]
 script = ExtResource("4_7dfdq")
 
@@ -32,12 +38,36 @@ shape = SubResource("RectangleShape2D_7dfdq")
 
 [node name="Main_Character" parent="." unique_id=536268459 instance=ExtResource("1_qxfds")]
 
+[node name="WorldBounds" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Left" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(-256, -16)
+shape = SubResource("RectangleShape2D_bound_vertical")
+
+[node name="Right" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(816, -16)
+shape = SubResource("RectangleShape2D_bound_vertical")
+
+[node name="Top" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(280, -145)
+shape = SubResource("RectangleShape2D_bound_horizontal")
+
+[node name="Bottom" type="CollisionShape2D" parent="WorldBounds"]
+position = Vector2(280, 160)
+shape = SubResource("RectangleShape2D_bound_horizontal")
+
 [node name="PhantomCamera2D" type="Node2D" parent="." unique_id=1743899207 node_paths=PackedStringArray("follow_target")]
 top_level = true
 script = ExtResource("3_bfxw3")
 follow_mode = 1
 follow_target = NodePath("../Main_Character")
 zoom = Vector2(1.2, 1.2)
+limit_left = -240
+limit_top = -144
+limit_right = 800
+limit_bottom = 144
 tween_resource = SubResource("Resource_bfxw3")
 metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
 
@@ -48,6 +78,10 @@ position = Vector2(659, -38)
 physics_interpolation_mode = 1
 top_level = true
 zoom = Vector2(1.2, 1.2)
+limit_left = -240
+limit_top = -144
+limit_right = 800
+limit_bottom = 144
 
 [node name="PhantomCameraHost" type="Node" parent="Camera2D" unique_id=825311816]
 process_priority = 300

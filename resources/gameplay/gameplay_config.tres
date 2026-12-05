@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="TintinGameplayConfig" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="TintinGameplayConfig" format=3 uid="uid://bj35wbf0cjvon"]
 
-[ext_resource type="Script" path="res://resources/gameplay/gameplay_config.gd" id="1"]
+[ext_resource type="Script" uid="uid://cq2kvuvlag5bn" path="res://resources/gameplay/gameplay_config.gd" id="1"]
+[ext_resource type="Script" uid="uid://5g53eakug2s3" path="res://resources/gameplay/defense_definition.gd" id="1_24xpo"]
 [ext_resource type="Resource" path="res://resources/gameplay/defenses/guitar.tres" id="2"]
-[ext_resource type="Resource" path="res://resources/gameplay/defenses/mirror.tres" id="3"]
-[ext_resource type="Resource" path="res://resources/gameplay/defenses/rice_seeds.tres" id="4"]
+[ext_resource type="Resource" uid="uid://cu5elklf5dskr" path="res://resources/gameplay/defenses/mirror.tres" id="3"]
+[ext_resource type="Resource" uid="uid://cikdgkyktvwom" path="res://resources/gameplay/defenses/rice_seeds.tres" id="4"]
 
 [resource]
 script = ExtResource("1")
@@ -13,8 +14,12 @@ wave_interval_seconds = 30.0
 stalking_delay_min_seconds = 5.0
 stalking_delay_max_seconds = 12.0
 retreat_duration_seconds = 3.0
-distant_whistle_interval_seconds = 12.0
-close_whistle_interval_seconds = 4.0
+whistle_interval_min_seconds = 3.0
+whistle_interval_max_seconds = 8.0
+patrol_speed = 80.0
+entry_attempt_delay_min_seconds = 4.0
+entry_attempt_delay_max_seconds = 8.0
+defense_timeout_seconds = 30.0
 distant_whistle_volume_db = -26.0
 close_whistle_volume_db = -10.0
 decoy_whistle_volume_db = -4.0
@@ -27,7 +32,6 @@ whistle_fundamental_mix = 0.85
 whistle_harmonic_mix = 0.15
 initial_stalking = 60.0
 maximum_stalking = 100.0
-initial_charm = 0.0
 maximum_charm = 100.0
 decoy_chance = 0.2
 aggression_start_wave = 3
@@ -43,4 +47,4 @@ whistle_accuracy_max = 95.0
 whistle_action_weight = 1.0
 reinforce_action_weight = 1.0
 attack_action_weight = 1.0
-defense_definitions = Array[Resource]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+defense_definitions = Array[ExtResource("1_24xpo")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])

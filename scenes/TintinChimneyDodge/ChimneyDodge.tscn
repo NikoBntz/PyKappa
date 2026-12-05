@@ -1,0 +1,276 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/TintinChimneyDodge/chimney_dodge.gd" id="1_dodge"]
+[ext_resource type="SpriteFrames" path="res://tile_sets/el_tintin.tres" id="2_tintin_frames"]
+[ext_resource type="SpriteFrames" path="res://tile_sets/main_character.tres" id="3_player_frames"]
+[ext_resource type="FontFile" path="res://scenes/TintinBattle/PressStart2P-Regular.ttf" id="4_font"]
+[ext_resource type="Script" path="res://scenes/TintinChimneyDodge/chimney_backdrop.gd" id="5_backdrop"]
+
+[sub_resource type="Theme" id="Theme_pixel"]
+default_font = ExtResource("4_font")
+default_font_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.05, 0.06, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.3, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_fill"]
+bg_color = Color(0.26, 0.82, 0.46, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 1, 0.72, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_time_fill"]
+bg_color = Color(0.92, 0.58, 0.22, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.82, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_result"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.04, 0.05, 0.09, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.55, 0.78, 1)
+
+[node name="ChimneyDodge" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_dodge")
+
+[node name="DodgeRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Backdrop" type="Control" parent="DodgeRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_backdrop")
+
+[node name="ShakeRoot" type="Control" parent="DodgeRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Tintin" type="AnimatedSprite2D" parent="DodgeRoot/ShakeRoot"]
+position = Vector2(240, 62)
+scale = Vector2(1.6, 1.6)
+sprite_frames = ExtResource("2_tintin_frames")
+animation = &"idle_front"
+
+[node name="Player" type="AnimatedSprite2D" parent="DodgeRoot/ShakeRoot"]
+position = Vector2(240, 226)
+scale = Vector2(1.5, 1.5)
+sprite_frames = ExtResource("3_player_frames")
+animation = &"idle_front"
+
+[node name="Objects" type="Control" parent="DodgeRoot/ShakeRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HUD" type="Control" parent="DodgeRoot/ShakeRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PlayerName" type="Label" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 120.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.65, 0.95, 0.75, 1)
+theme_override_font_sizes/font_size = 8
+text = "TU"
+
+[node name="PlayerBar" type="ProgressBar" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 26.0
+offset_right = 202.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_player_fill")
+max_value = 100.0
+value = 100.0
+show_percentage = false
+
+[node name="PlayerHP" type="Label" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 208.0
+offset_top = 22.0
+offset_right = 250.0
+offset_bottom = 40.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 8
+text = "100"
+
+[node name="TimeName" type="Label" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 292.0
+offset_top = 8.0
+offset_right = 380.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 8
+text = "TIEMPO"
+
+[node name="TimeValue" type="Label" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 8.0
+offset_right = 468.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+text = "30s"
+
+[node name="TimeBar" type="ProgressBar" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 292.0
+offset_top = 26.0
+offset_right = 468.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_time_fill")
+max_value = 30.0
+value = 0.0
+show_percentage = false
+
+[node name="Title" type="Label" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 44.0
+offset_right = 270.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 0
+text = "ESQUIVA LOS OBJETOS"
+
+[node name="FeedbackLabel" type="Label" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 100.0
+offset_right = 440.0
+offset_bottom = 140.0
+pivot_offset = Vector2(200, 20)
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hint" type="Label" parent="DodgeRoot/ShakeRoot/HUD"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 250.0
+offset_right = 480.0
+offset_bottom = 266.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+text = "A / D PARA MOVERTE"
+
+[node name="RedFlash" type="ColorRect" parent="DodgeRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.06, 0.06, 0)
+
+[node name="ResultPanel" type="PanelContainer" parent="DodgeRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -70.0
+offset_right = 140.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_result")
+
+[node name="VBox" type="VBoxContainer" parent="DodgeRoot/ResultPanel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResultTitle" type="Label" parent="DodgeRoot/ResultPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+text = "VICTORIA"
+
+[node name="ResultBody" type="Label" parent="DodgeRoot/ResultPanel/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text = "Has esquivado todos los objetos de Tintín."
+
+[node name="ResultButtons" type="HBoxContainer" parent="DodgeRoot/ResultPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ContinueButton" type="Button" parent="DodgeRoot/ResultPanel/VBox/ResultButtons"]
+custom_minimum_size = Vector2(130, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "CONTINUAR"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]

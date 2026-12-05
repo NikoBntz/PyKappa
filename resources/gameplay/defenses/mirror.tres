@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="TintinDefenseDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="TintinDefenseDefinition" format=3 uid="uid://cu5elklf5dskr"]
 
-[ext_resource type="Script" path="res://resources/gameplay/defense_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://5g53eakug2s3" path="res://resources/gameplay/defense_definition.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 defense_id = &"mirror"
-display_name = "Mirror"
+display_name = "Espejo"
 stalking_reduction = 25.0
 unlock_after_repels = 1
 is_light_defense = true
