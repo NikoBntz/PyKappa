@@ -1,0 +1,104 @@
+[gd_scene format=3 uid="uid://cf0s2vgyqj4de"]
+
+[ext_resource type="Script" uid="uid://ddwe8u0togrr3" path="res://scenes/Options/options.gd" id="1_pxqj8"]
+[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://UI/fondo_menu.png" id="2_w238l"]
+[ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="3_s26ps"]
+[ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="4_p1xw0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xwhcx"]
+bg_color = Color(0, 0, 0, 0.85882354)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8we5"]
+bg_color = Color(0, 0, 0, 0.85882354)
+
+[node name="root" type="Control" unique_id=662904117]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pxqj8")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1862818647]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1510709479]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_w238l")
+
+[node name="MenuLayout" type="VBoxContainer" parent="." unique_id=387271168]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -158.0
+offset_top = -113.0
+offset_right = 156.0
+offset_bottom = 117.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Title" type="Label" parent="MenuLayout" unique_id=151750041]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_s26ps")
+theme_override_font_sizes/font_size = 34
+text = "OPCIONES"
+horizontal_alignment = 1
+
+[node name="VolumeTitle" type="Label" parent="MenuLayout" unique_id=1478515625]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_p1xw0")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_xwhcx")
+text = "VOLUMEN DE MÚSICA"
+horizontal_alignment = 1
+
+[node name="Music" type="HSlider" parent="MenuLayout" unique_id=294212048]
+custom_minimum_size = Vector2(280, 24)
+layout_mode = 2
+max_value = 1.0
+step = 0.1
+value = 1.0
+
+[node name="SFXTitle" type="Label" parent="MenuLayout" unique_id=618642944]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_p1xw0")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_xwhcx")
+text = "EFECTOS DE SONIDO"
+horizontal_alignment = 1
+
+[node name="SFX" type="HSlider" parent="MenuLayout" unique_id=20840949]
+custom_minimum_size = Vector2(280, 24)
+layout_mode = 2
+max_value = 1.0
+step = 0.1
+value = 1.0
+
+[node name="BackButton" type="Button" parent="MenuLayout" unique_id=624602300]
+custom_minimum_size = Vector2(280, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_p1xw0")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_y8we5")
+text = "VOLVER AL MENÚ"

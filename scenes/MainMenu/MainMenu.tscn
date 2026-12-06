@@ -2,7 +2,21 @@
 
 [ext_resource type="Script" uid="uid://48p3q74ratmv" path="res://scenes/MainMenu/main_menu.gd" id="1_otibh"]
 [ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="2_bold"]
+[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://UI/fondo_menu.png" id="2_oheeu"]
 [ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="3_gwiro"]
+[ext_resource type="Texture2D" uid="uid://hiuhhr13soi4" path="res://UI/book_icon.png" id="7_7j8ul"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8rqm"]
+bg_color = Color(0, 0, 0, 0.85882354)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_k6snb"]
+bg_color = Color(0, 0, 0, 0.85882354)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bmjkv"]
+bg_color = Color(0, 0, 0, 0.85882354)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8we5"]
+bg_color = Color(0, 0, 0, 0.85882354)
 
 [node name="root" type="Control" unique_id=662904117]
 layout_mode = 3
@@ -22,47 +36,78 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="MenuLayout" type="VBoxContainer" parent="." unique_id=387271168]
-custom_minimum_size = Vector2(420, 360)
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1510709479]
 layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 72.0
-offset_top = -180.0
-offset_right = 492.0
-offset_bottom = 180.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+texture = ExtResource("2_oheeu")
+
+[node name="MenuLayout" type="VBoxContainer" parent="." unique_id=387271168]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -150.0
+offset_top = -120.0
+offset_right = 150.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 6
 alignment = 1
 
 [node name="Title" type="Label" parent="MenuLayout" unique_id=1442284396]
 layout_mode = 2
+size_flags_horizontal = 4
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_bold")
-theme_override_font_sizes/font_size = 58
+theme_override_font_sizes/font_size = 40
 text = "El Tintín"
 
 [node name="StartButton" type="Button" parent="MenuLayout" unique_id=925387832]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_gwiro")
-text = "Comenzar"
-alignment = 0
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_y8rqm")
+text = "JUGAR"
 
-[node name="OptionsButton" type="Button" parent="MenuLayout" unique_id=286974126]
+[node name="OptionsButton" type="Button" parent="MenuLayout" unique_id=1107012234]
 layout_mode = 2
-tooltip_text = "Las opciones aún no están disponibles."
 theme_override_fonts/font = ExtResource("3_gwiro")
-disabled = true
-text = "Opciones"
-alignment = 0
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_k6snb")
+text = "OPCIONES"
+
+[node name="CreditsButton" type="Button" parent="MenuLayout" unique_id=906841250]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_gwiro")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_bmjkv")
+text = "CRÉDITOS"
 
 [node name="QuitButton" type="Button" parent="MenuLayout" unique_id=624602300]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_gwiro")
-text = "Salir"
-alignment = 0
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_y8we5")
+text = "SALIR"
 
-[node name="DesktopCameraRig" type="Node2D" parent="." unique_id=1121819942]
-
-[node name="Camera2D" type="Camera2D" parent="DesktopCameraRig" unique_id=562771204]
+[node name="InstructionsButton" type="Button" parent="." unique_id=1072869266]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.91
+anchor_top = 0.041
+anchor_right = 0.96700007
+anchor_bottom = 0.18800001
+offset_left = -5.8000183
+offset_top = -0.07000065
+offset_right = 6.839966
+offset_bottom = 0.23999786
+grow_horizontal = 0
+icon = ExtResource("7_7j8ul")
+flat = true

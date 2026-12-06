@@ -14,9 +14,14 @@ config/name="PyKappa"
 run/main_scene="uid://6sucbggxol7g"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[audio]
+
+buses/default_bus_layout="uid://cwkqj7ggovvgd"
+
 [autoload]
 
 PhantomCameraManager="*uid://duq6jhf6unyis"
+MusicManager="*res://scenes/Audio/MusicManager.tscn"
 
 [display]
 
