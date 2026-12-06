@@ -27,6 +27,25 @@ func stop_music() -> void:
 	music_player.stop()
 
 
+func resume_music() -> void:
+	if music_player.stream == null or music_player.playing:
+		return
+
+	music_player.volume_db = 0.0
+	music_player.play()
+
+
+func fade_out_music(duration: float = 1.5) -> void:
+	if not music_player.playing:
+		return
+
+	var tween := create_tween()
+	tween.tween_property(music_player, "volume_db", -60.0, duration)
+	await tween.finished
+	music_player.stop()
+	music_player.volume_db = 0.0
+
+
 func play_click_sfx() -> void:
 	click_sfx.play()
 

@@ -9,6 +9,7 @@ const MENU_FONT := preload("res://scenes/MainMenu/AlegreyaSans-Regular.ttf")
 const GAME_SCENE := "res://scenes/Game/Game/game.tscn"
 const OPTIONS_SCENE := "res://scenes/Options/Options.tscn"
 const INSTRUCTIONS_SCENE := "res://scenes/Instructions/Instructions.tscn"
+const CREDITS_SCENE := "res://scenes/Credits/Credits.tscn"
 
 @onready var start_button: Button = $MenuLayout/StartButton
 @onready var options_button: Button = $MenuLayout/OptionsButton
@@ -18,9 +19,11 @@ const INSTRUCTIONS_SCENE := "res://scenes/Instructions/Instructions.tscn"
 
 
 func _ready() -> void:
+	MusicManager.resume_music()
 	start_button.pressed.connect(_on_start_button_pressed)
 	options_button.pressed.connect(_on_options_button_pressed)
 	instruction_button.pressed.connect(_on_instruction_button_pressed)
+	credits_button.pressed.connect(_on_credits_button_pressed)
 	quit_button.pressed.connect(_on_quit_button_pressed)
 	_style_buttons()
 	quit_button.grab_focus()
@@ -35,7 +38,10 @@ func _on_quit_button_pressed() -> void:
 func _on_start_button_pressed() -> void:
 	MusicManager.play_click_sfx()
 	await get_tree().create_timer(0.1).timeout
-	_change_scene(GAME_SCENE)
+	await MusicManager.fade_out_music()
+	var error := _change_scene(GAME_SCENE)
+	if error != OK:
+		MusicManager.resume_music()
 
 
 func _on_options_button_pressed() -> void:
@@ -48,12 +54,19 @@ func _on_instruction_button_pressed() -> void:
 	MusicManager.play_click_sfx()
 	await get_tree().create_timer(0.1).timeout
 	_change_scene(INSTRUCTIONS_SCENE)
+	
+	
+func _on_credits_button_pressed() -> void:
+	MusicManager.play_click_sfx()
+	await get_tree().create_timer(0.1).timeout
+	_change_scene(CREDITS_SCENE)
 
 
-func _change_scene(scene_path: String) -> void:
+func _change_scene(scene_path: String) -> Error:
 	var error := get_tree().change_scene_to_file(scene_path)
 	if error != OK:
 		push_error("Could not open scene '%s'. Error code: %s" % [scene_path, error])
+	return error
 
 
 func _style_buttons() -> void:
