@@ -6,47 +6,75 @@ const MID_GRAY := Color("#666666")
 const LIGHT_GRAY := Color("#B8B8B8")
 const WHITE := Color("#FFFFFF")
 const MENU_FONT := preload("res://scenes/MainMenu/AlegreyaSans-Regular.ttf")
+const GAME_SCENE := "res://scenes/Game/Game/game.tscn"
+const OPTIONS_SCENE := "res://scenes/Options/Options.tscn"
+const INSTRUCTIONS_SCENE := "res://scenes/Instructions/Instructions.tscn"
+const CREDITS_SCENE := "res://scenes/Credits/Credits.tscn"
 
 @onready var start_button: Button = $MenuLayout/StartButton
 @onready var options_button: Button = $MenuLayout/OptionsButton
+@onready var credits_button: Button = $MenuLayout/CreditsButton
 @onready var quit_button: Button = $MenuLayout/QuitButton
-@onready var desktop_camera: Camera2D = $DesktopCameraRig/Camera2D
+@onready var instruction_button: Button = $InstructionsButton
 
 
 func _ready() -> void:
+	MusicManager.resume_music()
 	start_button.pressed.connect(_on_start_button_pressed)
+	options_button.pressed.connect(_on_options_button_pressed)
+	instruction_button.pressed.connect(_on_instruction_button_pressed)
+	credits_button.pressed.connect(_on_credits_button_pressed)
 	quit_button.pressed.connect(_on_quit_button_pressed)
 	_style_buttons()
 	quit_button.grab_focus()
 
-	var is_mobile := OS.has_feature("mobile")
-	desktop_camera.enabled = not is_mobile
-	if not is_mobile:
-		_center_desktop_camera()
-		desktop_camera.make_current()
-		get_viewport().size_changed.connect(_center_desktop_camera)
-
 
 func _on_quit_button_pressed() -> void:
+	MusicManager.play_click_sfx()
+	await get_tree().create_timer(0.1).timeout
 	get_tree().quit()
 
 
 func _on_start_button_pressed() -> void:
-	var error := get_tree().change_scene_to_file("res://scenes/Game/Game/game.tscn")
+	MusicManager.play_click_sfx()
+	await get_tree().create_timer(0.1).timeout
+	await MusicManager.fade_out_music()
+	var error := _change_scene(GAME_SCENE)
 	if error != OK:
-		push_error("Could not open game scene. Error code: %s" % error)
+		MusicManager.resume_music()
 
 
-func _center_desktop_camera() -> void:
-	desktop_camera.position = get_viewport_rect().size / 2.0
+func _on_options_button_pressed() -> void:
+	MusicManager.play_click_sfx()
+	await get_tree().create_timer(0.1).timeout
+	_change_scene(OPTIONS_SCENE)
+
+
+func _on_instruction_button_pressed() -> void:
+	MusicManager.play_click_sfx()
+	await get_tree().create_timer(0.1).timeout
+	_change_scene(INSTRUCTIONS_SCENE)
+	
+	
+func _on_credits_button_pressed() -> void:
+	MusicManager.play_click_sfx()
+	await get_tree().create_timer(0.1).timeout
+	_change_scene(CREDITS_SCENE)
+
+
+func _change_scene(scene_path: String) -> Error:
+	var error := get_tree().change_scene_to_file(scene_path)
+	if error != OK:
+		push_error("Could not open scene '%s'. Error code: %s" % [scene_path, error])
+	return error
 
 
 func _style_buttons() -> void:
-	for button in [start_button, options_button, quit_button]:
-		button.custom_minimum_size = Vector2(300.0, 54.0)
+	for button in [start_button, options_button, credits_button, quit_button]:
+		button.custom_minimum_size = Vector2(300.0, 38.0)
 		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		button.add_theme_font_override("font", MENU_FONT)
-		button.add_theme_font_size_override("font_size", 22)
+		button.add_theme_font_size_override("font_size", 18)
 		button.add_theme_color_override("font_color", WHITE)
 		button.add_theme_color_override("font_hover_color", WHITE)
 		button.add_theme_color_override("font_pressed_color", WHITE)
@@ -59,8 +87,8 @@ func _style_buttons() -> void:
 		normal.set_corner_radius_all(2)
 		normal.content_margin_left = 20.0
 		normal.content_margin_right = 20.0
-		normal.content_margin_top = 10.0
-		normal.content_margin_bottom = 10.0
+		normal.content_margin_top = 4.0
+		normal.content_margin_bottom = 4.0
 		button.add_theme_stylebox_override("normal", normal)
 
 		var hover := normal.duplicate() as StyleBoxFlat

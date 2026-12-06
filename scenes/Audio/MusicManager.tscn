@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bsk4tvb6t34d8"]
+
+[ext_resource type="Script" uid="uid://jsiriynyrk7p" path="res://scenes/Audio/MusicManager.gd" id="1_ppk7c"]
+[ext_resource type="AudioStream" uid="uid://3iduoxtlpy4t" path="res://audio/music/Retro_ Spooky Soundscape_ The Whispering Shadows Dungeon _Clement Panchout 2016.wav" id="2_i3r22"]
+[ext_resource type="AudioStream" uid="uid://djhnd7ace375c" path="res://audio/sfx/Retro Beeep 06.wav" id="3_wh65u"]
+
+[node name="Node" type="Node" unique_id=45495292]
+script = ExtResource("1_ppk7c")
+
+[node name="MusicPlayer" type="AudioStreamPlayer" parent="." unique_id=1729310898]
+stream = ExtResource("2_i3r22")
+autoplay = true
+bus = &"Music"
+
+[node name="ClickSFX" type="AudioStreamPlayer" parent="." unique_id=1086760536]
+stream = ExtResource("3_wh65u")
+bus = &"SFX"
