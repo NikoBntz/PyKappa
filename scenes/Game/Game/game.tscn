@@ -12,7 +12,7 @@
 size = Vector2(19, 31)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bound_vertical"]
-size = Vector2(32, 352)
+size = Vector2(32, 432)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bound_horizontal"]
 size = Vector2(1088, 32)
@@ -43,19 +43,19 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="Left" type="CollisionShape2D" parent="WorldBounds"]
-position = Vector2(-256, -16)
+position = Vector2(-256, 40)
 shape = SubResource("RectangleShape2D_bound_vertical")
 
 [node name="Right" type="CollisionShape2D" parent="WorldBounds"]
-position = Vector2(816, -16)
+position = Vector2(816, 40)
 shape = SubResource("RectangleShape2D_bound_vertical")
 
 [node name="Top" type="CollisionShape2D" parent="WorldBounds"]
-position = Vector2(280, -145)
+position = Vector2(280, -161)
 shape = SubResource("RectangleShape2D_bound_horizontal")
 
 [node name="Bottom" type="CollisionShape2D" parent="WorldBounds"]
-position = Vector2(280, 160)
+position = Vector2(280, 256)
 shape = SubResource("RectangleShape2D_bound_horizontal")
 
 [node name="PhantomCamera2D" type="Node2D" parent="." unique_id=1743899207 node_paths=PackedStringArray("follow_target")]
@@ -65,9 +65,9 @@ follow_mode = 1
 follow_target = NodePath("../Main_Character")
 zoom = Vector2(1.2, 1.2)
 limit_left = -240
-limit_top = -144
+limit_top = -160
 limit_right = 800
-limit_bottom = 144
+limit_bottom = 240
 tween_resource = SubResource("Resource_bfxw3")
 metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
 
@@ -79,9 +79,9 @@ physics_interpolation_mode = 1
 top_level = true
 zoom = Vector2(1.2, 1.2)
 limit_left = -240
-limit_top = -144
+limit_top = -160
 limit_right = 800
-limit_bottom = 144
+limit_bottom = 240
 
 [node name="PhantomCameraHost" type="Node" parent="Camera2D" unique_id=825311816]
 process_priority = 300
