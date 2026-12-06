@@ -1,12 +1,11 @@
-[gd_resource type="Resource" script_class="TintinDefenseDefinition" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="TintinDefenseDefinition" format=3 uid="uid://ylen87128a3j"]
 
-[ext_resource type="Script" path="res://resources/gameplay/defense_definition.gd" id="1"]
+[ext_resource type="Script" uid="uid://5g53eakug2s3" path="res://resources/gameplay/defense_definition.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
 defense_id = &"guitar"
 display_name = "Guitarra desafinada"
 stalking_reduction = 15.0
-unlock_after_repels = 0
 prevents_next_enemy_attack = true
 dismisses_stalking_without_combat = true

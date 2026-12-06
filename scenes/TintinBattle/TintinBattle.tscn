@@ -1,8 +1,9 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scenes/TintinBattle/tintin_battle.gd" id="1_battle"]
 [ext_resource type="PackedScene" path="res://scenes/characters/El_Tintin/tintin.tscn" id="2_tintin"]
 [ext_resource type="FontFile" path="res://scenes/TintinBattle/PressStart2P-Regular.ttf" id="3_font"]
+[ext_resource type="Texture2D" path="res://sprites/Map_Sprites/minijuegos/minijuegoventana.png" id="4_window_background"]
 
 [sub_resource type="Theme" id="Theme_pixel"]
 default_font = ExtResource("3_font")
@@ -66,6 +67,19 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.035, 0.04, 0.07, 1)
+
+[node name="WindowBackground" type="TextureRect" parent="BattleRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_window_background")
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 6
 
 [node name="ShakeRoot" type="Control" parent="BattleRoot"]
 layout_mode = 1
