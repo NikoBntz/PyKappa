@@ -6,14 +6,23 @@ signal menu_selected
 
 const PIXEL_FONT = preload("res://scenes/TintinBattle/PressStart2P-Regular.ttf")
 const ALERT_COLOR := Color("#ff514d")
+const MESSAGE_COLOR := Color("#ffd166")
+const MESSAGE_DURATION := 3.0
+const HUD_FONT_SIZE := 7
 
 var _status_label: Label
-var _alert_label: Label
+var _prompt_label: Label
 var _ending_panel: PanelContainer
 var _ending_title_label: Label
 var _ending_body_label: Label
 var _restart_button: Button
 var _menu_button: Button
+
+var _wave_number := 1
+var _base_status_text := "OLEADA 1"
+var _prompt_text := ""
+var _message_text := ""
+var _message_time := 0.0
 
 
 func _ready() -> void:
@@ -30,52 +39,87 @@ func _ready() -> void:
 	top_panel.offset_left = 6.0
 	top_panel.offset_top = 6.0
 	top_panel.offset_right = -6.0
-	top_panel.offset_bottom = 36.0
+	top_panel.offset_bottom = 34.0
 
 	var status_box := VBoxContainer.new()
-	status_box.add_theme_constant_override("separation", 1)
+	status_box.add_theme_constant_override("separation", 2)
 	top_panel.add_child(status_box)
 
 	_status_label = Label.new()
 	_status_label.text = "OLEADA 1"
 	_status_label.clip_text = true
+	_status_label.add_theme_font_size_override("font_size", HUD_FONT_SIZE)
 	status_box.add_child(_status_label)
 
-	_alert_label = Label.new()
-	_alert_label.add_theme_color_override("font_color", ALERT_COLOR)
-	_alert_label.clip_text = true
-	_alert_label.visible = false
-	status_box.add_child(_alert_label)
+	_prompt_label = Label.new()
+	_prompt_label.clip_text = true
+	_prompt_label.add_theme_font_size_override("font_size", HUD_FONT_SIZE)
+	status_box.add_child(_prompt_label)
 
 	_ending_panel = _make_center_panel(overlay)
 	_ending_panel.visible = false
 
 
+func _process(delta: float) -> void:
+	if _message_time <= 0.0:
+		return
+	_message_time -= delta
+	if _message_time <= 0.0:
+		_message_text = ""
+		_update_prompt_label()
+
+
 func set_status(
 		wave_number: int,
 		state_text: String,
-		next_whistle_seconds: float
+		_next_whistle_seconds: float
 	) -> void:
-	_status_label.text = "OLEADA %d" % wave_number
+	_wave_number = wave_number
+	var state := state_text.to_upper()
+	if state.is_empty():
+		_base_status_text = "OLEADA %d" % wave_number
+	else:
+		_base_status_text = "OLEADA %d · %s" % [wave_number, state]
+	_status_label.text = _base_status_text
 
 
 func show_alert(entry_label: String, seconds_left: float) -> void:
-	var location := "CHIMENEA" if "chimenea" in entry_label.to_lower() else "VENTANA"
-	_alert_label.text = "!! %s · E · %ds" % [location, maxi(0, ceili(seconds_left))]
-	_alert_label.visible = true
+	_status_label.text = "OLEADA %d · ¡TINTÍN EN %s! · %ds" % [
+		_wave_number,
+		entry_label.to_upper(),
+		maxi(0, ceili(seconds_left)),
+	]
+	_status_label.add_theme_color_override("font_color", ALERT_COLOR)
 
 
 func clear_alert() -> void:
-	_alert_label.text = ""
-	_alert_label.visible = false
+	_status_label.text = _base_status_text
+	_status_label.remove_theme_color_override("font_color")
 
 
 func set_interaction_prompt(text: String) -> void:
-	pass
+	_prompt_text = text
+	_update_prompt_label()
 
 
 func set_message(text: String) -> void:
-	pass
+	_message_text = text
+	_message_time = MESSAGE_DURATION if not text.is_empty() else 0.0
+	_update_prompt_label()
+
+
+func _update_prompt_label() -> void:
+	if _prompt_label == null:
+		return
+
+	var showing_message := _message_time > 0.0 and not _message_text.is_empty()
+	var text := _message_text if showing_message else _prompt_text
+	_prompt_label.text = text.to_upper()
+
+	if showing_message:
+		_prompt_label.add_theme_color_override("font_color", MESSAGE_COLOR)
+	else:
+		_prompt_label.remove_theme_color_override("font_color")
 
 
 func show_ending(title_text: String, body_text: String) -> void:

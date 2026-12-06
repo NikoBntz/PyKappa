@@ -177,10 +177,10 @@ func _start_round() -> void:
 
 	_hud.hide_overlays()
 	_hud.clear_alert()
-	_hud.set_interaction_prompt("Tintín ronda la casa. Vigila la ventana y la chimenea.")
+	_hud.set_interaction_prompt("Vigila la ventana y la chimenea.")
 	_hud.set_message(
 		_initial_message if not _initial_message.is_empty()
-		else "Tintín ronda la casa. Escucha el silbido."
+		else "Escucha el silbido de Tintín."
 	)
 	_initial_message = ""
 	_refresh_hud()
@@ -241,7 +241,6 @@ func _begin_entry_attempt() -> void:
 	TintinDuel.last_entry_point = entry_point
 	_state = RunState.MOVING_TO_ENTRY
 	_entry_timeout = 0.0
-	_hud.set_message("Tintín se acerca a %s..." % _entry_label(entry_point))
 	tintin.walk_to(ENTRY_POINTS[entry_point]["outside_position"])
 	_refresh_hud()
 
@@ -261,7 +260,6 @@ func _on_tintin_arrived() -> void:
 	_entry_timeout = _config.defense_timeout_seconds
 	tintin.look_toward(ENTRY_POINTS[_active_entry]["inside_position"])
 	_hud.show_alert(_entry_label(_active_entry), _entry_timeout)
-	_hud.set_message("Tintín intenta entrar. ¡Ve a defenderte!")
 	_play_whistle(_config.close_whistle_volume_db)
 	_refresh_hud()
 
@@ -394,26 +392,17 @@ func _refresh_interaction_prompt() -> void:
 	match _state:
 		RunState.ENTRY_ALERT:
 			if _near_entries.has(_active_entry):
-				var action := (
-					"esquivar los objetos de Tintín"
-					if _active_entry == &"chimney"
-					else "enfrentar a Tintín"
-				)
-				_hud.set_interaction_prompt(
-					"Presiona E para %s en %s." % [action, _entry_label(_active_entry)]
-				)
+				_hud.set_interaction_prompt("Presiona E para interactuar")
 			else:
 				_hud.set_interaction_prompt(
-					"¡Tintín está en %s! Acércate y presiona E." % _entry_label(_active_entry)
+					"Ve a %s y presiona E" % _entry_label(_active_entry)
 				)
 		RunState.MOVING_TO_ENTRY:
 			_hud.set_interaction_prompt(
-				"Tintín se dirige a %s..." % _entry_label(_active_entry)
+				"Tintín va a %s..." % _entry_label(_active_entry)
 			)
 		_:
-			_hud.set_interaction_prompt(
-				"Tintín ronda la casa. Vigila la ventana y la chimenea."
-			)
+			_hud.set_interaction_prompt("Vigila la ventana y la chimenea.")
 
 
 func _state_label() -> String:
@@ -482,7 +471,7 @@ func _on_entrance_body_entered(body: Node2D) -> void:
 		return
 	if _state == RunState.ENTRY_ALERT:
 		if _hud != null:
-			_hud.set_message("No puedes huir: Tintín está intentando entrar.")
+			_hud.set_message("Tintín está entrando: no puedes huir.")
 		return
 
 	_transition_started = true
