@@ -66,7 +66,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_52gu8")
 theme_override_font_sizes/font_size = 24
 text = "Muévete con WASD o las flechas del teclado.
-Acércate a la puerta de la casa para entrar."
+Acércate a la puerta de la ultima casa para entrar."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

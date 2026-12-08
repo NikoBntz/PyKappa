@@ -6,6 +6,9 @@ const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
 const CITY_GAME := "res://scenes/Game/Game/game.tscn"
 const DUEL_SCENE := "res://scenes/Game/Tintin_Duel/tintin_duel.tscn"
 const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
+const DAY_EXIT_MESSAGE := "Aún es de día, mejor descanso un rato en el sofá"
+const NIGHT_FADE_DURATION := 0.6
+const NIGHT_WAKE_MESSAGE := "La noche ha caído. La puerta ya está abierta."
 
 # Tintín rodea la casa por fuera, sin atravesar las paredes.
 const PATROL_POINTS: Array[Vector2] = [
@@ -51,12 +54,18 @@ signal duel_requested(entry_point: StringName)
 @onready var chimney_entry: Area2D = $ChimneyEntry
 @onready var tintin_battle: TintinBattleMinigame = $TintinBattle
 @onready var chimney_dodge: TintinChimneyDodgeMinigame = $TintinChimneyDodge
+@onready var sofa_area: Area2D = $SofaInteractArea
+@onready var tintin_laugh_audio: AudioStreamPlayer2D = $TintinLaughAudio
+@onready var fade_rect: ColorRect = $NightTransitionLayer/FadeRect
 
 var _config: TintinGameplayConfig
 var _rng := RandomNumberGenerator.new()
 var _hud: TintinGameplayHUD
 var _whistle_player: AudioStreamPlayer2D
 var _battle_active := false
+var _player_in_sofa := false
+var _cinematic_active := false
+var _game_state = null
 
 var _state: RunState = RunState.PATROLLING
 var _wave_number := 1
@@ -71,10 +80,44 @@ var _run_finished := false
 var _transition_started := false
 
 
+func _state_node():
+	if _game_state == null or not is_instance_valid(_game_state):
+		_game_state = get_node_or_null("/root/GameState")
+	return _game_state
+
+
+func _is_night() -> bool:
+	var state = _state_node()
+	return bool(state.is_night) if state != null else false
+
+
+func _set_night(value: bool) -> void:
+	var state = _state_node()
+	if state != null:
+		state.is_night = value
+
+
+func _set_spawn_at_house_exit(value: bool) -> void:
+	var state = _state_node()
+	if state != null:
+		state.spawn_at_house_exit = value
+
+
+## El flujo narrativo de día solo se activa cuando la casa es la escena
+## principal. Así los tests que instancian la casa siguen usando el minijuego.
+func _should_start_day_flow() -> bool:
+	if _is_night():
+		return false
+	var tree := get_tree()
+	return tree != null and tree.current_scene == self
+
+
 func _ready() -> void:
+	_game_state = get_node_or_null("/root/GameState")
 	entrance.body_entered.connect(_on_entrance_body_entered)
 	_configure_entry_area(window_entry, &"window")
 	_configure_entry_area(chimney_entry, &"chimney")
+	_configure_sofa_area()
 
 	_config = gameplay_config
 	_rng.seed = _config.random_seed
@@ -96,12 +139,17 @@ func _ready() -> void:
 	tintin.encounter_started.connect(_on_tintin_encounter_started)
 	tintin_battle.battle_finished.connect(_on_battle_finished)
 	chimney_dodge.dodge_finished.connect(_on_battle_finished)
-	_apply_pending_result()
-	_start_round()
+	if _should_start_day_flow():
+		_start_day_mode()
+	else:
+		_apply_pending_result()
+		_start_round()
 
 
 func _process(delta: float) -> void:
-	if _battle_active:
+	if _battle_active or _cinematic_active:
+		return
+	if _should_start_day_flow():
 		return
 	if _run_finished or _transition_started:
 		return
@@ -122,13 +170,17 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey):
+	if _cinematic_active:
 		return
-	var key_event := event as InputEventKey
-	if not key_event.pressed or key_event.echo:
+	if not _is_interact_event(event):
 		return
-	if key_event.physical_keycode != KEY_E:
+
+	if _should_start_day_flow():
+		if _player_in_sofa:
+			_start_night_cinematic()
+			get_viewport().set_input_as_handled()
 		return
+
 	if _battle_active or _run_finished or _transition_started or _state != RunState.ENTRY_ALERT:
 		return
 	if not _near_entries.has(_active_entry):
@@ -140,6 +192,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hud.set_message("No se pudo iniciar el duelo musical.")
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _is_interact_event(event: InputEvent) -> bool:
+	if event.is_action_pressed("ui_accept"):
+		return true
+	if not (event is InputEventKey):
+		return false
+	var key_event := event as InputEventKey
+	return (
+		key_event.pressed
+		and not key_event.echo
+		and key_event.physical_keycode == KEY_E
+	)
 
 
 func _apply_pending_result() -> void:
@@ -158,6 +223,107 @@ func _apply_pending_result() -> void:
 		TintinDuel.last_result = &""
 
 
+func _configure_sofa_area() -> void:
+	sofa_area.collision_layer = 0
+	sofa_area.collision_mask = 4
+	sofa_area.body_entered.connect(_on_sofa_body_entered)
+	sofa_area.body_exited.connect(_on_sofa_body_exited)
+	if fade_rect != null:
+		fade_rect.modulate.a = 0.0
+
+
+func _start_day_mode() -> void:
+	_run_finished = false
+	_transition_started = false
+	_state = RunState.PATROLLING
+	_near_entries.clear()
+	if _whistle_player != null:
+		_whistle_player.stop()
+	tintin.stop_patrol()
+	tintin.visible = false
+	tintin.show_character(false)
+
+	_hud.hide_overlays()
+	_hud.clear_alert()
+	_hud.set_status(_wave_number, "Día", 0.0)
+	_hud.set_interaction_prompt(DAY_EXIT_MESSAGE)
+	_hud.set_message(DAY_EXIT_MESSAGE)
+
+
+func _on_sofa_body_entered(body: Node2D) -> void:
+	if body != main_character:
+		return
+	_player_in_sofa = true
+	if _should_start_day_flow() and not _cinematic_active:
+		_hud.set_interaction_prompt("Presiona E para descansar en el sofá.")
+
+
+func _on_sofa_body_exited(body: Node2D) -> void:
+	if body != main_character:
+		return
+	_player_in_sofa = false
+	if _should_start_day_flow() and not _cinematic_active:
+		_hud.set_interaction_prompt(DAY_EXIT_MESSAGE)
+
+
+func _start_night_cinematic() -> void:
+	if _cinematic_active or _is_night():
+		return
+	_cinematic_active = true
+	main_character.set_physics_process(false)
+	if _whistle_player != null:
+		_whistle_player.stop()
+	tintin.stop_patrol()
+	_hud.set_interaction_prompt("")
+
+	var fade := _ensure_fade_rect()
+	fade.modulate.a = 0.0
+	var fade_out := create_tween()
+	fade_out.tween_property(fade, "modulate:a", 1.0, NIGHT_FADE_DURATION).set_trans(
+		Tween.TRANS_SINE
+	).set_ease(Tween.EASE_IN_OUT)
+	await fade_out.finished
+
+	if tintin_laugh_audio != null and tintin_laugh_audio.stream != null:
+		tintin_laugh_audio.stop()
+		tintin_laugh_audio.play()
+		await tintin_laugh_audio.finished
+
+	_set_night(true)
+	# La puerta queda desbloqueada al comprobar el estado nocturno en el área.
+
+	var fade_in := create_tween()
+	fade_in.tween_property(fade, "modulate:a", 0.0, NIGHT_FADE_DURATION).set_trans(
+		Tween.TRANS_SINE
+	).set_ease(Tween.EASE_IN_OUT)
+	await fade_in.finished
+
+	main_character.set_physics_process(true)
+	_cinematic_active = false
+	# A partir de la noche se recupera el minijuego original de Tintín.
+	_start_round()
+	_hud.set_message(NIGHT_WAKE_MESSAGE)
+
+
+func _ensure_fade_rect() -> ColorRect:
+	if fade_rect != null:
+		return fade_rect
+
+	var layer := CanvasLayer.new()
+	layer.name = "NightTransitionLayer"
+	layer.layer = 100
+	add_child(layer)
+
+	fade_rect = ColorRect.new()
+	fade_rect.name = "FadeRect"
+	fade_rect.color = Color.BLACK
+	fade_rect.modulate.a = 0.0
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(fade_rect)
+	return fade_rect
+
+
 func _start_round() -> void:
 	_run_finished = false
 	_transition_started = false
@@ -170,6 +336,7 @@ func _start_round() -> void:
 	_attempt_cooldown = _roll_attempt_delay()
 	_whistle_cooldown = _roll_whistle_interval()
 
+	tintin.visible = true
 	tintin.reset_for_new_run(_config, _rng)
 	tintin.setup_patrol(PATROL_POINTS, _config.patrol_speed)
 	tintin.global_position = PATROL_POINTS[0]
@@ -375,6 +542,8 @@ func _reset_duel_session() -> void:
 func _refresh_hud() -> void:
 	if _hud == null or _config == null:
 		return
+	if _should_start_day_flow():
+		return
 
 	_hud.set_status(_wave_number, _state_label(), _whistle_cooldown)
 	if _state == RunState.ENTRY_ALERT:
@@ -467,7 +636,13 @@ func _make_whistle_stream() -> AudioStreamWAV:
 
 
 func _on_entrance_body_entered(body: Node2D) -> void:
-	if body != main_character or _battle_active or _transition_started or _run_finished:
+	if body != main_character or _transition_started or _cinematic_active:
+		return
+	if not _is_night():
+		if _hud != null:
+			_hud.set_message(DAY_EXIT_MESSAGE)
+		return
+	if _battle_active or _run_finished:
 		return
 	if _state == RunState.ENTRY_ALERT:
 		if _hud != null:
@@ -475,6 +650,7 @@ func _on_entrance_body_entered(body: Node2D) -> void:
 		return
 
 	_transition_started = true
+	_set_spawn_at_house_exit(true)
 	call_deferred("_change_to_city")
 
 
