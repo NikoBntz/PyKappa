@@ -2,6 +2,7 @@ extends Node2D
 
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
 const TintinCombatControllerScript = preload("res://scenes/Game/Game_House/combat_controller.gd")
+const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_panel.tscn")
 const HOUSE_SCENE := "res://scenes/Game/Game_House/game_house.tscn"
 const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
 
@@ -19,6 +20,7 @@ static var cleared_wave: int = 0
 var _rng := RandomNumberGenerator.new()
 var _combat
 var _game_state: Node
+var _inventory_panel: Node
 var _available_defenses: Array[TintinDefenseDefinition] = []
 var _combat_finished := false
 
@@ -58,6 +60,14 @@ func _ready() -> void:
 
 	_refresh_available_defenses()
 	_build_defense_buttons()
+
+	_inventory_panel = INVENTORY_PANEL_SCENE.instantiate()
+	add_child(_inventory_panel)
+	_inventory_panel.configure(
+		gameplay_config,
+		Callable(self, "can_use_inventory_item"),
+		Callable(self, "_use_defense")
+	)
 
 	_title_label.text = "Defiende %s" % _entry_label()
 	_wave_label.text = "Oleada %d" % wave_number
@@ -219,20 +229,38 @@ func _refresh_available_defenses() -> void:
 			_available_defenses.append(defense)
 
 
-func _use_defense(defense_id: StringName) -> void:
+func can_use_inventory_item(defense_id: StringName) -> bool:
+	if _combat_finished or _combat == null or _game_state == null:
+		return false
+	return (
+		_combat.is_player_turn()
+		and _game_state.get_item_count(defense_id) > 0
+		and _find_available_defense(defense_id) != null
+	)
+
+
+func _use_defense(defense_id: StringName) -> bool:
 	if _combat_finished or _combat == null:
-		return
+		return false
 	if _game_state == null or _game_state.get_item_count(defense_id) <= 0:
 		_hint_label.text = "No tienes ese objeto."
-		return
+		return false
 	if not _combat.use_defense(defense_id, 999, true):
 		_hint_label.text = "Esa defensa no se puede usar ahora."
-		return
+		return false
 	if not _game_state.consume_item(defense_id):
 		push_error("Could not consume defense item '%s' after successful use." % defense_id)
-		return
+		return false
 	_refresh_available_defenses()
 	_build_defense_buttons()
+	return true
+
+
+func _find_available_defense(defense_id: StringName) -> TintinDefenseDefinition:
+	for defense in _available_defenses:
+		if defense.defense_id == defense_id:
+			return defense
+	return null
 
 
 func _on_stats_changed(

@@ -4,6 +4,7 @@ class_name TintinGameHouse
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
 const TintinDefensePickup = preload("res://scenes/Game/Game_House/defense_pickup.gd")
 const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
+const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_panel.tscn")
 const CITY_GAME := "res://scenes/Game/Game/game.tscn"
 const DUEL_SCENE := "res://scenes/Game/Tintin_Duel/tintin_duel.tscn"
 const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
@@ -63,6 +64,7 @@ signal duel_requested(entry_point: StringName)
 var _config: TintinGameplayConfig
 var _rng := RandomNumberGenerator.new()
 var _hud: TintinGameplayHUD
+var _inventory_panel: Node
 var _whistle_player: AudioStreamPlayer2D
 var _battle_active := false
 var _player_in_sofa := false
@@ -131,6 +133,14 @@ func _ready() -> void:
 	_hud.restart_selected.connect(_on_restart_selected)
 	_hud.menu_selected.connect(_on_menu_selected)
 	_hud.defense_item_selected.connect(_on_defense_item_selected)
+
+	_inventory_panel = INVENTORY_PANEL_SCENE.instantiate()
+	add_child(_inventory_panel)
+	_inventory_panel.configure(
+		_config,
+		Callable(self, "can_use_inventory_item"),
+		Callable(self, "use_defense_item")
+	)
 
 	_whistle_player = AudioStreamPlayer2D.new()
 	_whistle_player.stream = _make_whistle_stream()
@@ -300,10 +310,10 @@ func _nearest_defense_pickup() -> TintinDefensePickup:
 
 
 func use_defense_item(defense_id: StringName) -> bool:
-	if _state != RunState.ENTRY_ALERT or _battle_active or _run_finished:
+	if not can_use_inventory_item(defense_id):
 		return false
 	var defense := _find_defense(defense_id)
-	if defense == null or (defense.requires_open_window and _active_entry != &"window"):
+	if defense == null:
 		return false
 	var state = _state_node()
 	if state == null or not state.consume_item(defense_id):
@@ -312,6 +322,16 @@ func use_defense_item(defense_id: StringName) -> bool:
 	_initial_message = "%s repela a Tintín. La misma oleada continúa." % defense.display_name
 	_start_round()
 	return true
+
+
+func can_use_inventory_item(defense_id: StringName) -> bool:
+	if _state != RunState.ENTRY_ALERT or _battle_active or _run_finished:
+		return false
+	var defense := _find_defense(defense_id)
+	if defense == null or (defense.requires_open_window and _active_entry != &"window"):
+		return false
+	var state = _state_node()
+	return state != null and state.get_item_count(defense_id) > 0
 
 
 func _find_defense(defense_id: StringName) -> TintinDefenseDefinition:
@@ -607,6 +627,7 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 	if _battle_active:
 		return
 	_battle_active = true
+	_inventory_panel.set_toggle_enabled(false)
 	tintin.stop_patrol()
 	if _whistle_player != null:
 		_whistle_player.stop()
@@ -620,6 +641,7 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 
 func _on_battle_finished(victory: bool) -> void:
 	_battle_active = false
+	_inventory_panel.set_toggle_enabled(true)
 	_hud.visible = true
 	if victory:
 		main_character.set_physics_process(true)
