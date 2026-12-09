@@ -7,6 +7,7 @@ const HIT_CIRCLE_SCENE := preload("res://scenes/TintinBattle/HitCircle.tscn")
 const DODGE_SCENE := preload("res://scenes/TintinChimneyDodge/ChimneyDodge.tscn")
 const DEFAULT_CONFIG: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
+const GAME_STATE_SCRIPT := preload("res://GameState.gd")
 
 var _failures := 0
 
@@ -17,6 +18,26 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_reset_session()
+
+	await _test_inventory_state()
+	if _failures > 0:
+		quit(1)
+		return
+
+	await _test_house_inventory_pickups()
+	if _failures > 0:
+		quit(1)
+		return
+
+	await _test_house_inventory_use()
+	if _failures > 0:
+		quit(1)
+		return
+
+	await _test_duel_inventory_stock()
+	if _failures > 0:
+		quit(1)
+		return
 
 	await _test_house_setup()
 	if _failures > 0:
@@ -131,6 +152,160 @@ func _test_house_setup() -> void:
 
 	game.queue_free()
 	await create_timer(0.05).timeout
+
+
+func _test_inventory_state() -> void:
+	var state := _get_game_state()
+	state.call("reset")
+	for method in ["get_item_count", "add_item", "consume_item", "collect_pickup", "has_collected_pickup"]:
+		_check(state.has_method(method), "GameState should expose %s." % method)
+	if (
+		not state.has_method("get_item_count")
+		or not state.has_method("add_item")
+		or not state.has_method("consume_item")
+		or not state.has_method("collect_pickup")
+		or not state.has_method("has_collected_pickup")
+	):
+		return
+
+	_check(int(state.call("get_item_count", &"guitar")) == 0, "Inventory should start empty.")
+	_check(bool(state.call("add_item", &"guitar", 2)), "Inventory should accept valid items.")
+	_check(int(state.call("get_item_count", &"guitar")) == 2, "Inventory should track item quantities.")
+	_check(bool(state.call("consume_item", &"guitar")), "Owned items should be consumable.")
+	_check(int(state.call("get_item_count", &"guitar")) == 1, "Consuming an item should reduce its count.")
+	_check(not bool(state.call("consume_item", &"mirror")), "Inventory should reject items with no stock.")
+	_check(not bool(state.call("add_item", &"", 1)), "Inventory should reject empty item identifiers.")
+	state.call("reset")
+	_check(int(state.call("get_item_count", &"guitar")) == 0, "Reset should clear inventory.")
+	_check(bool(state.call("collect_pickup", &"house_guitar", &"guitar")), "A pickup should be collectable once.")
+	_check(not bool(state.call("collect_pickup", &"house_guitar", &"guitar")), "A collected pickup should not grant stock twice.")
+	_check(bool(state.call("has_collected_pickup", &"house_guitar")), "Collected pickups should be tracked.")
+	_check(int(state.call("get_item_count", &"guitar")) == 1, "Duplicate pickup collection should not add stock.")
+	state.call("reset")
+	_check(not bool(state.call("has_collected_pickup", &"house_guitar")), "New game reset should restore pickups.")
+
+
+func _test_house_inventory_pickups() -> void:
+	var state := _get_game_state()
+	state.call("reset")
+	var config := _fast_config(140)
+	config.entry_attempt_delay_min_seconds = 30.0
+	config.entry_attempt_delay_max_seconds = 30.0
+	var game := _create_game(config)
+	await process_frame
+
+	var pickup_root := game.get_node_or_null("DefensePickups")
+	_check(pickup_root != null, "The house should contain fixed defense pickups.")
+	if pickup_root == null:
+		game.queue_free()
+		return
+
+	var guitar_pickup: Node2D = null
+	for pickup in pickup_root.get_children():
+		var definition = pickup.get("defense_definition")
+		if definition != null and definition.defense_id == &"guitar":
+			guitar_pickup = pickup as Node2D
+			break
+	_check(guitar_pickup != null, "The house should place a guitar pickup.")
+	if guitar_pickup == null:
+		game.queue_free()
+		return
+
+	game.main_character.global_position = guitar_pickup.global_position
+	for _frame in 3:
+		await physics_frame
+	var interact := InputEventKey.new()
+	interact.physical_keycode = KEY_E
+	interact.pressed = true
+	game._unhandled_input(interact)
+	await process_frame
+
+	_check(int(state.call("get_item_count", &"guitar")) == 1, "Pressing E near a pickup should add one item.")
+	_check(not is_instance_valid(guitar_pickup), "Collected world pickups should disappear.")
+	game._start_round()
+	_check(
+		int(state.call("get_item_count", &"guitar")) == 1,
+		"Inventory should persist when a new wave starts."
+	)
+	game.queue_free()
+	await create_timer(0.05).timeout
+	var reloaded := _create_game(config)
+	await process_frame
+	await process_frame
+	_check(
+		int(state.call("get_item_count", &"guitar")) == 1,
+		"Inventory should persist after the house scene reloads."
+	)
+	_check(
+		reloaded.get_node_or_null("DefensePickups/GuitarPickup") == null,
+		"Collected pickups should stay gone after a house scene reload."
+	)
+	reloaded.queue_free()
+	await create_timer(0.05).timeout
+
+
+func _test_house_inventory_use() -> void:
+	_reset_session()
+	var state := _get_game_state()
+	state.call("add_item", &"guitar")
+	var config := _fast_config(141)
+	config.entry_attempt_delay_min_seconds = 30.0
+	config.entry_attempt_delay_max_seconds = 30.0
+	var game := _create_game(config)
+	await process_frame
+	game._state = TintinGameHouse.RunState.ENTRY_ALERT
+	game._active_entry = &"window"
+	game._entry_timeout = 20.0
+	game._wave_number = 2
+
+	_check(game.has_method("use_defense_item"), "The house should expose alert item use.")
+	if not game.has_method("use_defense_item"):
+		game.queue_free()
+		return
+
+	game._refresh_alert_inventory()
+	_check(game._hud._inventory_panel.visible, "Owned items should appear during the house alert.")
+	_check(game._hud._inventory_items_row.get_child_count() == 1, "The house should offer owned items only.")
+	var item_button := game._hud._inventory_items_row.get_child(0) as Button
+	_check(item_button.text.contains("Guitarra"), "House item choices should identify the defense.")
+	item_button.emit_signal("pressed")
+	_check(int(state.call("get_item_count", &"guitar")) == 0, "House use should consume one item.")
+	_check(game._state == TintinGameHouse.RunState.PATROLLING, "Repelling Tintín should cancel the current entry attempt.")
+	_check(game._wave_number == 2, "Repelling Tintín should not advance the wave.")
+	game.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+
+func _test_duel_inventory_stock() -> void:
+	_reset_session()
+	var state := _get_game_state()
+	var config := _fast_config(142)
+	var empty_duel := DUEL_SCENE.instantiate()
+	empty_duel.gameplay_config = config
+	root.add_child(empty_duel)
+	await process_frame
+	_check(empty_duel._available_defenses.is_empty(), "The duel should not offer unowned defenses.")
+	empty_duel.queue_free()
+	await create_timer(0.05).timeout
+
+	state.call("add_item", &"guitar")
+	var duel := DUEL_SCENE.instantiate()
+	duel.gameplay_config = config
+	root.add_child(duel)
+	await process_frame
+	_check(duel._available_defenses.size() == 1, "The duel should offer owned defenses only.")
+	_check(duel._defense_row.get_child_count() == 1, "The duel should render one button per owned defense.")
+	duel._use_defense(&"mirror")
+	_check(int(state.call("get_item_count", &"guitar")) == 1, "Rejected duel use should not consume stock.")
+	var button := duel._defense_row.get_child(0) as Button
+	_check(button.text.contains("(1)"), "Duel choices should show item quantities.")
+	button.emit_signal("pressed")
+	await process_frame
+	_check(int(state.call("get_item_count", &"guitar")) == 0, "Successful duel use should consume one item.")
+	duel.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
 
 
 func _test_battle_alphabet_only() -> void:
@@ -413,7 +588,7 @@ func _test_entry_alert_and_timeout() -> void:
 	)
 	var active_label: String = game._entry_label(game._active_entry)
 	_check(
-		game._hud._alert_label.text.contains(active_label),
+		game._hud._status_label.text.contains(active_label.to_upper()),
 		"The alert should tell the player where Tintín is trying to enter."
 	)
 	_check(
@@ -428,7 +603,7 @@ func _test_entry_alert_and_timeout() -> void:
 	if timed_out:
 		_check(game._hud._ending_panel.visible, "The defeat should show an ending panel.")
 		_check(
-			game._hud._ending_title_label.text == "Derrota",
+			game._hud._ending_title_label.text == "DERROTA",
 			"Letting Tintín enter should end the game with a defeat."
 		)
 
@@ -481,6 +656,7 @@ func _test_player_prepares_duel() -> void:
 
 func _test_duel_victory() -> void:
 	_reset_session()
+	_get_game_state().call("add_item", &"mirror", 4)
 	TintinDuel.entry_point = &"window"
 	TintinDuel.wave_number = 1
 
@@ -521,6 +697,7 @@ func _test_duel_victory() -> void:
 
 func _test_duel_defeat() -> void:
 	_reset_session()
+	_get_game_state().call("add_item", &"mirror")
 	TintinDuel.entry_point = &"chimney"
 	TintinDuel.wave_number = 1
 
@@ -563,7 +740,7 @@ func _test_house_victory_banner() -> void:
 
 	_check(game._wave_number == 2, "Returning after a victory should advance to the next wave.")
 	_check(
-		game._hud._message_label.text.contains("primera oleada"),
+		game._hud._prompt_label.text.contains("PRIMERA OLEADA"),
 		"Returning after wave one should announce the first wave victory."
 	)
 	_check(TintinDuel.last_result == &"", "The house should consume the pending duel result.")
@@ -615,6 +792,18 @@ func _reset_session() -> void:
 	TintinDuel.wave_number = 1
 	TintinDuel.next_wave = 1
 	TintinDuel.cleared_wave = 0
+	var state := root.get_node_or_null("GameState")
+	if state != null and state.has_method("reset"):
+		state.call("reset")
+
+
+func _get_game_state() -> Node:
+	var state := root.get_node_or_null("GameState")
+	if state == null:
+		state = GAME_STATE_SCRIPT.new()
+		state.name = "GameState"
+		root.add_child(state)
+	return state
 
 
 func _check(condition: bool, message: String) -> void:

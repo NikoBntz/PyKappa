@@ -1,6 +1,8 @@
 extends Node2D
 
 const HOUSE_SCENE := "res://scenes/Game/Game_House/game_house.tscn"
+const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_panel.tscn")
+const DEFAULT_GAMEPLAY_CONFIG: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 ## Al volver de la casa el jugador aparece junto a la puerta; este margen evita
 ## que el área de la puerta lo devuelva a la casa en el mismo instante.
 const DOOR_ARM_DELAY := 0.4
@@ -9,6 +11,7 @@ const DOOR_ARM_DELAY := 0.4
 @onready var main_character: CharacterBody2D = $Main_Character
 @onready var city: CityNightController = $City
 
+var _inventory_panel: Node
 var transition_started := false
 var _game_state = null
 var _door_enabled := false
@@ -17,6 +20,9 @@ var _door_enabled := false
 func _ready() -> void:
 	_game_state = get_node_or_null("/root/GameState")
 	entrance.body_entered.connect(_on_entrance_body_entered)
+	_inventory_panel = INVENTORY_PANEL_SCENE.instantiate()
+	add_child(_inventory_panel)
+	_inventory_panel.configure(DEFAULT_GAMEPLAY_CONFIG)
 	_apply_night_state()
 	_arm_door.call_deferred()
 

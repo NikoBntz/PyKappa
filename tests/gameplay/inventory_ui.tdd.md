@@ -1,0 +1,37 @@
+# Inventory UI TDD Evidence
+
+## Source plan
+
+`/home/niko/.copilot/session-state/ab221f96-212e-4ee6-b663-1e40b7568307/plan.md`
+
+## User journeys
+
+- Open the inventory in city, house, or duel; see configured items and current counts.
+- Pause gameplay while the panel is open; close with B or Escape and restore gameplay.
+- Use an owned item only in an allowed house alert or player duel turn.
+- Keep B available to the alphabet-key music minigame.
+
+## Test evidence
+
+| Guarantee | Test | Result |
+|---|---|---|
+| City mounts the shared inventory, shows counts, disables use, and pauses/resumes via B and Escape | `_test_city_inventory_panel` in `tests/gameplay/inventory_ui_test.gd` | PASS |
+| House panel use consumes an item and repels Tintín without advancing the wave | `_test_house_inventory_use` | PASS |
+| Duel panel use spends an owned item on the player's turn | `_test_duel_inventory_use` | PASS |
+| House minigame input keeps B when the inventory toggle is disabled | `_test_toggle_disabled_during_music_battle` | PASS |
+| Panel, item rows, and action buttons use atlas slices from `inventory_gui.png` | `_test_city_inventory_panel` | PASS |
+| The persistent `B: INVENTARIO` hint is absent while B/Escape controls still work | `_test_city_inventory_panel` | PASS |
+
+## RED/GREEN
+
+- RED: `godot --headless --path . --script tests/gameplay/inventory_ui_test.gd` failed with `The city should mount the shared inventory panel.`
+- RED: after adding the sprite assertion, the same test failed with `The inventory panel should use a framed texture from the supplied GUI sheet.`
+- RED: the toggle-hint assertion failed with `The persistent B: INVENTARIO hint should not be displayed.`
+- GREEN: the same command printed `Inventory UI tests passed.` and exited 0.
+- GREEN: `godot --headless --path . --editor --quit` exited 0.
+- GREEN: `godot --headless --path . --script tests/gameplay/tintin_playability_test.gd` printed `Tintín playability tests passed.` and exited 0.
+- GREEN: `godot --headless --path . --script tests/gameplay/day_night_flow_test.gd` printed `Day/night flow tests passed.` and exited 0.
+
+## Coverage and known gaps
+
+No coverage runner or coverage configuration exists for these Godot `SceneTree` tests, so no percentage is reported. Tests cover panel mounting, sprite-sheet use, stock display, context-valid use, pause/resume, and minigame key protection. Test runs still print an invalid audio UID fallback and ObjectDB cleanup diagnostics; they exit successfully.

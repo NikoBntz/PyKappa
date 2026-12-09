@@ -2,7 +2,9 @@ extends Node2D
 class_name TintinGameHouse
 
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
+const TintinDefensePickup = preload("res://scenes/Game/Game_House/defense_pickup.gd")
 const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
+const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_panel.tscn")
 const CITY_GAME := "res://scenes/Game/Game/game.tscn"
 const DUEL_SCENE := "res://scenes/Game/Tintin_Duel/tintin_duel.tscn"
 const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
@@ -52,6 +54,7 @@ signal duel_requested(entry_point: StringName)
 @onready var main_character: CharacterBody2D = $Main_Character
 @onready var window_entry: Area2D = $WindowEntry
 @onready var chimney_entry: Area2D = $ChimneyEntry
+@onready var defense_pickups_root: Node2D = $DefensePickups
 @onready var tintin_battle: TintinBattleMinigame = $TintinBattle
 @onready var chimney_dodge: TintinChimneyDodgeMinigame = $TintinChimneyDodge
 @onready var sofa_area: Area2D = $SofaInteractArea
@@ -61,6 +64,7 @@ signal duel_requested(entry_point: StringName)
 var _config: TintinGameplayConfig
 var _rng := RandomNumberGenerator.new()
 var _hud: TintinGameplayHUD
+var _inventory_panel: Node
 var _whistle_player: AudioStreamPlayer2D
 var _battle_active := false
 var _player_in_sofa := false
@@ -72,6 +76,7 @@ var _wave_number := 1
 var _active_entry: StringName = &""
 var _last_entry: StringName = &""
 var _near_entries: Dictionary[StringName, bool] = {}
+var _near_defense_pickups: Array[TintinDefensePickup] = []
 var _whistle_cooldown := 0.0
 var _attempt_cooldown := 0.0
 var _entry_timeout := 0.0
@@ -118,6 +123,7 @@ func _ready() -> void:
 	_configure_entry_area(window_entry, &"window")
 	_configure_entry_area(chimney_entry, &"chimney")
 	_configure_sofa_area()
+	_configure_defense_pickups()
 
 	_config = gameplay_config
 	_rng.seed = _config.random_seed
@@ -126,6 +132,15 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.restart_selected.connect(_on_restart_selected)
 	_hud.menu_selected.connect(_on_menu_selected)
+	_hud.defense_item_selected.connect(_on_defense_item_selected)
+
+	_inventory_panel = INVENTORY_PANEL_SCENE.instantiate()
+	add_child(_inventory_panel)
+	_inventory_panel.configure(
+		_config,
+		Callable(self, "can_use_inventory_item"),
+		Callable(self, "use_defense_item")
+	)
 
 	_whistle_player = AudioStreamPlayer2D.new()
 	_whistle_player.stream = _make_whistle_stream()
@@ -173,6 +188,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _cinematic_active:
 		return
 	if not _is_interact_event(event):
+		return
+	if _collect_nearby_defense_pickup():
+		get_viewport().set_input_as_handled()
 		return
 
 	if _should_start_day_flow():
@@ -230,6 +248,132 @@ func _configure_sofa_area() -> void:
 	sofa_area.body_exited.connect(_on_sofa_body_exited)
 	if fade_rect != null:
 		fade_rect.modulate.a = 0.0
+
+
+func _configure_defense_pickups() -> void:
+	var state = _state_node()
+	for child in defense_pickups_root.get_children():
+		var pickup := child as TintinDefensePickup
+		if pickup == null:
+			continue
+		if state != null and state.has_collected_pickup(pickup.pickup_id):
+			pickup.queue_free()
+			continue
+		pickup.body_entered.connect(_on_defense_pickup_body_entered.bind(pickup))
+		pickup.body_exited.connect(_on_defense_pickup_body_exited.bind(pickup))
+
+
+func _on_defense_pickup_body_entered(body: Node2D, pickup: TintinDefensePickup) -> void:
+	if body != main_character or pickup in _near_defense_pickups:
+		return
+	_near_defense_pickups.append(pickup)
+	_refresh_interaction_prompt()
+
+
+func _on_defense_pickup_body_exited(body: Node2D, pickup: TintinDefensePickup) -> void:
+	if body != main_character:
+		return
+	_near_defense_pickups.erase(pickup)
+	_refresh_interaction_prompt()
+
+
+func _collect_nearby_defense_pickup() -> bool:
+	var pickup := _nearest_defense_pickup()
+	if pickup == null or pickup.defense_definition == null:
+		return false
+	var state = _state_node()
+	if state == null:
+		push_error("GameState is required to collect defense pickups.")
+		return false
+	if not state.collect_pickup(pickup.pickup_id, pickup.defense_definition.defense_id):
+		return false
+
+	_near_defense_pickups.erase(pickup)
+	_hud.set_message("Recogiste %s." % pickup.defense_definition.display_name)
+	pickup.queue_free()
+	_refresh_alert_inventory()
+	_refresh_interaction_prompt()
+	return true
+
+
+func _nearest_defense_pickup() -> TintinDefensePickup:
+	var nearest: TintinDefensePickup = null
+	var nearest_distance := INF
+	for pickup in _near_defense_pickups:
+		if not is_instance_valid(pickup) or pickup.defense_definition == null:
+			continue
+		var distance := main_character.global_position.distance_squared_to(pickup.global_position)
+		if distance < nearest_distance:
+			nearest = pickup
+			nearest_distance = distance
+	return nearest
+
+
+func use_defense_item(defense_id: StringName) -> bool:
+	if not can_use_inventory_item(defense_id):
+		return false
+	var defense := _find_defense(defense_id)
+	if defense == null:
+		return false
+	var state = _state_node()
+	if state == null or not state.consume_item(defense_id):
+		return false
+
+	_initial_message = "%s repela a Tintín. La misma oleada continúa." % defense.display_name
+	_start_round()
+	return true
+
+
+func can_use_inventory_item(defense_id: StringName) -> bool:
+	if _state != RunState.ENTRY_ALERT or _battle_active or _run_finished:
+		return false
+	var defense := _find_defense(defense_id)
+	if defense == null or (defense.requires_open_window and _active_entry != &"window"):
+		return false
+	var state = _state_node()
+	return state != null and state.get_item_count(defense_id) > 0
+
+
+func _find_defense(defense_id: StringName) -> TintinDefenseDefinition:
+	for defense in _config.defense_definitions:
+		if defense.defense_id == defense_id:
+			return defense
+	return null
+
+
+func _available_house_defenses() -> Array[TintinDefenseDefinition]:
+	var available: Array[TintinDefenseDefinition] = []
+	var state = _state_node()
+	if state == null:
+		return available
+	for defense in _config.defense_definitions:
+		if defense.requires_open_window and _active_entry != &"window":
+			continue
+		if state.get_item_count(defense.defense_id) <= 0:
+			continue
+		available.append(defense)
+	return available
+
+
+func _refresh_alert_inventory() -> void:
+	if _hud == null:
+		return
+	var counts: Dictionary = {}
+	var state = _state_node()
+	if state != null:
+		for defense in _config.defense_definitions:
+			counts[defense.defense_id] = state.get_item_count(defense.defense_id)
+	_hud.set_defense_inventory(
+		_available_house_defenses(),
+		counts,
+		_state == RunState.ENTRY_ALERT
+	)
+
+
+func _on_defense_item_selected(defense_id: StringName) -> void:
+	if not use_defense_item(defense_id):
+		_hud.set_message("No puedes usar ese objeto ahora.")
+		_refresh_alert_inventory()
 
 
 func _start_day_mode() -> void:
@@ -333,6 +477,7 @@ func _start_round() -> void:
 	# alterne entre la ventana y la chimenea en lugar de repetir al azar.
 	_near_entries.clear()
 	_entry_timeout = 0.0
+	_hud.hide_defense_inventory()
 	_attempt_cooldown = _roll_attempt_delay()
 	_whistle_cooldown = _roll_whistle_interval()
 
@@ -427,6 +572,7 @@ func _on_tintin_arrived() -> void:
 	_entry_timeout = _config.defense_timeout_seconds
 	tintin.look_toward(ENTRY_POINTS[_active_entry]["inside_position"])
 	_hud.show_alert(_entry_label(_active_entry), _entry_timeout)
+	_refresh_alert_inventory()
 	_play_whistle(_config.close_whistle_volume_db)
 	_refresh_hud()
 
@@ -460,6 +606,7 @@ func _configure_entry_area(area: Area2D, entry_point: StringName) -> void:
 
 
 func _prepare_duel() -> void:
+	_hud.hide_defense_inventory()
 	TintinDuel.entry_point = _active_entry
 	TintinDuel.wave_number = _wave_number
 	TintinDuel.last_result = &""
@@ -480,6 +627,7 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 	if _battle_active:
 		return
 	_battle_active = true
+	_inventory_panel.set_toggle_enabled(false)
 	tintin.stop_patrol()
 	if _whistle_player != null:
 		_whistle_player.stop()
@@ -493,6 +641,7 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 
 func _on_battle_finished(victory: bool) -> void:
 	_battle_active = false
+	_inventory_panel.set_toggle_enabled(true)
 	_hud.visible = true
 	if victory:
 		main_character.set_physics_process(true)
@@ -517,6 +666,7 @@ func _finish_run(title_text: String, body_text: String) -> void:
 	tintin.stop_patrol()
 	_hud.clear_alert()
 	_hud.set_interaction_prompt("")
+	_hud.hide_defense_inventory()
 	_hud.show_ending(title_text, body_text)
 
 
@@ -537,6 +687,9 @@ func _reset_duel_session() -> void:
 	TintinDuel.wave_number = 1
 	TintinDuel.next_wave = 1
 	TintinDuel.cleared_wave = 0
+	var state = _state_node()
+	if state != null:
+		state.clear_inventory()
 
 
 func _refresh_hud() -> void:
@@ -556,6 +709,12 @@ func _refresh_hud() -> void:
 func _refresh_interaction_prompt() -> void:
 	if _run_finished:
 		_hud.set_interaction_prompt("")
+		return
+	var pickup := _nearest_defense_pickup()
+	if pickup != null and pickup.defense_definition != null:
+		_hud.set_interaction_prompt(
+			"Presiona E para recoger %s." % pickup.defense_definition.display_name
+		)
 		return
 
 	match _state:

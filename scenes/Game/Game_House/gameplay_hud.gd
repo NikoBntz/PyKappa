@@ -3,6 +3,7 @@ class_name TintinGameplayHUD
 
 signal restart_selected
 signal menu_selected
+signal defense_item_selected(defense_id: StringName)
 
 const PIXEL_FONT = preload("res://scenes/TintinBattle/PressStart2P-Regular.ttf")
 const ALERT_COLOR := Color("#ff514d")
@@ -17,6 +18,8 @@ var _ending_title_label: Label
 var _ending_body_label: Label
 var _restart_button: Button
 var _menu_button: Button
+var _inventory_panel: PanelContainer
+var _inventory_items_row: HBoxContainer
 
 var _wave_number := 1
 var _base_status_text := "OLEADA 1"
@@ -58,6 +61,19 @@ func _ready() -> void:
 
 	_ending_panel = _make_center_panel(overlay)
 	_ending_panel.visible = false
+
+	_inventory_panel = _make_hud_panel(overlay)
+	_inventory_panel.anchor_left = 0.04
+	_inventory_panel.anchor_top = 1.0
+	_inventory_panel.anchor_right = 0.96
+	_inventory_panel.anchor_bottom = 1.0
+	_inventory_panel.offset_top = -42.0
+	_inventory_panel.offset_bottom = -6.0
+	_inventory_panel.visible = false
+	_inventory_items_row = HBoxContainer.new()
+	_inventory_items_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_inventory_items_row.add_theme_constant_override("separation", 4)
+	_inventory_panel.add_child(_inventory_items_row)
 
 
 func _process(delta: float) -> void:
@@ -106,6 +122,37 @@ func set_message(text: String) -> void:
 	_message_text = text
 	_message_time = MESSAGE_DURATION if not text.is_empty() else 0.0
 	_update_prompt_label()
+
+
+func set_defense_inventory(
+		defenses: Array[TintinDefenseDefinition],
+		item_counts: Dictionary,
+		visible_now: bool
+	) -> void:
+	for child in _inventory_items_row.get_children():
+		child.queue_free()
+	var has_items := false
+	for defense in defenses:
+		var count := int(item_counts.get(defense.defense_id, 0))
+		if count <= 0:
+			continue
+		has_items = true
+		var button := Button.new()
+		button.text = "%s x%d" % [defense.display_name, count]
+		button.tooltip_text = defense.display_name
+		button.custom_minimum_size = Vector2(0.0, 24.0)
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.pressed.connect(_emit_defense_item_selected.bind(defense.defense_id))
+		_inventory_items_row.add_child(button)
+	_inventory_panel.visible = visible_now and has_items
+
+
+func hide_defense_inventory() -> void:
+	_inventory_panel.visible = false
+
+
+func _emit_defense_item_selected(defense_id: StringName) -> void:
+	defense_item_selected.emit(defense_id)
 
 
 func _update_prompt_label() -> void:
