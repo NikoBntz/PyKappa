@@ -5,6 +5,8 @@ enum State {
 	STALKING,
 	ATTACKING,
 	RETREATED,
+	PATROL,
+	CHASE,
 }
 
 signal state_changed(previous_state: State, new_state: State)
@@ -13,7 +15,14 @@ signal stalking_changed(current: float, maximum: float)
 signal encounter_started(entry_point: StringName)
 signal arrived_at_target
 
-@export var patrol_speed: float = 80.0
+## Velocidad de patrulla en la ciudad (la casa usa su propia configuración).
+@export var patrol_speed: float = 50.0
+## Menor que la velocidad del jugador (75) para que la huida sea posible.
+@export var chase_speed: float = 65.0
+## Distancia a la que Tintín detecta al jugador y pasa de PATROL a CHASE.
+@export var detection_radius: float = 120.0
+## Si el jugador se aleja más de esta distancia, Tintín vuelve a patrullar.
+@export var chase_leash_radius: float = 260.0
 @export var visible_to_player: bool = true:
 	set(value):
 		visible_to_player = value
@@ -33,6 +42,7 @@ var _patrol_active := false
 var _move_target := Vector2.ZERO
 var _has_move_target := false
 var _facing := "front"
+var _chase_target: Node2D
 
 @onready var _visual := get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
 @onready var _collision_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
@@ -60,6 +70,7 @@ func reset_for_new_run(gameplay_config: TintinGameplayConfig, run_rng: RandomNum
 	_state = State.HIDDEN
 	_patrol_active = false
 	_has_move_target = false
+	_chase_target = null
 	_patrol_points.clear()
 	entry_point_changed.emit(_entry_point)
 	stalking_changed.emit(_stalking, _config.maximum_stalking)
@@ -89,6 +100,67 @@ func stop_patrol() -> void:
 	_patrol_active = false
 	_has_move_target = false
 	_play_idle()
+
+
+## Inicia el patrullaje nocturno de la ciudad. A diferencia del patrullaje de
+## la casa, este sí usa el estado PATROL para poder pasar a CHASE.
+func start_city_patrol(points: Array[Vector2], speed: float = -1.0) -> void:
+	if points.is_empty():
+		push_warning("Tintin needs at least one patrol point before patrolling.")
+		return
+	_patrol_points = points.duplicate()
+	_patrol_index = 0
+	if speed > 0.0:
+		patrol_speed = speed
+	_patrol_active = true
+	_has_move_target = false
+	_chase_target = null
+	if _state != State.PATROL:
+		_transition_to(State.PATROL)
+	show_character(true)
+	_play_idle()
+
+
+func start_chase(target: Node2D) -> bool:
+	if target == null or not is_instance_valid(target):
+		push_warning("Tintin needs a valid target to start chasing.")
+		return false
+	_chase_target = target
+	_patrol_active = false
+	_has_move_target = false
+	if _state != State.CHASE:
+		_transition_to(State.CHASE)
+	show_character(true)
+	return true
+
+
+func resume_city_patrol() -> void:
+	_chase_target = null
+	_has_move_target = false
+	_patrol_active = not _patrol_points.is_empty()
+	if _state == State.CHASE:
+		_transition_to(State.PATROL)
+	_play_idle()
+
+
+func can_detect(target: Node2D) -> bool:
+	if target == null or not is_instance_valid(target):
+		return false
+	return global_position.distance_to(target.global_position) <= detection_radius
+
+
+func is_target_in_chase_range(target: Node2D) -> bool:
+	if target == null or not is_instance_valid(target):
+		return false
+	return global_position.distance_to(target.global_position) <= chase_leash_radius
+
+
+func is_chasing() -> bool:
+	return _state == State.CHASE
+
+
+func get_chase_target() -> Node2D:
+	return _chase_target
 
 
 func walk_to(target: Vector2) -> void:
@@ -204,6 +276,13 @@ func resolve_encounter() -> bool:
 
 
 func _physics_process(delta: float) -> void:
+	if _state == State.CHASE:
+		if _chase_target == null or not is_instance_valid(_chase_target):
+			resume_city_patrol()
+			return
+		_advance_toward(_chase_target.global_position, delta, chase_speed)
+		return
+
 	if _has_move_target:
 		_advance_toward(_move_target, delta)
 		if global_position.distance_to(_move_target) <= 0.5:
@@ -223,11 +302,12 @@ func _physics_process(delta: float) -> void:
 		_patrol_index = (_patrol_index + 1) % _patrol_points.size()
 
 
-func _advance_toward(target: Vector2, delta: float) -> void:
+func _advance_toward(target: Vector2, delta: float, speed: float = -1.0) -> void:
 	var direction := global_position.direction_to(target)
 	if direction.is_zero_approx():
 		return
-	global_position = global_position.move_toward(target, patrol_speed * delta)
+	var movement_speed := patrol_speed if speed <= 0.0 else speed
+	global_position = global_position.move_toward(target, movement_speed * delta)
 	_update_walk_animation(direction)
 
 
@@ -276,13 +356,17 @@ func _transition_to(next_state: State) -> bool:
 func _is_transition_allowed(next_state: State) -> bool:
 	match _state:
 		State.HIDDEN:
-			return next_state == State.STALKING
+			return next_state == State.STALKING or next_state == State.PATROL
 		State.STALKING:
 			return next_state == State.HIDDEN or next_state == State.ATTACKING
 		State.ATTACKING:
 			return next_state == State.RETREATED
 		State.RETREATED:
 			return next_state == State.HIDDEN
+		State.PATROL:
+			return next_state == State.CHASE or next_state == State.HIDDEN
+		State.CHASE:
+			return next_state == State.PATROL or next_state == State.HIDDEN
 	return false
 
 

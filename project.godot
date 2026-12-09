@@ -22,6 +22,7 @@ buses/default_bus_layout="uid://cwkqj7ggovvgd"
 
 PhantomCameraManager="*uid://duq6jhf6unyis"
 MusicManager="*res://scenes/Audio/MusicManager.tscn"
+GameState="*res://GameState.gd"
 
 [display]
 
