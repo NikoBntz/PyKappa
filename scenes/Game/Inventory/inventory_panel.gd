@@ -16,7 +16,6 @@ var _use_item: Callable
 var _overlay: Control
 var _panel: PanelContainer
 var _close_button: Button
-var _hint_label: Label
 var _item_list: VBoxContainer
 var _item_rows: Dictionary[StringName, HBoxContainer] = {}
 var _is_open := false
@@ -117,7 +116,6 @@ func open_inventory() -> void:
 	_paused_before_open = get_tree().paused
 	_is_open = true
 	_panel.visible = true
-	_hint_label.visible = false
 	get_tree().paused = true
 	_close_button.grab_focus()
 
@@ -127,7 +125,6 @@ func close_inventory() -> void:
 		return
 	_is_open = false
 	_panel.visible = false
-	_hint_label.visible = true
 	get_tree().paused = _paused_before_open
 	if is_instance_valid(_previous_focus) and _previous_focus.is_inside_tree():
 		_previous_focus.grab_focus()
@@ -171,20 +168,6 @@ func _build_ui() -> void:
 	_overlay.add_theme_font_override("font", PIXEL_FONT)
 	_overlay.add_theme_font_size_override("font_size", 8)
 	add_child(_overlay)
-
-	_hint_label = Label.new()
-	_hint_label.name = "ToggleHint"
-	_hint_label.anchor_left = 1.0
-	_hint_label.anchor_top = 1.0
-	_hint_label.anchor_right = 1.0
-	_hint_label.anchor_bottom = 1.0
-	_hint_label.offset_left = -114.0
-	_hint_label.offset_top = -20.0
-	_hint_label.offset_right = -8.0
-	_hint_label.offset_bottom = -6.0
-	_hint_label.text = "B: INVENTARIO"
-	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_overlay.add_child(_hint_label)
 
 	_panel = PanelContainer.new()
 	_panel.name = "InventoryPanel"
