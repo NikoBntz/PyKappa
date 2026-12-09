@@ -53,22 +53,20 @@ func _test_city_inventory_panel() -> void:
 		city.queue_free()
 		return
 
-	var panel_style: StyleBox = panel._panel.get_theme_stylebox("panel")
 	_check(
-		panel_style is StyleBoxTexture
-			and (panel_style as StyleBoxTexture).texture is AtlasTexture,
+		_uses_inventory_gui_texture(panel._panel.get_theme_stylebox("panel")),
 		"The inventory panel should use a framed texture from the supplied GUI sheet."
 	)
-	if (
-		panel_style is StyleBoxTexture
-		and (panel_style as StyleBoxTexture).texture is AtlasTexture
-	):
-		var atlas_texture := (panel_style as StyleBoxTexture).texture as AtlasTexture
-		_check(
-			atlas_texture.atlas.resource_path
-				== "res://sprites/Map_Sprites/gui/inventory_gui.png",
-			"The inventory frame should come from inventory_gui.png."
-		)
+	var guitar_row = panel._item_rows[&"guitar"]
+	_check(
+		_uses_inventory_gui_texture(guitar_row.get_parent().get_theme_stylebox("panel")),
+		"Inventory item rows should use slot strips from the supplied GUI sheet."
+	)
+	var use_button := guitar_row.get_node("UseButton") as Button
+	_check(
+		_uses_inventory_gui_texture(use_button.get_theme_stylebox("normal")),
+		"Inventory action buttons should use slot textures from the supplied GUI sheet."
+	)
 
 	_check(not panel.is_open(), "The inventory panel should start closed.")
 	_check(panel._item_rows.size() == 3, "The panel should list all configured defense items.")
@@ -180,6 +178,17 @@ func _key_event(key_code: Key) -> InputEventKey:
 	event.physical_keycode = key_code
 	event.pressed = true
 	return event
+
+
+func _uses_inventory_gui_texture(style: StyleBox) -> bool:
+	if not style is StyleBoxTexture:
+		return false
+	var texture := (style as StyleBoxTexture).texture
+	return (
+		texture is AtlasTexture
+		and (texture as AtlasTexture).atlas.resource_path
+			== "res://sprites/Map_Sprites/gui/inventory_gui.png"
+	)
 
 
 func _finish() -> void:

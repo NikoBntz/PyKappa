@@ -3,6 +3,10 @@ class_name TintinInventoryPanel
 
 const INVENTORY_ACTION: StringName = &"inventory_toggle"
 const PIXEL_FONT = preload("res://scenes/TintinBattle/PressStart2P-Regular.ttf")
+const INVENTORY_GUI_TEXTURE = preload("res://sprites/Map_Sprites/gui/inventory_gui.png")
+const PANEL_TEXTURE_REGION := Rect2(252.0, 0.0, 75.0, 75.0)
+const ITEM_ROW_TEXTURE_REGION := Rect2(252.0, 79.0, 75.0, 24.0)
+const BUTTON_TEXTURE_REGION := Rect2(224.0, 79.0, 24.0, 24.0)
 
 @export var gameplay_config: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 
@@ -70,10 +74,15 @@ func refresh_inventory() -> void:
 	if gameplay_config == null or _game_state == null:
 		return
 	for defense in gameplay_config.defense_definitions:
+		var row_panel := PanelContainer.new()
+		row_panel.name = "ItemCard_%s" % defense.defense_id
+		row_panel.add_theme_stylebox_override("panel", _item_row_style())
+		_item_list.add_child(row_panel)
+
 		var row := HBoxContainer.new()
 		row.name = "Item_%s" % defense.defense_id
 		row.add_theme_constant_override("separation", 6)
-		_item_list.add_child(row)
+		row_panel.add_child(row)
 		_item_rows[defense.defense_id] = row
 
 		var name_label := Label.new()
@@ -95,6 +104,7 @@ func refresh_inventory() -> void:
 		use_button.custom_minimum_size = Vector2(72.0, 32.0)
 		use_button.tooltip_text = "Usa %s cuando esté disponible." % defense.display_name
 		use_button.disabled = not _can_use_defense(defense.defense_id)
+		_style_button(use_button)
 		use_button.pressed.connect(_on_use_item_pressed.bind(defense.defense_id))
 		row.add_child(use_button)
 
@@ -200,6 +210,7 @@ func _build_ui() -> void:
 	_close_button = Button.new()
 	_close_button.text = "CERRAR"
 	_close_button.custom_minimum_size = Vector2(82.0, 32.0)
+	_style_button(_close_button)
 	_close_button.pressed.connect(close_inventory)
 	header.add_child(_close_button)
 
@@ -213,13 +224,60 @@ func _build_ui() -> void:
 	content.add_child(hint)
 
 
-func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.035, 0.05, 0.96)
-	style.border_color = Color("#ffd166")
-	style.set_border_width_all(2)
+func _panel_style() -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = _atlas_texture(PANEL_TEXTURE_REGION)
+	style.texture_margin_left = 8.0
+	style.texture_margin_top = 8.0
+	style.texture_margin_right = 8.0
+	style.texture_margin_bottom = 8.0
 	style.set_content_margin_all(10.0)
 	return style
+
+
+func _item_row_style() -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = _atlas_texture(ITEM_ROW_TEXTURE_REGION)
+	style.texture_margin_left = 5.0
+	style.texture_margin_top = 5.0
+	style.texture_margin_right = 5.0
+	style.texture_margin_bottom = 5.0
+	style.set_content_margin_all(4.0)
+	return style
+
+
+func _button_style() -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = _atlas_texture(BUTTON_TEXTURE_REGION)
+	style.texture_margin_left = 5.0
+	style.texture_margin_top = 5.0
+	style.texture_margin_right = 5.0
+	style.texture_margin_bottom = 5.0
+	style.set_content_margin_all(4.0)
+	return style
+
+
+func _atlas_texture(region: Rect2) -> AtlasTexture:
+	var texture := AtlasTexture.new()
+	texture.atlas = INVENTORY_GUI_TEXTURE
+	texture.region = region
+	return texture
+
+
+func _style_button(button: Button) -> void:
+	var button_style := _button_style()
+	button.add_theme_stylebox_override("normal", button_style)
+	button.add_theme_stylebox_override("hover", button_style)
+	button.add_theme_stylebox_override("pressed", button_style)
+	button.add_theme_stylebox_override("disabled", button_style)
+
+	var focus_style := StyleBoxFlat.new()
+	focus_style.bg_color = Color.TRANSPARENT
+	focus_style.border_color = Color("#fff1a8")
+	focus_style.set_border_width_all(2)
+	button.add_theme_stylebox_override("focus", focus_style)
+	button.add_theme_color_override("font_color", Color("#fff6e8"))
+	button.add_theme_color_override("font_hover_color", Color("#fff1a8"))
 
 
 func _can_use_defense(defense_id: StringName) -> bool:
