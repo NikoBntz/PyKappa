@@ -9,7 +9,11 @@
 [ext_resource type="Script" uid="uid://vrtd1kfjpepp" path="res://scenes/Game/Game_House/game_house.gd" id="6_gamehouse_script"]
 [ext_resource type="PackedScene" path="res://scenes/TintinBattle/TintinBattle.tscn" id="7_tintinbattle"]
 [ext_resource type="PackedScene" path="res://scenes/TintinChimneyDodge/ChimneyDodge.tscn" id="8_chimneydodge"]
+[ext_resource type="PackedScene" path="res://scenes/Game/Game_House/defense_pickup.tscn" id="9_defensepickup"]
 [ext_resource type="AudioStream" uid="uid://b22hc1dkru1ma" path="res://audio/sfx/Goblin Laugh.mp3" id="10_udgv2"]
+[ext_resource type="Resource" path="res://resources/gameplay/defenses/guitar.tres" id="11_guitar"]
+[ext_resource type="Resource" path="res://resources/gameplay/defenses/mirror.tres" id="12_mirror"]
+[ext_resource type="Resource" path="res://resources/gameplay/defenses/rice_seeds.tres" id="13_rice_seeds"]
 
 [sub_resource type="Resource" id="Resource_tq7gt"]
 script = ExtResource("4_lhdwk")
@@ -43,6 +47,23 @@ visible_to_player = false
 [node name="Main_Character" parent="." unique_id=536268459 instance=ExtResource("2_jdrt3")]
 z_index = 3
 position = Vector2(0, 104)
+
+[node name="DefensePickups" type="Node2D" parent="."]
+
+[node name="GuitarPickup" parent="DefensePickups" instance=ExtResource("9_defensepickup")]
+position = Vector2(-120, 48)
+defense_definition = ExtResource("11_guitar")
+pickup_id = &"house_guitar"
+
+[node name="MirrorPickup" parent="DefensePickups" instance=ExtResource("9_defensepickup")]
+position = Vector2(40, 40)
+defense_definition = ExtResource("12_mirror")
+pickup_id = &"house_mirror"
+
+[node name="RiceSeedsPickup" parent="DefensePickups" instance=ExtResource("9_defensepickup")]
+position = Vector2(120, 88)
+defense_definition = ExtResource("13_rice_seeds")
+pickup_id = &"house_rice_seeds"
 
 [node name="PhantomCamera2D" type="Node2D" parent="." unique_id=304531631 node_paths=PackedStringArray("follow_target")]
 top_level = true

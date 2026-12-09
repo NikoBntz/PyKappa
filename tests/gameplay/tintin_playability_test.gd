@@ -222,11 +222,20 @@ func _test_house_inventory_pickups() -> void:
 
 	_check(int(state.call("get_item_count", &"guitar")) == 1, "Pressing E near a pickup should add one item.")
 	_check(not is_instance_valid(guitar_pickup), "Collected world pickups should disappear.")
+	game._start_round()
+	_check(
+		int(state.call("get_item_count", &"guitar")) == 1,
+		"Inventory should persist when a new wave starts."
+	)
 	game.queue_free()
 	await create_timer(0.05).timeout
 	var reloaded := _create_game(config)
 	await process_frame
 	await process_frame
+	_check(
+		int(state.call("get_item_count", &"guitar")) == 1,
+		"Inventory should persist after the house scene reloads."
+	)
 	_check(
 		reloaded.get_node_or_null("DefensePickups/GuitarPickup") == null,
 		"Collected pickups should stay gone after a house scene reload."
@@ -254,7 +263,12 @@ func _test_house_inventory_use() -> void:
 		game.queue_free()
 		return
 
-	_check(bool(game.call("use_defense_item", &"guitar")), "An owned item should repel Tintín during an alert.")
+	game._refresh_alert_inventory()
+	_check(game._hud._inventory_panel.visible, "Owned items should appear during the house alert.")
+	_check(game._hud._inventory_items_row.get_child_count() == 1, "The house should offer owned items only.")
+	var item_button := game._hud._inventory_items_row.get_child(0) as Button
+	_check(item_button.text.contains("Guitarra"), "House item choices should identify the defense.")
+	item_button.emit_signal("pressed")
 	_check(int(state.call("get_item_count", &"guitar")) == 0, "House use should consume one item.")
 	_check(game._state == TintinGameHouse.RunState.PATROLLING, "Repelling Tintín should cancel the current entry attempt.")
 	_check(game._wave_number == 2, "Repelling Tintín should not advance the wave.")
@@ -282,7 +296,11 @@ func _test_duel_inventory_stock() -> void:
 	await process_frame
 	_check(duel._available_defenses.size() == 1, "The duel should offer owned defenses only.")
 	_check(duel._defense_row.get_child_count() == 1, "The duel should render one button per owned defense.")
-	duel._use_defense(&"guitar")
+	duel._use_defense(&"mirror")
+	_check(int(state.call("get_item_count", &"guitar")) == 1, "Rejected duel use should not consume stock.")
+	var button := duel._defense_row.get_child(0) as Button
+	_check(button.text.contains("(1)"), "Duel choices should show item quantities.")
+	button.emit_signal("pressed")
 	await process_frame
 	_check(int(state.call("get_item_count", &"guitar")) == 0, "Successful duel use should consume one item.")
 	duel.queue_free()
@@ -570,7 +588,7 @@ func _test_entry_alert_and_timeout() -> void:
 	)
 	var active_label: String = game._entry_label(game._active_entry)
 	_check(
-		game._hud._alert_label.text.contains(active_label),
+		game._hud._status_label.text.contains(active_label.to_upper()),
 		"The alert should tell the player where Tintín is trying to enter."
 	)
 	_check(
@@ -585,7 +603,7 @@ func _test_entry_alert_and_timeout() -> void:
 	if timed_out:
 		_check(game._hud._ending_panel.visible, "The defeat should show an ending panel.")
 		_check(
-			game._hud._ending_title_label.text == "Derrota",
+			game._hud._ending_title_label.text == "DERROTA",
 			"Letting Tintín enter should end the game with a defeat."
 		)
 
@@ -722,7 +740,7 @@ func _test_house_victory_banner() -> void:
 
 	_check(game._wave_number == 2, "Returning after a victory should advance to the next wave.")
 	_check(
-		game._hud._message_label.text.contains("primera oleada"),
+		game._hud._prompt_label.text.contains("PRIMERA OLEADA"),
 		"Returning after wave one should announce the first wave victory."
 	)
 	_check(TintinDuel.last_result == &"", "The house should consume the pending duel result.")

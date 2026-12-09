@@ -18,6 +18,7 @@ static var cleared_wave: int = 0
 
 var _rng := RandomNumberGenerator.new()
 var _combat
+var _game_state: Node
 var _available_defenses: Array[TintinDefenseDefinition] = []
 var _combat_finished := false
 
@@ -39,6 +40,9 @@ var _result_buttons: HBoxContainer
 func _ready() -> void:
 	_rng.randomize()
 	_build_ui()
+	_game_state = get_node_or_null("/root/GameState")
+	if _game_state == null:
+		push_error("GameState is required to use defense items.")
 
 	_tintin.configure(gameplay_config, _rng)
 	_tintin.reset_for_new_run(gameplay_config, _rng)
@@ -52,7 +56,7 @@ func _ready() -> void:
 	_combat.encounter_finished.connect(_on_encounter_finished)
 	_combat.reset_for_new_run(_rng)
 
-	_available_defenses = _combat.get_available_defenses(999, true)
+	_refresh_available_defenses()
 	_build_defense_buttons()
 
 	_title_label.text = "Defiende %s" % _entry_label()
@@ -191,18 +195,44 @@ func _build_defense_buttons() -> void:
 		child.queue_free()
 	for defense in _available_defenses:
 		var button := Button.new()
-		button.text = defense.display_name
+		button.text = "%s (%d)" % [
+			defense.display_name,
+			_game_state.get_item_count(defense.defense_id),
+		]
 		button.tooltip_text = _defense_description(defense)
 		button.custom_minimum_size = Vector2(136.0, 34.0)
+		button.disabled = _combat_finished
 		button.pressed.connect(_use_defense.bind(defense.defense_id))
 		_defense_row.add_child(button)
+	if _available_defenses.is_empty():
+		_hint_label.text = "No tienes objetos. Recógelos en la casa."
+	else:
+		_hint_label.text = "Elige una defensa. Tintín actuará después."
+
+
+func _refresh_available_defenses() -> void:
+	_available_defenses.clear()
+	if _game_state == null:
+		return
+	for defense in _combat.get_available_defenses(999, true):
+		if _game_state.get_item_count(defense.defense_id) > 0:
+			_available_defenses.append(defense)
 
 
 func _use_defense(defense_id: StringName) -> void:
 	if _combat_finished or _combat == null:
 		return
+	if _game_state == null or _game_state.get_item_count(defense_id) <= 0:
+		_hint_label.text = "No tienes ese objeto."
+		return
 	if not _combat.use_defense(defense_id, 999, true):
 		_hint_label.text = "Esa defensa no se puede usar ahora."
+		return
+	if not _game_state.consume_item(defense_id):
+		push_error("Could not consume defense item '%s' after successful use." % defense_id)
+		return
+	_refresh_available_defenses()
+	_build_defense_buttons()
 
 
 func _on_stats_changed(
@@ -310,6 +340,9 @@ func _reset_session() -> void:
 	wave_number = 1
 	next_wave = 1
 	cleared_wave = 0
+	var state := get_node_or_null("/root/GameState")
+	if state != null:
+		state.clear_inventory()
 
 
 func _entry_label() -> String:
