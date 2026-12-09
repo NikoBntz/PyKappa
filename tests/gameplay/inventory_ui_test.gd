@@ -69,6 +69,10 @@ func _test_city_inventory_panel() -> void:
 	)
 
 	_check(not panel.is_open(), "The inventory panel should start closed.")
+	_check(
+		panel.get_node_or_null("Overlay/ToggleHint") == null,
+		"The persistent B: INVENTARIO hint should not be displayed."
+	)
 	_check(panel._item_rows.size() == 3, "The panel should list all configured defense items.")
 	_check(
 		panel._item_rows[&"guitar"].get_node("Count").text == "2",
