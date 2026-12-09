@@ -157,9 +157,15 @@ func _test_house_setup() -> void:
 func _test_inventory_state() -> void:
 	var state := _get_game_state()
 	state.call("reset")
-	for method in ["get_item_count", "add_item", "consume_item"]:
+	for method in ["get_item_count", "add_item", "consume_item", "collect_pickup", "has_collected_pickup"]:
 		_check(state.has_method(method), "GameState should expose %s." % method)
-	if not state.has_method("get_item_count") or not state.has_method("add_item") or not state.has_method("consume_item"):
+	if (
+		not state.has_method("get_item_count")
+		or not state.has_method("add_item")
+		or not state.has_method("consume_item")
+		or not state.has_method("collect_pickup")
+		or not state.has_method("has_collected_pickup")
+	):
 		return
 
 	_check(int(state.call("get_item_count", &"guitar")) == 0, "Inventory should start empty.")
@@ -171,6 +177,12 @@ func _test_inventory_state() -> void:
 	_check(not bool(state.call("add_item", &"", 1)), "Inventory should reject empty item identifiers.")
 	state.call("reset")
 	_check(int(state.call("get_item_count", &"guitar")) == 0, "Reset should clear inventory.")
+	_check(bool(state.call("collect_pickup", &"house_guitar", &"guitar")), "A pickup should be collectable once.")
+	_check(not bool(state.call("collect_pickup", &"house_guitar", &"guitar")), "A collected pickup should not grant stock twice.")
+	_check(bool(state.call("has_collected_pickup", &"house_guitar")), "Collected pickups should be tracked.")
+	_check(int(state.call("get_item_count", &"guitar")) == 1, "Duplicate pickup collection should not add stock.")
+	state.call("reset")
+	_check(not bool(state.call("has_collected_pickup", &"house_guitar")), "New game reset should restore pickups.")
 
 
 func _test_house_inventory_pickups() -> void:
@@ -209,8 +221,17 @@ func _test_house_inventory_pickups() -> void:
 	await process_frame
 
 	_check(int(state.call("get_item_count", &"guitar")) == 1, "Pressing E near a pickup should add one item.")
-	_check(guitar_pickup.is_queued_for_deletion(), "Collected world pickups should disappear.")
+	_check(not is_instance_valid(guitar_pickup), "Collected world pickups should disappear.")
 	game.queue_free()
+	await create_timer(0.05).timeout
+	var reloaded := _create_game(config)
+	await process_frame
+	await process_frame
+	_check(
+		reloaded.get_node_or_null("DefensePickups/GuitarPickup") == null,
+		"Collected pickups should stay gone after a house scene reload."
+	)
+	reloaded.queue_free()
 	await create_timer(0.05).timeout
 
 
