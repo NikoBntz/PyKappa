@@ -53,6 +53,23 @@ func _test_city_inventory_panel() -> void:
 		city.queue_free()
 		return
 
+	var panel_style: StyleBox = panel._panel.get_theme_stylebox("panel")
+	_check(
+		panel_style is StyleBoxTexture
+			and (panel_style as StyleBoxTexture).texture is AtlasTexture,
+		"The inventory panel should use a framed texture from the supplied GUI sheet."
+	)
+	if (
+		panel_style is StyleBoxTexture
+		and (panel_style as StyleBoxTexture).texture is AtlasTexture
+	):
+		var atlas_texture := (panel_style as StyleBoxTexture).texture as AtlasTexture
+		_check(
+			atlas_texture.atlas.resource_path
+				== "res://sprites/Map_Sprites/gui/inventory_gui.png",
+			"The inventory frame should come from inventory_gui.png."
+		)
+
 	_check(not panel.is_open(), "The inventory panel should start closed.")
 	_check(panel._item_rows.size() == 3, "The panel should list all configured defense items.")
 	_check(
