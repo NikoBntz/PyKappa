@@ -4,9 +4,23 @@
 [ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://UI/fondo_menu.png" id="2_w238l"]
 [ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="3_s26ps"]
 [ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="4_p1xw0"]
+[ext_resource type="Texture2D" uid="uid://be6he32yj22wx" path="res://UI/back_icon.png" id="5_3rr4g"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xwhcx"]
 bg_color = Color(0, 0, 0, 0.85882354)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ihh3e"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08235294, 0.09803922, 0.14117648, 1)
+border_width_bottom = 3
+border_color = Color(0.22745098, 0.27450982, 0.36862746, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8rqm"]
+bg_color = Color(0.08235294, 0.09803922, 0.14117648, 1)
+border_color = Color(1, 0.81960785, 0.4, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8we5"]
 bg_color = Color(0, 0, 0, 0.85882354)
@@ -46,9 +60,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -158.0
-offset_top = -113.0
+offset_top = -136.0
 offset_right = 156.0
-offset_bottom = 117.0
+offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 8
@@ -61,6 +75,27 @@ theme_override_fonts/font = ExtResource("3_s26ps")
 theme_override_font_sizes/font_size = 34
 text = "OPCIONES"
 horizontal_alignment = 1
+
+[node name="NameTitle" type="Label" parent="MenuLayout" unique_id=1289965050]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_p1xw0")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_xwhcx")
+text = "NOMBRE"
+horizontal_alignment = 1
+
+[node name="Name" type="LineEdit" parent="MenuLayout" unique_id=941791732]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_ihh3e")
+theme_override_styles/focus = SubResource("StyleBoxFlat_y8rqm")
+placeholder_text = "Escribe tu nombre..."
+alignment = 1
+max_length = 16
+
+[node name="QuickName" type="HBoxContainer" parent="MenuLayout" unique_id=850861866]
+layout_mode = 2
 
 [node name="VolumeTitle" type="Label" parent="MenuLayout" unique_id=1478515625]
 layout_mode = 2
@@ -94,11 +129,19 @@ max_value = 1.0
 step = 0.1
 value = 1.0
 
-[node name="BackButton" type="Button" parent="MenuLayout" unique_id=624602300]
-custom_minimum_size = Vector2(280, 38)
-layout_mode = 2
+[node name="BackButton" type="Button" parent="." unique_id=624602300]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.015
+anchor_top = 0.015
+anchor_right = 0.087000005
+anchor_bottom = 0.14400001
+offset_right = 0.23999786
+offset_bottom = 0.11999893
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_p1xw0")
 theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_y8we5")
-text = "VOLVER AL MENÚ"
+icon = ExtResource("5_3rr4g")
+flat = true
+icon_alignment = 1

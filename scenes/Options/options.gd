@@ -1,16 +1,29 @@
 extends Control
 
-@onready var back_button: Button = $MenuLayout/BackButton
+@onready var name_input: LineEdit = $MenuLayout/Name
+@onready var back_button: Button = $BackButton
 @onready var music_slider: HSlider = $MenuLayout/Music
 @onready var sfx_slider: HSlider = $MenuLayout/SFX
 
-
 func _ready() -> void:
 	back_button.pressed.connect(_on_back_button_pressed)
+	name_input.text = GameData.player_name
+	name_input.text_submitted.connect(_on_name_submitted)
+	name_input.focus_exited.connect(_save_player_name)
 	music_slider.value_changed.connect(_on_music_slider_value_changed)
 	sfx_slider.value_changed.connect(_on_sfx_slider_value_changed)
 	_sync_slider_to_bus(music_slider, "Music")
 	_sync_slider_to_bus(sfx_slider, "SFX")
+
+
+func _on_name_submitted(value: String) -> void:
+	GameData.set_player_name(value)
+	name_input.text = GameData.player_name
+
+
+func _save_player_name() -> void:
+	GameData.set_player_name(name_input.text)
+	name_input.text = GameData.player_name
 
 
 func _on_music_slider_value_changed(value: float) -> void:

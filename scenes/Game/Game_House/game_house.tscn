@@ -9,11 +9,8 @@
 [ext_resource type="Script" uid="uid://vrtd1kfjpepp" path="res://scenes/Game/Game_House/game_house.gd" id="6_gamehouse_script"]
 [ext_resource type="PackedScene" path="res://scenes/TintinBattle/TintinBattle.tscn" id="7_tintinbattle"]
 [ext_resource type="PackedScene" path="res://scenes/TintinChimneyDodge/ChimneyDodge.tscn" id="8_chimneydodge"]
-[ext_resource type="PackedScene" path="res://scenes/Game/Game_House/defense_pickup.tscn" id="9_defensepickup"]
-[ext_resource type="AudioStream" uid="uid://b22hc1dkru1ma" path="res://audio/sfx/Goblin Laugh.mp3" id="10_udgv2"]
-[ext_resource type="Resource" path="res://resources/gameplay/defenses/guitar.tres" id="11_guitar"]
-[ext_resource type="Resource" path="res://resources/gameplay/defenses/mirror.tres" id="12_mirror"]
-[ext_resource type="Resource" path="res://resources/gameplay/defenses/rice_seeds.tres" id="13_rice_seeds"]
+[ext_resource type="PackedScene" path="res://scripts/dialogue_box.tscn" id="9_dialogue"]
+[ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/old_man/old_man.tscn" id="10_old_man"]
 
 [sub_resource type="Resource" id="Resource_tq7gt"]
 script = ExtResource("4_lhdwk")
@@ -25,13 +22,7 @@ size = Vector2(52, 36)
 size = Vector2(56, 44)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
-size = Vector2(64, 30)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_door_block"]
 size = Vector2(64, 9)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_r5iys"]
-size = Vector2(59, 28)
 
 [node name="GameHouse" type="Node2D" unique_id=1867446524]
 script = ExtResource("6_gamehouse_script")
@@ -48,22 +39,11 @@ visible_to_player = false
 z_index = 3
 position = Vector2(0, 104)
 
-[node name="DefensePickups" type="Node2D" parent="."]
+[node name="DialogueBox" parent="." instance=ExtResource("9_dialogue")]
 
-[node name="GuitarPickup" parent="DefensePickups" instance=ExtResource("9_defensepickup")]
-position = Vector2(-120, 48)
-defense_definition = ExtResource("11_guitar")
-pickup_id = &"house_guitar"
-
-[node name="MirrorPickup" parent="DefensePickups" instance=ExtResource("9_defensepickup")]
-position = Vector2(40, 40)
-defense_definition = ExtResource("12_mirror")
-pickup_id = &"house_mirror"
-
-[node name="RiceSeedsPickup" parent="DefensePickups" instance=ExtResource("9_defensepickup")]
-position = Vector2(120, 88)
-defense_definition = ExtResource("13_rice_seeds")
-pickup_id = &"house_rice_seeds"
+[node name="OldMan" parent="." instance=ExtResource("10_old_man")]
+position = Vector2(-32, 104)
+z_index = 3
 
 [node name="PhantomCamera2D" type="Node2D" parent="." unique_id=304531631 node_paths=PackedStringArray("follow_target")]
 top_level = true
@@ -110,44 +90,51 @@ collision_mask = 4
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MainDoor" unique_id=783343027]
 shape = SubResource("RectangleShape2D_door")
 
-[node name="DoorBlocker" type="StaticBody2D" parent="." unique_id=631772841]
-position = Vector2(0, 140)
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DoorBlocker" unique_id=1049823311]
-shape = SubResource("RectangleShape2D_door_block")
-
-[node name="TintinBattle" parent="." unique_id=1569730963 instance=ExtResource("7_tintinbattle")]
-process_mode = 4
+[node name="TintinBattle" parent="." instance=ExtResource("7_tintinbattle")]
 visible = false
+process_mode = 4
 auto_start = false
 
-[node name="TintinChimneyDodge" parent="." unique_id=1245781117 instance=ExtResource("8_chimneydodge")]
-process_mode = 4
+[node name="TintinChimneyDodge" parent="." instance=ExtResource("8_chimneydodge")]
 visible = false
+process_mode = 4
 auto_start = false
 
-[node name="SofaInteractArea" type="Area2D" parent="." unique_id=284337454]
-position = Vector2(-184, 59)
-collision_layer = 0
-collision_mask = 4
-metadata/_edit_group_ = true
+[node name="IntroTransition" type="CanvasLayer" parent="."]
+layer = 20
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SofaInteractArea" unique_id=405384043]
-shape = SubResource("RectangleShape2D_r5iys")
-
-[node name="TintinLaughAudio" type="AudioStreamPlayer2D" parent="." unique_id=104837355]
-stream = ExtResource("10_udgv2")
-
-[node name="NightTransitionLayer" type="CanvasLayer" parent="." unique_id=617204553]
-layer = 100
-
-[node name="FadeRect" type="ColorRect" parent="NightTransitionLayer" unique_id=1957307884]
-modulate = Color(1, 1, 1, 0)
+[node name="Overlay" type="Control" parent="IntroTransition"]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+visible = false
+
+[node name="BlackScreen" type="ColorRect" parent="IntroTransition/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 color = Color(0, 0, 0, 1)
+
+[node name="IntroLabel" type="Label" parent="IntroTransition/Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 32.0
+offset_right = -32.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "Tras celebrar sus 18 años en el pueblo, cae la noche..."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

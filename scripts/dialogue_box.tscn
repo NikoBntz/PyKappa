@@ -1,0 +1,79 @@
+[gd_scene format=3 uid="uid://bhx8lu4phswe8"]
+
+[ext_resource type="Script" uid="uid://qw74bo50aaqu" path="res://dialogue_box.gd" id="1_mr4c6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
+bg_color = Color(0.035, 0.043, 0.063, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.45, 0.5, 0.62, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="DialogueBox" type="CanvasLayer" unique_id=484322014]
+layer = 10
+script = ExtResource("1_mr4c6")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1210902286]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = -120.0
+offset_right = -12.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialogue")
+
+[node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=908147773]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/MarginContainer" unique_id=715035822]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="LeftPortrait" type="TextureRect" parent="PanelContainer/MarginContainer/HBoxContainer" unique_id=671196181]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer/HBoxContainer" unique_id=935544714]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SpeakerLabel" type="Label" parent="PanelContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1100150698]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8784314, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+
+[node name="DialogueText" type="Label" parent="PanelContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1673015297]
+layout_mode = 2
+custom_minimum_size = Vector2(120, 24)
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 2
+
+[node name="HintLabel" type="Label" parent="PanelContainer/MarginContainer/HBoxContainer/VBoxContainer" unique_id=1633606363]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Clic o Enter para continuar"
+horizontal_alignment = 1
+
+[node name="RightPortrait" type="TextureRect" parent="PanelContainer/MarginContainer/HBoxContainer" unique_id=208526052]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
