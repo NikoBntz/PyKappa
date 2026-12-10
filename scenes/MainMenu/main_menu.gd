@@ -36,12 +36,10 @@ func _on_quit_button_pressed() -> void:
 
 
 func _on_start_button_pressed() -> void:
+	GameData.intro_completed = false
 	MusicManager.play_click_sfx()
 	await get_tree().create_timer(0.1).timeout
 	await MusicManager.fade_out_music()
-	var game_state := get_node_or_null("/root/GameState")
-	if game_state != null:
-		game_state.reset()
 	var error := _change_scene(GAME_SCENE)
 	if error != OK:
 		MusicManager.resume_music()
