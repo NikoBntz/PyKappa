@@ -2,6 +2,7 @@ extends SceneTree
 
 const GAME_SCENE := "res://scenes/Game/Game/game.tscn"
 const GAME_STATE_SCRIPT := preload("res://GameState.gd")
+const GAME_DATA_SCRIPT := preload("res://scripts/game_data.gd")
 const TINTIN_SCRIPT := preload("res://scenes/characters/El_Tintin/tintin.gd")
 
 var _failures := 0
@@ -19,6 +20,12 @@ func _run() -> void:
 		_state.name = "GameState"
 		root.add_child(_state)
 	_state.reset()
+	var game_data := root.get_node_or_null("GameData")
+	if game_data == null:
+		game_data = GAME_DATA_SCRIPT.new()
+		game_data.name = "GameData"
+		root.add_child(game_data)
+	game_data.set("intro_completed", true)
 
 	change_scene_to_file(GAME_SCENE)
 	await process_frame

@@ -8,6 +8,7 @@ const DODGE_SCENE := preload("res://scenes/TintinChimneyDodge/ChimneyDodge.tscn"
 const DEFAULT_CONFIG: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
 const GAME_STATE_SCRIPT := preload("res://GameState.gd")
+const GAME_DATA_SCRIPT := preload("res://scripts/game_data.gd")
 
 var _failures := 0
 
@@ -29,7 +30,7 @@ func _run() -> void:
 		quit(1)
 		return
 
-	await _test_house_inventory_use()
+	await _test_house_inventory_use_disabled()
 	if _failures > 0:
 		quit(1)
 		return
@@ -168,21 +169,21 @@ func _test_inventory_state() -> void:
 	):
 		return
 
-	_check(int(state.call("get_item_count", &"guitar")) == 0, "Inventory should start empty.")
-	_check(bool(state.call("add_item", &"guitar", 2)), "Inventory should accept valid items.")
-	_check(int(state.call("get_item_count", &"guitar")) == 2, "Inventory should track item quantities.")
-	_check(bool(state.call("consume_item", &"guitar")), "Owned items should be consumable.")
-	_check(int(state.call("get_item_count", &"guitar")) == 1, "Consuming an item should reduce its count.")
-	_check(not bool(state.call("consume_item", &"mirror")), "Inventory should reject items with no stock.")
+	_check(int(state.call("get_item_count", &"timing_tea")) == 0, "Inventory should start empty.")
+	_check(bool(state.call("add_item", &"timing_tea", 2)), "Inventory should accept valid items.")
+	_check(int(state.call("get_item_count", &"timing_tea")) == 2, "Inventory should track item quantities.")
+	_check(bool(state.call("consume_item", &"timing_tea")), "Owned items should be consumable.")
+	_check(int(state.call("get_item_count", &"timing_tea")) == 1, "Consuming an item should reduce its count.")
+	_check(not bool(state.call("consume_item", &"pocket_umbrella")), "Inventory should reject items with no stock.")
 	_check(not bool(state.call("add_item", &"", 1)), "Inventory should reject empty item identifiers.")
 	state.call("reset")
-	_check(int(state.call("get_item_count", &"guitar")) == 0, "Reset should clear inventory.")
-	_check(bool(state.call("collect_pickup", &"house_guitar", &"guitar")), "A pickup should be collectable once.")
-	_check(not bool(state.call("collect_pickup", &"house_guitar", &"guitar")), "A collected pickup should not grant stock twice.")
-	_check(bool(state.call("has_collected_pickup", &"house_guitar")), "Collected pickups should be tracked.")
-	_check(int(state.call("get_item_count", &"guitar")) == 1, "Duplicate pickup collection should not add stock.")
+	_check(int(state.call("get_item_count", &"timing_tea")) == 0, "Reset should clear inventory.")
+	_check(bool(state.call("collect_pickup", &"house_timing_tea", &"timing_tea")), "A pickup should be collectable once.")
+	_check(not bool(state.call("collect_pickup", &"house_timing_tea", &"timing_tea")), "A collected pickup should not grant stock twice.")
+	_check(bool(state.call("has_collected_pickup", &"house_timing_tea")), "Collected pickups should be tracked.")
+	_check(int(state.call("get_item_count", &"timing_tea")) == 1, "Duplicate pickup collection should not add stock.")
 	state.call("reset")
-	_check(not bool(state.call("has_collected_pickup", &"house_guitar")), "New game reset should restore pickups.")
+	_check(not bool(state.call("has_collected_pickup", &"house_timing_tea")), "New game reset should restore pickups.")
 
 
 func _test_house_inventory_pickups() -> void:
@@ -194,24 +195,24 @@ func _test_house_inventory_pickups() -> void:
 	var game := _create_game(config)
 	await process_frame
 
-	var pickup_root := game.get_node_or_null("DefensePickups")
-	_check(pickup_root != null, "The house should contain fixed defense pickups.")
+	var pickup_root := game.get_node_or_null("InventoryPickups")
+	_check(pickup_root != null, "The house should contain fixed minigame item pickups.")
 	if pickup_root == null:
 		game.queue_free()
 		return
 
-	var guitar_pickup: Node2D = null
+	var tea_pickup: TintinInventoryPickup = null
 	for pickup in pickup_root.get_children():
-		var definition = pickup.get("defense_definition")
-		if definition != null and definition.defense_id == &"guitar":
-			guitar_pickup = pickup as Node2D
+		var definition = pickup.get("item_definition")
+		if definition != null and definition.item_id == &"timing_tea":
+			tea_pickup = pickup as TintinInventoryPickup
 			break
-	_check(guitar_pickup != null, "The house should place a guitar pickup.")
-	if guitar_pickup == null:
+	_check(tea_pickup != null, "The house should place a rhythm item pickup.")
+	if tea_pickup == null:
 		game.queue_free()
 		return
 
-	game.main_character.global_position = guitar_pickup.global_position
+	game.main_character.global_position = tea_pickup.global_position
 	for _frame in 3:
 		await physics_frame
 	var interact := InputEventKey.new()
@@ -220,11 +221,11 @@ func _test_house_inventory_pickups() -> void:
 	game._unhandled_input(interact)
 	await process_frame
 
-	_check(int(state.call("get_item_count", &"guitar")) == 1, "Pressing E near a pickup should add one item.")
-	_check(not is_instance_valid(guitar_pickup), "Collected world pickups should disappear.")
+	_check(int(state.call("get_item_count", &"timing_tea")) == 1, "Pressing E near a pickup should add one item.")
+	_check(not is_instance_valid(tea_pickup), "Collected world pickups should disappear.")
 	game._start_round()
 	_check(
-		int(state.call("get_item_count", &"guitar")) == 1,
+		int(state.call("get_item_count", &"timing_tea")) == 1,
 		"Inventory should persist when a new wave starts."
 	)
 	game.queue_free()
@@ -233,45 +234,39 @@ func _test_house_inventory_pickups() -> void:
 	await process_frame
 	await process_frame
 	_check(
-		int(state.call("get_item_count", &"guitar")) == 1,
+		int(state.call("get_item_count", &"timing_tea")) == 1,
 		"Inventory should persist after the house scene reloads."
 	)
 	_check(
-		reloaded.get_node_or_null("DefensePickups/GuitarPickup") == null,
+		reloaded.get_node_or_null("InventoryPickups/TimingTeaPickup") == null,
 		"Collected pickups should stay gone after a house scene reload."
 	)
 	reloaded.queue_free()
 	await create_timer(0.05).timeout
 
 
-func _test_house_inventory_use() -> void:
+func _test_house_inventory_use_disabled() -> void:
 	_reset_session()
 	var state := _get_game_state()
-	state.call("add_item", &"guitar")
+	state.call("add_item", &"timing_tea")
 	var config := _fast_config(141)
 	config.entry_attempt_delay_min_seconds = 30.0
 	config.entry_attempt_delay_max_seconds = 30.0
 	var game := _create_game(config)
 	await process_frame
-	game._state = TintinGameHouse.RunState.ENTRY_ALERT
-	game._active_entry = &"window"
-	game._entry_timeout = 20.0
-	game._wave_number = 2
 
-	_check(game.has_method("use_defense_item"), "The house should expose alert item use.")
-	if not game.has_method("use_defense_item"):
-		game.queue_free()
-		return
-
-	game._refresh_alert_inventory()
-	_check(game._hud._inventory_panel.visible, "Owned items should appear during the house alert.")
-	_check(game._hud._inventory_items_row.get_child_count() == 1, "The house should offer owned items only.")
-	var item_button := game._hud._inventory_items_row.get_child(0) as Button
-	_check(item_button.text.contains("Guitarra"), "House item choices should identify the defense.")
-	item_button.emit_signal("pressed")
-	_check(int(state.call("get_item_count", &"guitar")) == 0, "House use should consume one item.")
-	_check(game._state == TintinGameHouse.RunState.PATROLLING, "Repelling Tintín should cancel the current entry attempt.")
-	_check(game._wave_number == 2, "Repelling Tintín should not advance the wave.")
+	_check(
+		not game.has_method("use_defense_item"),
+		"House exploration should not expose an inventory-use action."
+	)
+	_check(
+		not game._hud._inventory_panel.visible,
+		"House exploration should not show a quick-use inventory row."
+	)
+	_check(
+		int(state.call("get_item_count", &"timing_tea")) == 1,
+		"House exploration should not consume minigame items."
+	)
 	game.queue_free()
 	await create_timer(0.05).timeout
 	_reset_session()
@@ -795,6 +790,12 @@ func _reset_session() -> void:
 	var state := root.get_node_or_null("GameState")
 	if state != null and state.has_method("reset"):
 		state.call("reset")
+	var game_data := root.get_node_or_null("GameData")
+	if game_data == null:
+		game_data = GAME_DATA_SCRIPT.new()
+		game_data.name = "GameData"
+		root.add_child(game_data)
+	game_data.set("intro_completed", true)
 
 
 func _get_game_state() -> Node:

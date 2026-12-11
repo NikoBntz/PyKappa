@@ -98,12 +98,15 @@ signal duel_requested(entry_point: StringName)
 @onready var chimney_entry: Area2D = $ChimneyEntry
 @onready var tintin_battle: TintinBattleMinigame = $TintinBattle
 @onready var chimney_dodge: TintinChimneyDodgeMinigame = $TintinChimneyDodge
+@onready var inventory_pickups: Node2D = $InventoryPickups
 @onready var dialogue_box: GameDialogueBox = $DialogueBox
 @onready var old_man: CharacterBody2D = $OldMan
 @onready var intro_overlay: Control = $IntroTransition/Overlay
 @onready var intro_label: Label = $IntroTransition/Overlay/IntroLabel
 
 var _config: TintinGameplayConfig
+var _game_data: Node
+var _game_state: Node
 var _rng := RandomNumberGenerator.new()
 var _hud: TintinGameplayHUD
 var _whistle_player: AudioStreamPlayer2D
@@ -114,6 +117,7 @@ var _wave_number := 1
 var _active_entry: StringName = &""
 var _last_entry: StringName = &""
 var _near_entries: Dictionary[StringName, bool] = {}
+var _near_inventory_pickups: Dictionary[StringName, TintinInventoryPickup] = {}
 var _whistle_cooldown := 0.0
 var _attempt_cooldown := 0.0
 var _entry_timeout := 0.0
@@ -130,6 +134,15 @@ func _ready() -> void:
 	_configure_entry_area(chimney_entry, &"chimney")
 
 	_config = gameplay_config
+	_game_data = get_node_or_null("/root/GameData")
+	_game_state = get_node_or_null("/root/GameState")
+	if _game_data == null:
+		push_error("GameData is required to start the house scene.")
+	if _game_state == null:
+		push_error("GameState is required to collect inventory items.")
+	_configure_inventory_pickups()
+	tintin_battle.configure_inventory(_config.minigame_items)
+	chimney_dodge.configure_inventory(_config.minigame_items)
 	_rng.seed = _config.random_seed
 
 	_hud = TintinGameplayHUD.new()
@@ -150,7 +163,7 @@ func _ready() -> void:
 	tintin_battle.battle_finished.connect(_on_battle_finished)
 	chimney_dodge.dodge_finished.connect(_on_battle_finished)
 	_apply_pending_result()
-	if GameData.intro_completed:
+	if _game_data != null and bool(_game_data.get("intro_completed")):
 		old_man.queue_free()
 		_start_round()
 	else:
@@ -196,7 +209,10 @@ func _process(delta: float) -> void:
 
 
 func _on_intro_dialogue_finished() -> void:
-	GameData.intro_completed = true
+	if _game_data == null:
+		push_error("GameData is required to finish the house introduction.")
+		return
+	_game_data.set("intro_completed", true)
 	old_man.queue_free()
 	main_character.set_physics_process(true)
 	_start_round()
@@ -210,7 +226,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key_event.physical_keycode != KEY_E:
 		return
-	if _battle_active or _run_finished or _transition_started or _state != RunState.ENTRY_ALERT:
+	if _battle_active or _run_finished or _transition_started:
+		return
+	if _state == RunState.PATROLLING:
+		if not _near_inventory_pickups.is_empty() and _collect_inventory_pickup():
+			get_viewport().set_input_as_handled()
+		return
+	if _state != RunState.ENTRY_ALERT:
 		return
 	if not _near_entries.has(_active_entry):
 		_hud.set_message("Acércate a %s para defenderte." % _entry_label(_active_entry))
@@ -221,6 +243,51 @@ func _unhandled_input(event: InputEvent) -> void:
 		_hud.set_message("No se pudo iniciar el duelo musical.")
 		return
 	get_viewport().set_input_as_handled()
+
+
+func _configure_inventory_pickups() -> void:
+	if _game_state == null:
+		return
+	for child in inventory_pickups.get_children():
+		var pickup := child as TintinInventoryPickup
+		if pickup == null:
+			continue
+		if _game_state.has_collected_pickup(pickup.pickup_id):
+			pickup.queue_free()
+			continue
+		pickup.body_entered.connect(_on_inventory_pickup_body_entered.bind(pickup))
+		pickup.body_exited.connect(_on_inventory_pickup_body_exited.bind(pickup))
+
+
+func _on_inventory_pickup_body_entered(body: Node2D, pickup: TintinInventoryPickup) -> void:
+	if body != main_character or _battle_active or _state != RunState.PATROLLING:
+		return
+	_near_inventory_pickups[pickup.pickup_id] = pickup
+	if _run_started:
+		_hud.set_message("Presiona E para recoger %s." % pickup.item_definition.display_name)
+
+
+func _on_inventory_pickup_body_exited(body: Node2D, pickup: TintinInventoryPickup) -> void:
+	if body != main_character:
+		return
+	_near_inventory_pickups.erase(pickup.pickup_id)
+
+
+func _collect_inventory_pickup() -> bool:
+	if _game_state == null or _state != RunState.PATROLLING or not _run_started:
+		return false
+	for pickup in _near_inventory_pickups.values():
+		if not is_instance_valid(pickup):
+			continue
+		if not _game_state.collect_pickup(pickup.pickup_id, pickup.item_definition.item_id):
+			push_warning("Could not collect inventory pickup '%s'." % pickup.pickup_id)
+			_hud.set_message("No se pudo recoger el objeto.")
+			return false
+		_near_inventory_pickups.erase(pickup.pickup_id)
+		pickup.queue_free()
+		_hud.set_message("%s recogido." % pickup.item_definition.display_name)
+		return true
+	return false
 
 
 func _apply_pending_result() -> void:

@@ -142,7 +142,8 @@ func set_defense_inventory(
 		button.tooltip_text = defense.display_name
 		button.custom_minimum_size = Vector2(0.0, 24.0)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.pressed.connect(_emit_defense_item_selected.bind(defense.defense_id))
+		# Display-only outside minigames: never wire item use here.
+		button.disabled = true
 		_inventory_items_row.add_child(button)
 	_inventory_panel.visible = visible_now and has_items
 

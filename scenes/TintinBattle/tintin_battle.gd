@@ -5,6 +5,7 @@ signal battle_started(entry_point: StringName)
 signal battle_finished(victory: bool)
 
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
+const INVENTORY_ROW_SCRIPT := preload("res://scenes/Game/Inventory/minigame_inventory_row.gd")
 const HIT_CIRCLE_SCENE := preload("res://scenes/TintinBattle/HitCircle.tscn")
 
 const MAX_HP := 100
@@ -57,6 +58,9 @@ var _victory := false
 var _shake_tween: Tween
 var _flash_tween: Tween
 var _feedback_tween: Tween
+var _game_state: Node
+var _minigame_items: Array[TintinMinigameItemDefinition] = []
+var _inventory_row: TintinMinigameInventoryRow
 var _custom_stream: AudioStream
 var _hit_stream: AudioStream
 var _critical_stream: AudioStream
@@ -68,6 +72,11 @@ func _ready() -> void:
 	_rng.randomize()
 	_standalone = auto_start
 	_setup_audio()
+	_game_state = get_node_or_null("/root/GameState")
+	if _game_state == null:
+		push_error("GameState is required to use minigame items.")
+	if gameplay_config != null:
+		_minigame_items = gameplay_config.minigame_items
 	_connect_internal_tintin()
 	_continue_button.pressed.connect(_on_continue_pressed)
 	_result_panel.visible = false
@@ -75,6 +84,7 @@ func _ready() -> void:
 	_feedback_label.modulate.a = 0.0
 	_red_flash.color = Color(1.0, 0.06, 0.06, 0.0)
 	_refresh_hud()
+	_setup_inventory_row()
 	if auto_start:
 		call_deferred("_auto_start")
 	else:
@@ -138,6 +148,8 @@ func start_battle(entry: StringName = &"") -> void:
 	# aparezcan todas al mismo tiempo.
 	_spawn_accumulator = _rng.randf_range(0.6, SPAWN_INTERVAL_MIN)
 	_clear_notes()
+	_setup_inventory_row()
+	_inventory_row.set_active(true)
 	_result_panel.visible = false
 	_feedback_label.text = ""
 	_feedback_label.modulate.a = 0.0
@@ -146,6 +158,95 @@ func start_battle(entry: StringName = &"") -> void:
 	_set_battle_visible(true)
 	_refresh_hud()
 	battle_started.emit(entry_point)
+
+
+func configure_inventory(items: Array[TintinMinigameItemDefinition]) -> void:
+	_minigame_items = items
+	if is_node_ready():
+		_setup_inventory_row()
+
+
+func can_use_inventory_item(item_id: StringName) -> bool:
+	if not _battle_active or _battle_finished or _game_state == null:
+		return false
+	if _game_state.get_item_count(item_id) <= 0:
+		return false
+	var item := _find_minigame_item(item_id)
+	if item == null or not item.is_available_in(TintinMinigameItemDefinition.Target.RHYTHM):
+		return false
+
+	match item.effect:
+		TintinMinigameItemDefinition.Effect.TIMING_GRACE:
+			return _has_active_normal_note()
+		TintinMinigameItemDefinition.Effect.HEALTH_RESTORE:
+			return _player_hp < MAX_HP and item.magnitude > 0.0
+		TintinMinigameItemDefinition.Effect.CLEAR_TRAPS:
+			return _has_active_trap_note() and item.magnitude > 0.0
+		TintinMinigameItemDefinition.Effect.ENEMY_DAMAGE:
+			return _tintin_hp > 0 and item.magnitude > 0.0
+		_:
+			return false
+
+
+func use_inventory_item(item_id: StringName) -> bool:
+	if not can_use_inventory_item(item_id):
+		return false
+	var item := _find_minigame_item(item_id)
+	if item == null:
+		return false
+
+	var effect_applied := false
+	var damage_dealt := 0
+	match item.effect:
+		TintinMinigameItemDefinition.Effect.TIMING_GRACE:
+			for circle in _active_circles:
+				if (
+					is_instance_valid(circle)
+					and not circle.is_resolved()
+					and not circle.is_trap
+				):
+					effect_applied = circle.extend_time(item.magnitude) or effect_applied
+		TintinMinigameItemDefinition.Effect.HEALTH_RESTORE:
+			var previous_hp := _player_hp
+			_player_hp = mini(MAX_HP, _player_hp + roundi(item.magnitude))
+			effect_applied = _player_hp > previous_hp
+			_refresh_hud()
+		TintinMinigameItemDefinition.Effect.CLEAR_TRAPS:
+			var max_traps := roundi(item.magnitude)
+			for circle in _active_circles.duplicate():
+				if max_traps <= 0:
+					break
+				if (
+					is_instance_valid(circle)
+					and not circle.is_resolved()
+					and circle.is_trap
+				):
+					circle.queue_free()
+					max_traps -= 1
+					effect_applied = true
+		TintinMinigameItemDefinition.Effect.ENEMY_DAMAGE:
+			var previous_tintin_hp := _tintin_hp
+			_tintin_hp = maxi(0, _tintin_hp - roundi(item.magnitude))
+			damage_dealt = previous_tintin_hp - _tintin_hp
+			effect_applied = damage_dealt > 0
+			if effect_applied:
+				_refresh_hud()
+				_check_phase()
+				_check_battle_end()
+
+	if not effect_applied:
+		return false
+	if not _game_state.consume_item(item_id):
+		push_error("Could not consume minigame item '%s' after successful use." % item_id)
+		return false
+	if item.effect == TintinMinigameItemDefinition.Effect.TIMING_GRACE:
+		_show_feedback("TIEMPO +", Color("#8fd8ff"))
+	elif item.effect == TintinMinigameItemDefinition.Effect.CLEAR_TRAPS:
+		_show_feedback("SIN TRAMPAS", Color("#8fd8ff"))
+	elif item.effect == TintinMinigameItemDefinition.Effect.ENEMY_DAMAGE:
+		_show_feedback("CRUZ -%d" % damage_dealt, Color("#8cffb0"))
+	_inventory_row.refresh_inventory()
+	return true
 
 
 func _auto_start() -> void:
@@ -194,6 +295,7 @@ func _spawn_note() -> void:
 	circle.tree_exited.connect(_on_circle_tree_exited.bind(circle))
 	_spawn_area.add_child(circle)
 	_active_circles.append(circle)
+	_inventory_row.refresh_inventory()
 
 
 func _find_spawn_center() -> Vector2:
@@ -297,6 +399,7 @@ func _on_circle_missed(points: int) -> void:
 
 func _on_circle_tree_exited(circle: TintinHitCircle) -> void:
 	_active_circles.erase(circle)
+	_inventory_row.refresh_inventory()
 
 
 func _clear_notes() -> void:
@@ -343,6 +446,7 @@ func _finish_battle(victory: bool) -> void:
 		return
 	_battle_finished = true
 	_battle_active = false
+	_inventory_row.set_active(false)
 	_victory = victory
 	_clear_notes()
 	_play_sound(_critical_stream if victory else _miss_stream)
@@ -369,6 +473,58 @@ func _show_result(victory: bool) -> void:
 
 func _is_standalone() -> bool:
 	return _standalone and _external_tintin == null
+
+
+func _setup_inventory_row() -> void:
+	if _inventory_row == null:
+		_inventory_row = INVENTORY_ROW_SCRIPT.new()
+		_inventory_row.name = "InventoryQuickUse"
+		_inventory_row.anchor_left = 0.5
+		_inventory_row.anchor_right = 0.98
+		_inventory_row.offset_top = 42.0
+		_inventory_row.offset_bottom = 62.0
+		_inventory_row.alignment = BoxContainer.ALIGNMENT_END
+		_inventory_row.visible = false
+		$BattleRoot/ShakeRoot/HUD.add_child(_inventory_row)
+	_inventory_row.configure(
+		_minigame_items,
+		TintinMinigameItemDefinition.Target.RHYTHM,
+		_game_state,
+		Callable(self, "can_use_inventory_item"),
+		Callable(self, "use_inventory_item")
+	)
+	_inventory_row.set_active(_battle_active and not _battle_finished)
+
+
+func _find_minigame_item(item_id: StringName) -> TintinMinigameItemDefinition:
+	for item in _minigame_items:
+		if item.item_id == item_id:
+			return item
+	return null
+
+
+func _has_active_normal_note() -> bool:
+	for circle in _active_circles:
+		if (
+			is_instance_valid(circle)
+			and not circle.is_resolved()
+			and not circle.is_trap
+			and circle.get_time_left() > 0.0
+		):
+			return true
+	return false
+
+
+func _has_active_trap_note() -> bool:
+	for circle in _active_circles:
+		if (
+			is_instance_valid(circle)
+			and not circle.is_resolved()
+			and circle.is_trap
+			and circle.get_time_left() > 0.0
+		):
+			return true
+	return false
 
 
 func _on_continue_pressed() -> void:
