@@ -187,14 +187,14 @@ text = "EL TINTIN"
 
 [node name="PhaseLabel" type="Label" parent="BattleRoot/ShakeRoot/HUD"]
 layout_mode = 0
-offset_left = 180.0
+offset_left = 12.0
 offset_top = 44.0
-offset_right = 300.0
+offset_right = 100.0
 offset_bottom = 60.0
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.62, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 8
-horizontal_alignment = 1
+horizontal_alignment = 0
 text = "FASE 1"
 
 [node name="FeedbackLabel" type="Label" parent="BattleRoot/ShakeRoot/HUD"]

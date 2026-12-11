@@ -72,27 +72,27 @@ func refresh_inventory() -> void:
 
 	if gameplay_config == null or _game_state == null:
 		return
-	for defense in gameplay_config.defense_definitions:
+	for item in gameplay_config.minigame_items:
 		var row_panel := PanelContainer.new()
-		row_panel.name = "ItemCard_%s" % defense.defense_id
+		row_panel.name = "ItemCard_%s" % item.item_id
 		row_panel.add_theme_stylebox_override("panel", _item_row_style())
 		_item_list.add_child(row_panel)
 
 		var row := HBoxContainer.new()
-		row.name = "Item_%s" % defense.defense_id
+		row.name = "Item_%s" % item.item_id
 		row.add_theme_constant_override("separation", 6)
 		row_panel.add_child(row)
-		_item_rows[defense.defense_id] = row
+		_item_rows[item.item_id] = row
 
 		var name_label := Label.new()
 		name_label.name = "Name"
-		name_label.text = defense.display_name
+		name_label.text = item.display_name
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_label)
 
 		var count_label := Label.new()
 		count_label.name = "Count"
-		count_label.text = str(_game_state.get_item_count(defense.defense_id))
+		count_label.text = str(_game_state.get_item_count(item.item_id))
 		count_label.custom_minimum_size = Vector2(28.0, 0.0)
 		count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		row.add_child(count_label)
@@ -101,10 +101,13 @@ func refresh_inventory() -> void:
 		use_button.name = "UseButton"
 		use_button.text = "USAR"
 		use_button.custom_minimum_size = Vector2(72.0, 32.0)
-		use_button.tooltip_text = "Usa %s cuando esté disponible." % defense.display_name
-		use_button.disabled = not _can_use_defense(defense.defense_id)
+		if _can_use_item.is_valid():
+			use_button.tooltip_text = "Usa %s cuando esté disponible." % item.display_name
+		else:
+			use_button.tooltip_text = "Usa %s solo en un minijuego." % item.display_name
+		use_button.disabled = not _can_use_item_definition(item.item_id)
 		_style_button(use_button)
-		use_button.pressed.connect(_on_use_item_pressed.bind(defense.defense_id))
+		use_button.pressed.connect(_on_use_item_pressed.bind(item.item_id))
 		row.add_child(use_button)
 
 
@@ -263,16 +266,16 @@ func _style_button(button: Button) -> void:
 	button.add_theme_color_override("font_hover_color", Color("#fff1a8"))
 
 
-func _can_use_defense(defense_id: StringName) -> bool:
-	if _game_state == null or _game_state.get_item_count(defense_id) <= 0:
+func _can_use_item_definition(item_id: StringName) -> bool:
+	if _game_state == null or _game_state.get_item_count(item_id) <= 0:
 		return false
-	return _can_use_item.is_valid() and bool(_can_use_item.call(defense_id))
+	return _can_use_item.is_valid() and bool(_can_use_item.call(item_id))
 
 
-func _on_use_item_pressed(defense_id: StringName) -> void:
-	if not _can_use_defense(defense_id) or not _use_item.is_valid():
+func _on_use_item_pressed(item_id: StringName) -> void:
+	if not _can_use_item_definition(item_id) or not _use_item.is_valid():
 		return
-	_use_item.call(defense_id)
+	_use_item.call(item_id)
 	refresh_inventory()
 
 

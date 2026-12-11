@@ -63,11 +63,9 @@ func _ready() -> void:
 
 	_inventory_panel = INVENTORY_PANEL_SCENE.instantiate()
 	add_child(_inventory_panel)
-	_inventory_panel.configure(
-		gameplay_config,
-		Callable(self, "can_use_inventory_item"),
-		Callable(self, "_use_defense")
-	)
+	# View-only in the duel: minigame items are usable only inside their
+	# minigames. Duel defenses stay usable through _defense_row below.
+	_inventory_panel.configure(gameplay_config)
 
 	_title_label.text = "Defiende %s" % _entry_label()
 	_wave_label.text = "Oleada %d" % wave_number
@@ -229,16 +227,6 @@ func _refresh_available_defenses() -> void:
 			_available_defenses.append(defense)
 
 
-func can_use_inventory_item(defense_id: StringName) -> bool:
-	if _combat_finished or _combat == null or _game_state == null:
-		return false
-	return (
-		_combat.is_player_turn()
-		and _game_state.get_item_count(defense_id) > 0
-		and _find_available_defense(defense_id) != null
-	)
-
-
 func _use_defense(defense_id: StringName) -> bool:
 	if _combat_finished or _combat == null:
 		return false
@@ -254,13 +242,6 @@ func _use_defense(defense_id: StringName) -> bool:
 	_refresh_available_defenses()
 	_build_defense_buttons()
 	return true
-
-
-func _find_available_defense(defense_id: StringName) -> TintinDefenseDefinition:
-	for defense in _available_defenses:
-		if defense.defense_id == defense_id:
-			return defense
-	return null
 
 
 func _on_stats_changed(

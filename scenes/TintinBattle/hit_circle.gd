@@ -61,6 +61,23 @@ func get_time_left() -> float:
 	return maxf(0.0, _duration - _elapsed)
 
 
+func extend_time(seconds: float) -> bool:
+	if _resolved or seconds <= 0.0 or get_time_left() <= 0.0:
+		return false
+	_duration += seconds
+	_stop_tween()
+	_tween = create_tween()
+	_tween.set_trans(Tween.TRANS_LINEAR)
+	_tween.tween_method(
+		_set_approach_radius,
+		_approach_radius,
+		NOTE_RADIUS,
+		get_time_left()
+	)
+	_tween.finished.connect(_on_approach_finished)
+	return true
+
+
 func is_resolved() -> bool:
 	return _resolved
 

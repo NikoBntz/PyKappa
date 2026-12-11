@@ -5,6 +5,13 @@
 [ext_resource type="Resource" uid="uid://ylen87128a3j" path="res://resources/gameplay/defenses/guitar.tres" id="2"]
 [ext_resource type="Resource" uid="uid://cu5elklf5dskr" path="res://resources/gameplay/defenses/mirror.tres" id="3"]
 [ext_resource type="Resource" uid="uid://cikdgkyktvwom" path="res://resources/gameplay/defenses/rice_seeds.tres" id="4"]
+[ext_resource type="Script" path="res://resources/gameplay/minigame_item_definition.gd" id="5_item_script"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/timing_tea.tres" id="5_timing_tea"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/pocket_umbrella.tres" id="6_pocket_umbrella"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/sweet_bread.tres" id="7_sweet_bread"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/holy_water.tres" id="8_holy_water"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/garlic.tres" id="9_garlic"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/crucifix.tres" id="10_crucifix"]
 
 [resource]
 script = ExtResource("1")
@@ -42,3 +49,4 @@ whistle_action_weight = 1.0
 reinforce_action_weight = 1.0
 attack_action_weight = 1.0
 defense_definitions = Array[ExtResource("1_24xpo")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+minigame_items = Array[ExtResource("5_item_script")]([ExtResource("5_timing_tea"), ExtResource("6_pocket_umbrella"), ExtResource("7_sweet_bread"), ExtResource("8_holy_water"), ExtResource("9_garlic"), ExtResource("10_crucifix")])

@@ -12,6 +12,13 @@
 [ext_resource type="PackedScene" uid="uid://bhx8lu4phswe8" path="res://scripts/dialogue_box.tscn" id="9_dialogue"]
 [ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/old_man/old_man.tscn" id="10_old_man"]
 [ext_resource type="PackedScene" uid="uid://b70kxfjrqlw6i" path="res://scenes/PauseMenu/PauseMenu.tscn" id="12_hq6ja"]
+[ext_resource type="PackedScene" path="res://scenes/Game/Inventory/inventory_pickup.tscn" id="13_inventory_pickup"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/timing_tea.tres" id="14_timing_tea"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/pocket_umbrella.tres" id="15_pocket_umbrella"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/sweet_bread.tres" id="16_sweet_bread"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/holy_water.tres" id="17_holy_water"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/garlic.tres" id="18_garlic"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/crucifix.tres" id="19_crucifix"]
 
 [sub_resource type="Resource" id="Resource_tq7gt"]
 script = ExtResource("4_lhdwk")
@@ -83,6 +90,38 @@ collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ChimneyEntry" unique_id=1366368629]
 shape = SubResource("RectangleShape2D_3gdcn")
+
+[node name="InventoryPickups" type="Node2D" parent="."]
+
+[node name="TimingTeaPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+position = Vector2(-144, 72)
+item_definition = ExtResource("14_timing_tea")
+pickup_id = &"house_timing_tea"
+
+[node name="PocketUmbrellaPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+position = Vector2(0, 72)
+item_definition = ExtResource("15_pocket_umbrella")
+pickup_id = &"house_pocket_umbrella"
+
+[node name="SweetBreadPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+position = Vector2(144, 72)
+item_definition = ExtResource("16_sweet_bread")
+pickup_id = &"house_sweet_bread"
+
+[node name="HolyWaterPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+position = Vector2(-72, 72)
+item_definition = ExtResource("17_holy_water")
+pickup_id = &"house_holy_water"
+
+[node name="GarlicPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+position = Vector2(72, 72)
+item_definition = ExtResource("18_garlic")
+pickup_id = &"house_garlic"
+
+[node name="CrucifixPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+position = Vector2(144, 104)
+item_definition = ExtResource("19_crucifix")
+pickup_id = &"house_crucifix"
 
 [node name="MainDoor" type="Area2D" parent="." unique_id=251863170]
 position = Vector2(0, 140)

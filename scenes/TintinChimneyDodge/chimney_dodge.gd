@@ -10,6 +10,7 @@ signal dodge_started(entry_point: StringName)
 signal dodge_finished(victory: bool)
 
 const PROJECTILE_SCRIPT := preload("res://scenes/TintinChimneyDodge/dodge_projectile.gd")
+const INVENTORY_ROW_SCRIPT := preload("res://scenes/Game/Inventory/minigame_inventory_row.gd")
 
 const MAX_HP := 100
 const HIT_DAMAGE := 20
@@ -29,6 +30,7 @@ const TINTIN_SPAWN_CENTER := Vector2(240.0, 88.0)
 
 @export var auto_start := true
 @export var entry_point: StringName = &"chimney"
+@export var gameplay_config: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 
 @onready var _shake_root: Control = $DodgeRoot/ShakeRoot
 @onready var _tintin: AnimatedSprite2D = $DodgeRoot/ShakeRoot/Tintin
@@ -64,17 +66,27 @@ var _throw_stream: AudioStream
 var _hit_stream: AudioStream
 var _win_stream: AudioStream
 var _lose_stream: AudioStream
+var _game_state: Node
+var _minigame_items: Array[TintinMinigameItemDefinition] = []
+var _inventory_row: TintinMinigameInventoryRow
+var _shield_active := false
 
 
 func _ready() -> void:
 	_rng.randomize()
 	_standalone = auto_start
 	_setup_audio()
+	_game_state = get_node_or_null("/root/GameState")
+	if _game_state == null:
+		push_error("GameState is required to use minigame items.")
+	if gameplay_config != null:
+		_minigame_items = gameplay_config.minigame_items
 	_continue_button.pressed.connect(_on_continue_pressed)
 	_result_panel.visible = false
 	_feedback_label.text = ""
 	_feedback_label.modulate.a = 0.0
 	_red_flash.color = Color(1.0, 0.06, 0.06, 0.0)
+	_setup_inventory_row()
 	_player.position = Vector2(240.0, PLAYER_Y)
 	_tintin.play(&"idle_front")
 	_player.play(&"idle_front")
@@ -135,8 +147,11 @@ func start_dodge(entry: StringName = &"") -> void:
 	_spawn_timer = FIRST_SPAWN_DELAY
 	_move_left = false
 	_move_right = false
+	_shield_active = false
 	_player.position = Vector2(240.0, PLAYER_Y)
 	_clear_objects()
+	_setup_inventory_row()
+	_inventory_row.set_active(true)
 	_result_panel.visible = false
 	_feedback_label.text = ""
 	_feedback_label.modulate.a = 0.0
@@ -144,7 +159,66 @@ func start_dodge(entry: StringName = &"") -> void:
 	_shake_root.position = Vector2.ZERO
 	_set_visible(true)
 	_refresh_hud()
+	_inventory_row.refresh_inventory()
 	dodge_started.emit(entry_point)
+
+
+func configure_inventory(items: Array[TintinMinigameItemDefinition]) -> void:
+	_minigame_items = items
+	if is_node_ready():
+		_setup_inventory_row()
+
+
+func can_use_inventory_item(item_id: StringName) -> bool:
+	if not _active or _finished or _game_state == null:
+		return false
+	if _game_state.get_item_count(item_id) <= 0:
+		return false
+	var item := _find_minigame_item(item_id)
+	if item == null or not item.is_available_in(TintinMinigameItemDefinition.Target.DODGE):
+		return false
+
+	match item.effect:
+		TintinMinigameItemDefinition.Effect.SINGLE_HIT_SHIELD:
+			return not _shield_active and item.magnitude >= 1.0
+		TintinMinigameItemDefinition.Effect.HEALTH_RESTORE:
+			return _hp < MAX_HP and item.magnitude > 0.0
+		TintinMinigameItemDefinition.Effect.CLEAR_TRAPS:
+			return _has_active_projectile() and item.magnitude > 0.0
+		_:
+			return false
+
+
+func use_inventory_item(item_id: StringName) -> bool:
+	if not can_use_inventory_item(item_id):
+		return false
+	var item := _find_minigame_item(item_id)
+	if item == null:
+		return false
+
+	var effect_applied := false
+	match item.effect:
+		TintinMinigameItemDefinition.Effect.SINGLE_HIT_SHIELD:
+			_shield_active = true
+			effect_applied = true
+			_show_feedback("PARAGUAS LISTO", Color("#8fd8ff"))
+		TintinMinigameItemDefinition.Effect.HEALTH_RESTORE:
+			var previous_hp := _hp
+			_hp = mini(MAX_HP, _hp + roundi(item.magnitude))
+			effect_applied = _hp > previous_hp
+			_refresh_hud()
+		TintinMinigameItemDefinition.Effect.CLEAR_TRAPS:
+			effect_applied = _clear_nearest_objects(roundi(item.magnitude)) > 0
+			if effect_applied:
+				_show_feedback("DESPEJADO", Color("#8fd8ff"))
+
+	if not effect_applied:
+		return false
+	if not _game_state.consume_item(item_id):
+		push_error("Could not consume minigame item '%s' after successful use." % item_id)
+		return false
+	_inventory_row.refresh_inventory()
+	return true
 
 
 func is_running() -> bool:
@@ -258,12 +332,17 @@ func _update_objects(delta: float) -> void:
 func _take_hit() -> void:
 	if not _active or _finished:
 		return
+	if _shield_active:
+		_shield_active = false
+		_show_feedback("BLOQUEO", Color("#8fd8ff"))
+		return
 	_hp = maxi(0, _hp - HIT_DAMAGE)
 	_show_feedback("GOLPE  -%d" % HIT_DAMAGE, Color("#ff6b6b"))
 	_flash_red()
 	_shake_screen(4.0)
 	_play_sound(_hit_stream)
 	_refresh_hud()
+	_inventory_row.refresh_inventory()
 	if _hp <= 0:
 		_finish_dodge(false)
 
@@ -273,6 +352,7 @@ func _finish_dodge(victory: bool) -> void:
 		return
 	_finished = true
 	_active = false
+	_inventory_row.set_active(false)
 	_victory = victory
 	_move_left = false
 	_move_right = false
@@ -310,6 +390,34 @@ func _clear_objects() -> void:
 		if is_instance_valid(projectile):
 			projectile.queue_free()
 	_objects.clear()
+
+
+func _has_active_projectile() -> bool:
+	for projectile in _objects:
+		if is_instance_valid(projectile):
+			return true
+	return false
+
+
+func _clear_nearest_objects(max_count: int) -> int:
+	var cleared := 0
+	while cleared < max_count:
+		var nearest: TintinDodgeProjectile = null
+		var nearest_distance := INF
+		for projectile in _objects:
+			if not is_instance_valid(projectile):
+				continue
+			var center := projectile.get_global_rect().get_center()
+			var distance := center.distance_squared_to(_player.global_position)
+			if distance < nearest_distance:
+				nearest_distance = distance
+				nearest = projectile
+		if nearest == null:
+			break
+		_objects.erase(nearest)
+		nearest.queue_free()
+		cleared += 1
+	return cleared
 
 
 func _refresh_hud() -> void:
@@ -370,6 +478,34 @@ func _play_sound(stream: AudioStream) -> void:
 	_audio.stream = stream
 	_audio.pitch_scale = _rng.randf_range(0.9, 1.1)
 	_audio.play()
+
+
+func _setup_inventory_row() -> void:
+	if _inventory_row == null:
+		_inventory_row = INVENTORY_ROW_SCRIPT.new()
+		_inventory_row.name = "InventoryQuickUse"
+		_inventory_row.anchor_left = 0.5
+		_inventory_row.anchor_right = 0.98
+		_inventory_row.offset_top = 42.0
+		_inventory_row.offset_bottom = 62.0
+		_inventory_row.alignment = BoxContainer.ALIGNMENT_END
+		_inventory_row.visible = false
+		$DodgeRoot/ShakeRoot/HUD.add_child(_inventory_row)
+	_inventory_row.configure(
+		_minigame_items,
+		TintinMinigameItemDefinition.Target.DODGE,
+		_game_state,
+		Callable(self, "can_use_inventory_item"),
+		Callable(self, "use_inventory_item")
+	)
+	_inventory_row.set_active(_active and not _finished)
+
+
+func _find_minigame_item(item_id: StringName) -> TintinMinigameItemDefinition:
+	for item in _minigame_items:
+		if item.item_id == item_id:
+			return item
+	return null
 
 
 func _make_tone(frequency: float, duration: float, amplitude: float) -> AudioStreamWAV:
