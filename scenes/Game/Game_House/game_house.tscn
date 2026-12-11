@@ -9,8 +9,9 @@
 [ext_resource type="Script" uid="uid://vrtd1kfjpepp" path="res://scenes/Game/Game_House/game_house.gd" id="6_gamehouse_script"]
 [ext_resource type="PackedScene" path="res://scenes/TintinBattle/TintinBattle.tscn" id="7_tintinbattle"]
 [ext_resource type="PackedScene" path="res://scenes/TintinChimneyDodge/ChimneyDodge.tscn" id="8_chimneydodge"]
-[ext_resource type="PackedScene" path="res://scripts/dialogue_box.tscn" id="9_dialogue"]
+[ext_resource type="PackedScene" uid="uid://bhx8lu4phswe8" path="res://scripts/dialogue_box.tscn" id="9_dialogue"]
 [ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/old_man/old_man.tscn" id="10_old_man"]
+[ext_resource type="PackedScene" uid="uid://b70kxfjrqlw6i" path="res://scenes/PauseMenu/PauseMenu.tscn" id="12_hq6ja"]
 
 [sub_resource type="Resource" id="Resource_tq7gt"]
 script = ExtResource("4_lhdwk")
@@ -39,11 +40,11 @@ visible_to_player = false
 z_index = 3
 position = Vector2(0, 104)
 
-[node name="DialogueBox" parent="." instance=ExtResource("9_dialogue")]
+[node name="DialogueBox" parent="." unique_id=1490707534 instance=ExtResource("9_dialogue")]
 
-[node name="OldMan" parent="." instance=ExtResource("10_old_man")]
-position = Vector2(-32, 104)
+[node name="OldMan" parent="." unique_id=1475663745 instance=ExtResource("10_old_man")]
 z_index = 3
+position = Vector2(-32, 104)
 
 [node name="PhantomCamera2D" type="Node2D" parent="." unique_id=304531631 node_paths=PackedStringArray("follow_target")]
 top_level = true
@@ -90,29 +91,29 @@ collision_mask = 4
 [node name="CollisionShape2D" type="CollisionShape2D" parent="MainDoor" unique_id=783343027]
 shape = SubResource("RectangleShape2D_door")
 
-[node name="TintinBattle" parent="." instance=ExtResource("7_tintinbattle")]
-visible = false
+[node name="TintinBattle" parent="." unique_id=622689852 instance=ExtResource("7_tintinbattle")]
 process_mode = 4
+visible = false
 auto_start = false
 
-[node name="TintinChimneyDodge" parent="." instance=ExtResource("8_chimneydodge")]
-visible = false
+[node name="TintinChimneyDodge" parent="." unique_id=1303051469 instance=ExtResource("8_chimneydodge")]
 process_mode = 4
+visible = false
 auto_start = false
 
-[node name="IntroTransition" type="CanvasLayer" parent="."]
+[node name="IntroTransition" type="CanvasLayer" parent="." unique_id=1652428383]
 layer = 20
 
-[node name="Overlay" type="Control" parent="IntroTransition"]
+[node name="Overlay" type="Control" parent="IntroTransition" unique_id=127859601]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-visible = false
 
-[node name="BlackScreen" type="ColorRect" parent="IntroTransition/Overlay"]
+[node name="BlackScreen" type="ColorRect" parent="IntroTransition/Overlay" unique_id=1019568756]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -121,7 +122,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
-[node name="IntroLabel" type="Label" parent="IntroTransition/Overlay"]
+[node name="IntroLabel" type="Label" parent="IntroTransition/Overlay" unique_id=210678656]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -138,3 +139,5 @@ text = "Tras celebrar sus 18 años en el pueblo, cae la noche..."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="PauseMenu" parent="." unique_id=1536803283 instance=ExtResource("12_hq6ja")]

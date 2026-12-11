@@ -1,6 +1,6 @@
 extends Control
 
-@onready var back_button: Button = $MenuLayout/BackButton
+@onready var back_button: Button = $BackButton
 
 
 func _ready() -> void:
