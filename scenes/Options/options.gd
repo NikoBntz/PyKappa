@@ -1,5 +1,7 @@
 extends Control
 
+@export var return_to_pause_menu := false
+
 @onready var name_input: LineEdit = $MenuLayout/Name
 @onready var back_button: Button = $BackButton
 @onready var music_slider: HSlider = $MenuLayout/Music
@@ -36,6 +38,11 @@ func _on_sfx_slider_value_changed(value: float) -> void:
 
 func _on_back_button_pressed() -> void:
 	MusicManager.play_click_sfx()
+	if return_to_pause_menu:
+		queue_free()
+		get_tree().paused = true
+		return
+
 	var error := get_tree().change_scene_to_file("res://scenes/MainMenu/MainMenu.tscn")
 	if error != OK:
 		push_error("Could not return to the main menu. Error code: %s" % error)

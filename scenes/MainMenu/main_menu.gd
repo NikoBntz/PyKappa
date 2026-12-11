@@ -20,6 +20,7 @@ const CREDITS_SCENE := "res://scenes/Credits/Credits.tscn"
 
 func _ready() -> void:
 	MusicManager.resume_music()
+	credits_button.disabled = not ResourceLoader.exists(CREDITS_SCENE)
 	start_button.pressed.connect(_on_start_button_pressed)
 	options_button.pressed.connect(_on_options_button_pressed)
 	instruction_button.pressed.connect(_on_instruction_button_pressed)
@@ -37,6 +38,7 @@ func _on_quit_button_pressed() -> void:
 
 func _on_start_button_pressed() -> void:
 	GameData.intro_completed = false
+	GameState.reset()
 	MusicManager.play_click_sfx()
 	await get_tree().create_timer(0.1).timeout
 	await MusicManager.fade_out_music()
