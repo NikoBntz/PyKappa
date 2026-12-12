@@ -19,15 +19,19 @@
 | House panel use consumes an item and repels Tintín without advancing the wave | `_test_house_inventory_use` | PASS |
 | Duel panel use spends an owned item on the player's turn | `_test_duel_inventory_use` | PASS |
 | House minigame input keeps B when the inventory toggle is disabled | `_test_toggle_disabled_during_music_battle` | PASS |
-| Panel, item rows, and action buttons use atlas slices from `inventory_gui.png` | `_test_city_inventory_panel` | PASS |
 | The persistent `B: INVENTARIO` hint is absent while B/Escape controls still work | `_test_city_inventory_panel` | PASS |
+| Every configured item renders a framed icon slot; unowned items stay listed but dimmed; missing sprites show a placeholder | `_test_inventory_slots` | PASS |
+| An assigned item `icon` texture renders inside the slot | `_test_inventory_slots` | PASS |
+| Each item effect/target produces readable Spanish copy with clean number formatting | `_test_item_descriptions` | PASS |
+| Focusing an item's use button shows a tooltip with name, effect, target, and stock; focusing close hides it | `_test_inventory_tooltip` | PASS |
 
 ## RED/GREEN
 
 - RED: `godot --headless --path . --script tests/gameplay/inventory_ui_test.gd` failed with `The city should mount the shared inventory panel.`
 - RED: after adding the sprite assertion, the same test failed with `The inventory panel should use a framed texture from the supplied GUI sheet.`
 - RED: the toggle-hint assertion failed with `The persistent B: INVENTARIO hint should not be displayed.`
-- GREEN: the same command printed `Inventory UI tests passed.` and exited 0.
+- GREEN: the same command printed `Inventory minigame tests passed.` and exited 0.
+- GREEN: `_test_inventory_slots` covers framed slots, dimmed unowned items, placeholder initials, and assigned icon textures inside the same suite.
 - GREEN: `godot --headless --path . --editor --quit` exited 0.
 - GREEN: `godot --headless --path . --script tests/gameplay/tintin_playability_test.gd` printed `Tintín playability tests passed.` and exited 0.
 - GREEN: `godot --headless --path . --script tests/gameplay/day_night_flow_test.gd` printed `Day/night flow tests passed.` and exited 0.
