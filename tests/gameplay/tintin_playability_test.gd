@@ -80,6 +80,11 @@ func _run() -> void:
 		quit(1)
 		return
 
+	await _test_escape_qte_failure_and_limit()
+	if _failures > 0:
+		quit(1)
+		return
+
 	await _test_player_prepares_duel()
 	if _failures > 0:
 		quit(1)
@@ -593,17 +598,116 @@ func _test_entry_alert_and_timeout() -> void:
 		"Tintín should wait outside the targeted entry."
 	)
 
-	var timed_out := await _wait_until(func() -> bool: return game._run_finished, 1.0)
-	_check(timed_out, "Ignoring the alert should let Tintín enter and end the game.")
-	if timed_out:
-		_check(game._hud._ending_panel.visible, "The defeat should show an ending panel.")
-		_check(
-			game._hud._ending_title_label.text == "DERROTA",
-			"Letting Tintín enter should end the game with a defeat."
-		)
+	var reached_qte := await _wait_until(func() -> bool: return game._qte_active, 1.0)
+	_check(reached_qte, "Ignoring the alert should start the escape quick time event.")
+	_check(not game._run_finished, "A timeout should no longer end the game immediately.")
+	if not reached_qte:
+		game.queue_free()
+		return
+
+	var qte := game._escape_qte
+	_check(qte.is_active(), "The escape quick time event should be running.")
+	_check(qte.get_total_hits() == config.escape_qte_hits, "The QTE should use the configured hit count.")
+	_check(qte.size.x > 0.0 and qte.size.y > 0.0, "The QTE overlay should fill the viewport.")
+
+	for _hit in range(config.escape_qte_hits):
+		qte._marker_t = qte.get_target_center()
+		qte.try_hit()
+	await process_frame
+
+	_check(not game._run_finished, "Passing every hit should let the player escape.")
+	_check(game._qte_active == false, "A successful escape should close the QTE.")
+	_check(game._state == TintinGameHouse.RunState.PATROLLING, "A successful escape should resume the wave.")
+	_check(
+		int(_get_game_state().get("escape_count")) == 1,
+		"A successful escape should use one of the three allowed escapes."
+	)
 
 	game.queue_free()
 	await create_timer(0.05).timeout
+
+	var reload_config := _fast_config(134)
+	reload_config.entry_attempt_delay_min_seconds = 30.0
+	reload_config.entry_attempt_delay_max_seconds = 30.0
+	var reloaded := _create_game(reload_config)
+	await process_frame
+	_check(
+		reloaded._escape_count() == 1,
+		"The escape count should persist when the house scene reloads."
+	)
+	reloaded.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+
+func _test_escape_qte_failure_and_limit() -> void:
+	_reset_session()
+	var minigame_config := _fast_config(137)
+	minigame_config.entry_attempt_delay_min_seconds = 30.0
+	minigame_config.entry_attempt_delay_max_seconds = 30.0
+	var minigame_game := _create_game(minigame_config)
+	await process_frame
+	minigame_game._on_battle_finished(false)
+	_check(
+		minigame_game._qte_active,
+		"Losing a house minigame should start the escape QTE instead of ending the run."
+	)
+	_check(
+		not minigame_game._run_finished,
+		"Losing a minigame should not end the run before the escape QTE is resolved."
+	)
+	minigame_game.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+	var failure_config := _fast_config(135)
+	failure_config.entry_attempt_delay_min_seconds = 30.0
+	failure_config.entry_attempt_delay_max_seconds = 30.0
+	var failure_game := _create_game(failure_config)
+	await process_frame
+
+	failure_game._start_escape_attempt()
+	_check(failure_game._qte_active, "The house should start the escape QTE.")
+	_check(failure_game._escape_qte.is_active(), "The QTE should accept input while active.")
+	failure_game._escape_qte._marker_t = -1.0
+	failure_game._escape_qte.try_hit()
+	await process_frame
+
+	_check(failure_game._run_finished, "Missing a hit should end the run.")
+	_check(failure_game._hud._ending_panel.visible, "A failed escape should show the ending panel.")
+	_check(
+		failure_game._hud._ending_title_label.text == "DERROTA",
+		"A failed escape should end with a defeat."
+	)
+
+	failure_game.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+	var limit_config := _fast_config(136)
+	limit_config.entry_attempt_delay_min_seconds = 30.0
+	limit_config.entry_attempt_delay_max_seconds = 30.0
+	var limit_game := _create_game(limit_config)
+	await process_frame
+	_get_game_state().set("escape_count", TintinGameHouse.MAX_ESCAPES)
+	limit_game._state = TintinGameHouse.RunState.ENTRY_ALERT
+	limit_game._active_entry = &"window"
+	limit_game._entry_timeout = 0.01
+	await _wait_until(func() -> bool: return limit_game._run_finished, 0.5)
+
+	_check(limit_game._run_finished, "The fourth entry should trigger Game Over immediately.")
+	_check(
+		not limit_game._qte_active,
+		"The fourth entry should not offer another escape QTE."
+	)
+	_check(
+		limit_game._hud._ending_title_label.text == "DERROTA",
+		"The fourth entry should show the full Game Over panel."
+	)
+
+	limit_game.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
 
 
 func _test_player_prepares_duel() -> void:

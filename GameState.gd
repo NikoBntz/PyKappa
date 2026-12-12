@@ -5,6 +5,7 @@ extends Node
 
 var is_night: bool = false
 var spawn_at_house_exit: bool = false
+var escape_count: int = 0
 var _inventory: Dictionary[StringName, int] = {}
 var _collected_pickups: Dictionary[StringName, bool] = {}
 
@@ -12,6 +13,7 @@ var _collected_pickups: Dictionary[StringName, bool] = {}
 func reset() -> void:
 	is_night = false
 	spawn_at_house_exit = false
+	escape_count = 0
 	clear_inventory()
 
 

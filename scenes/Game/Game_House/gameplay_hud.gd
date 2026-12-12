@@ -26,6 +26,8 @@ var _base_status_text := "OLEADA 1"
 var _prompt_text := ""
 var _message_text := ""
 var _message_time := 0.0
+var _escapes_used := 0
+var _max_escapes := 3
 
 
 func _ready() -> void:
@@ -88,22 +90,29 @@ func _process(delta: float) -> void:
 func set_status(
 		wave_number: int,
 		state_text: String,
-		_next_whistle_seconds: float
+		_next_whistle_seconds: float,
+		escapes_used: int = 0,
+		max_escapes: int = 3
 	) -> void:
 	_wave_number = wave_number
+	_escapes_used = escapes_used
+	_max_escapes = max_escapes
 	var state := state_text.to_upper()
+	var escapes_text := "ESCAPES %d/%d" % [_escapes_used, _max_escapes]
 	if state.is_empty():
-		_base_status_text = "OLEADA %d" % wave_number
+		_base_status_text = "OLEADA %d · %s" % [wave_number, escapes_text]
 	else:
-		_base_status_text = "OLEADA %d · %s" % [wave_number, state]
+		_base_status_text = "OLEADA %d · %s · %s" % [wave_number, state, escapes_text]
 	_status_label.text = _base_status_text
 
 
 func show_alert(entry_label: String, seconds_left: float) -> void:
-	_status_label.text = "OLEADA %d · ¡TINTÍN EN %s! · %ds" % [
+	_status_label.text = "OLEADA %d · ¡TINTÍN EN %s! · %ds · ESC %d/%d" % [
 		_wave_number,
 		entry_label.to_upper(),
 		maxi(0, ceili(seconds_left)),
+		_escapes_used,
+		_max_escapes,
 	]
 	_status_label.add_theme_color_override("font_color", ALERT_COLOR)
 
