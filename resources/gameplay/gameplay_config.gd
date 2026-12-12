@@ -12,7 +12,14 @@ class_name TintinGameplayConfig
 @export_range(1.0, 200.0, 1.0) var patrol_speed: float = 80.0
 @export_range(1.0, 120.0, 0.1) var entry_attempt_delay_min_seconds: float = 4.0
 @export_range(1.0, 120.0, 0.1) var entry_attempt_delay_max_seconds: float = 8.0
-@export_range(3.0, 120.0, 0.1) var defense_timeout_seconds: float = 30.0
+@export_range(3.0, 120.0, 0.1) var defense_timeout_seconds: float = 5.0
+@export_range(1, 10, 1) var escape_qte_hits: int = 3
+@export_range(0.5, 10.0, 0.1) var escape_qte_base_hit_seconds: float = 1.8
+@export_range(0.3, 1.0, 0.01) var escape_qte_hit_time_shrink: float = 0.82
+@export_range(0.3, 1.0, 0.01) var escape_qte_escape_time_shrink: float = 0.92
+@export_range(0.05, 0.8, 0.01) var escape_qte_base_zone_ratio: float = 0.32
+@export_range(0.3, 1.0, 0.01) var escape_qte_hit_zone_shrink: float = 0.78
+@export_range(0.3, 1.0, 0.01) var escape_qte_escape_zone_shrink: float = 0.9
 @export_range(-60.0, 0.0, 0.1) var distant_whistle_volume_db: float = 0.0
 @export_range(-60.0, 0.0, 0.1) var close_whistle_volume_db: float = 0.0
 @export_range(-60.0, 0.0, 0.1) var decoy_whistle_volume_db: float = 0.0

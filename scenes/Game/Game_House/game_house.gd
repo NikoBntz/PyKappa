@@ -3,12 +3,14 @@ class_name TintinGameHouse
 
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
 const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
+const EscapeQTE = preload("res://scenes/Game/Game_House/escape_qte.gd")
 const OLDMAN_PORTRAIT := preload("res://sprites/Character_Sprites/OldMan_portrait.png")
 const PLAYER_PORTRAIT := preload("res://sprites/Character_Sprites/MainCharacter_portrait.png")
 const INTRO_TEXT := "Tras celebrar sus 18 años en el pueblo, cae la noche..."
 const CITY_GAME := "res://scenes/Game/Game/game.tscn"
 const DUEL_SCENE := "res://scenes/Game/Tintin_Duel/tintin_duel.tscn"
 const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
+const MAX_ESCAPES := 3
 const INTRO_DIALOGUE: Array[Dictionary] = [
 	{
 		"speaker": "Abuelo",
@@ -84,6 +86,7 @@ enum RunState {
 	PATROLLING,
 	MOVING_TO_ENTRY,
 	ENTRY_ALERT,
+	ESCAPE_QTE,
 	FINISHED,
 }
 
@@ -111,6 +114,8 @@ var _rng := RandomNumberGenerator.new()
 var _hud: TintinGameplayHUD
 var _whistle_player: AudioStreamPlayer2D
 var _battle_active := false
+var _escape_qte: TintinEscapeQTE
+var _qte_active := false
 
 var _state: RunState = RunState.PATROLLING
 var _wave_number := 1
@@ -150,6 +155,14 @@ func _ready() -> void:
 	_hud.restart_selected.connect(_on_restart_selected)
 	_hud.menu_selected.connect(_on_menu_selected)
 
+	var qte_layer := CanvasLayer.new()
+	qte_layer.layer = 30
+	add_child(qte_layer)
+	_escape_qte = EscapeQTE.new()
+	_escape_qte.name = "EscapeQTE"
+	qte_layer.add_child(_escape_qte)
+	_escape_qte.escape_finished.connect(_on_escape_finished)
+
 	_whistle_player = AudioStreamPlayer2D.new()
 	_whistle_player.stream = _make_whistle_stream()
 	_whistle_player.max_distance = WHISTLE_MAX_DISTANCE
@@ -188,7 +201,7 @@ func _play_intro_transition() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _run_started or _battle_active:
+	if not _run_started or _battle_active or _qte_active:
 		return
 	if _run_finished or _transition_started:
 		return
@@ -226,7 +239,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key_event.physical_keycode != KEY_E:
 		return
-	if _battle_active or _run_finished or _transition_started:
+	if _battle_active or _qte_active or _run_finished or _transition_started:
 		return
 	if _state == RunState.PATROLLING:
 		if not _near_inventory_pickups.is_empty() and _collect_inventory_pickup():
@@ -414,20 +427,69 @@ func _on_tintin_arrived() -> void:
 
 
 func _on_entry_timeout() -> void:
-	if _battle_active or _state != RunState.ENTRY_ALERT or _run_finished or _transition_started:
+	if _battle_active or _qte_active or _state != RunState.ENTRY_ALERT:
 		return
-	_finish_run("Derrota", "Tintín ha entrado en la casa. Fin del juego.")
+	if _run_finished or _transition_started:
+		return
+	_start_escape_attempt()
+
+
+func _start_escape_attempt() -> void:
+	if _run_finished or _qte_active:
+		return
+	if _game_state == null:
+		push_error("GameState is required to track escape attempts.")
+		_finish_run("DERROTA", "No se pudo iniciar el forcejeo. Fin del juego.")
+		return
+	if _escape_count() >= MAX_ESCAPES:
+		_finish_run("DERROTA", "Tintín ha entrado por cuarta vez. Fin del juego.")
+		return
+
+	_qte_active = true
+	_state = RunState.ESCAPE_QTE
+	tintin.stop_patrol()
+	if _whistle_player != null:
+		_whistle_player.stop()
+	main_character.set_physics_process(false)
+	_hud.clear_alert()
+	_hud.set_interaction_prompt("")
+	_hud.set_message("")
+	_hud.visible = false
+	_escape_qte.start_escape(_escape_count(), MAX_ESCAPES, _config)
+	_refresh_hud()
+
+
+func _on_escape_finished(success: bool) -> void:
+	if not _qte_active:
+		return
+	_qte_active = false
+	if not success:
+		_hud.visible = true
+		_finish_run("DERROTA", "Fallaste el forcejeo. Tintín te atrapó. Fin del juego.")
+		return
+
+	_game_state.set("escape_count", _escape_count() + 1)
+	main_character.set_physics_process(true)
+	_hud.visible = true
+	_initial_message = "¡Escapaste! (%d/%d)" % [_escape_count(), MAX_ESCAPES]
+	_start_round()
+
+
+func _escape_count() -> int:
+	if _game_state == null:
+		return 0
+	return int(_game_state.get("escape_count"))
 
 
 func _on_entry_area_body_entered(body: Node2D, entry_point: StringName) -> void:
-	if body != main_character or _battle_active:
+	if body != main_character or _battle_active or _qte_active:
 		return
 	_near_entries[entry_point] = true
 	_refresh_hud()
 
 
 func _on_entry_area_body_exited(body: Node2D, entry_point: StringName) -> void:
-	if body != main_character or _battle_active:
+	if body != main_character or _battle_active or _qte_active:
 		return
 	_near_entries.erase(entry_point)
 	_refresh_hud()
@@ -487,8 +549,7 @@ func _on_battle_finished(victory: bool) -> void:
 		_wave_number += 1
 		_start_round()
 	else:
-		TintinDuel.last_result = &"defeat"
-		_finish_run("Derrota", "El Tintín te ha vencido.")
+		_start_escape_attempt()
 
 
 func _finish_run(title_text: String, body_text: String) -> void:
@@ -519,13 +580,21 @@ func _reset_duel_session() -> void:
 	TintinDuel.wave_number = 1
 	TintinDuel.next_wave = 1
 	TintinDuel.cleared_wave = 0
+	if _game_state != null:
+		_game_state.set("escape_count", 0)
 
 
 func _refresh_hud() -> void:
 	if _hud == null or _config == null:
 		return
 
-	_hud.set_status(_wave_number, _state_label(), _whistle_cooldown)
+	_hud.set_status(
+		_wave_number,
+		_state_label(),
+		_whistle_cooldown,
+		_escape_count(),
+		MAX_ESCAPES
+	)
 	if _state == RunState.ENTRY_ALERT:
 		_hud.show_alert(_entry_label(_active_entry), _entry_timeout)
 	else:
@@ -550,6 +619,8 @@ func _refresh_interaction_prompt() -> void:
 			_hud.set_interaction_prompt(
 				"Tintín va a %s..." % _entry_label(_active_entry)
 			)
+		RunState.ESCAPE_QTE:
+			_hud.set_interaction_prompt("")
 		_:
 			_hud.set_interaction_prompt("Vigila la ventana y la chimenea.")
 
@@ -562,6 +633,8 @@ func _state_label() -> String:
 			return "Acercándose a %s" % _entry_label(_active_entry)
 		RunState.ENTRY_ALERT:
 			return "¡Intentando entrar por %s!" % _entry_label(_active_entry)
+		RunState.ESCAPE_QTE:
+			return "Forcejeando con Tintín"
 		RunState.FINISHED:
 			return "Fin"
 		_:
@@ -616,7 +689,7 @@ func _make_whistle_stream() -> AudioStreamWAV:
 
 
 func _on_entrance_body_entered(body: Node2D) -> void:
-	if body != main_character or _battle_active or _transition_started or _run_finished:
+	if body != main_character or _battle_active or _qte_active or _transition_started or _run_finished:
 		return
 	if _state == RunState.ENTRY_ALERT:
 		if _hud != null:
