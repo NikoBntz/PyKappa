@@ -45,6 +45,9 @@ func _run() -> void:
 		return
 
 	await _test_inventory_list()
+	await _test_inventory_slots()
+	await _test_item_descriptions()
+	await _test_inventory_tooltip()
 	await _test_house_pickups_and_no_house_use()
 	await _test_duel_panel_view_only()
 	await _test_rhythm_items(items)
@@ -76,16 +79,167 @@ func _test_inventory_list() -> void:
 		and not panel._item_rows.has(&"rice_seeds"),
 		"Inventory should not list the replaced defense items."
 	)
+	var count_label := panel._item_rows[RHYTHM_ITEM].find_child("Count", true, false) as Label
 	_check(
-		panel._item_rows[RHYTHM_ITEM].get_node("Count").text == "2",
+		count_label != null and count_label.text == "2",
 		"Inventory should display the current minigame item stock."
 	)
+	var use_button := panel._item_rows[RHYTHM_ITEM].find_child("UseButton", true, false) as Button
 	_check(
-		(panel._item_rows[RHYTHM_ITEM].get_node("UseButton") as Button).disabled,
+		use_button != null and use_button.disabled,
 		"Items should remain unusable outside a combat minigame."
 	)
 	panel.queue_free()
 	await create_timer(0.05).timeout
+
+
+func _test_inventory_slots() -> void:
+	_game_state.reset()
+	_game_state.add_item(RHYTHM_ITEM, 2)
+
+	var panel := INVENTORY_PANEL_SCENE.instantiate()
+	root.add_child(panel)
+	panel.configure(DEFAULT_CONFIG)
+	await process_frame
+
+	var card: Control = panel._item_rows.get(RHYTHM_ITEM)
+	_check(card != null, "Each configured item should render a slot card.")
+	if card != null:
+		_check(
+			card.find_child("Slot", true, false) != null,
+			"Each item card should frame an icon slot."
+		)
+		_check(
+			card.find_child("IconPlaceholder", true, false) != null,
+			"Items without a sprite should render a placeholder in the slot."
+		)
+	var empty_card: Control = panel._item_rows.get(HEAL_ITEM)
+	_check(empty_card != null, "Unowned items should keep their slot.")
+	if empty_card != null:
+		_check(
+			empty_card.modulate.a < 1.0,
+			"Unowned item slots should render dimmed."
+		)
+	panel.queue_free()
+	await create_timer(0.05).timeout
+
+	var config: TintinGameplayConfig = DEFAULT_CONFIG.duplicate(true)
+	var icon := ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
+	config.minigame_items[0].icon = icon
+	var icon_panel := INVENTORY_PANEL_SCENE.instantiate()
+	root.add_child(icon_panel)
+	icon_panel.configure(config)
+	await process_frame
+
+	var icon_card: Control = icon_panel._item_rows.get(config.minigame_items[0].item_id)
+	_check(icon_card != null, "Configured items should render a slot card.")
+	if icon_card != null:
+		var icon_rect := icon_card.find_child("Icon", true, false) as TextureRect
+		_check(
+			icon_rect != null and icon_rect.texture != null,
+			"Assigned item sprites should render inside the slot."
+		)
+	icon_panel.queue_free()
+	await create_timer(0.05).timeout
+
+
+func _test_item_descriptions() -> void:
+	var tea := _find_item(RHYTHM_ITEM)
+	_check(tea != null, "The timing tea item should be configured.")
+	if tea != null:
+		_check(tea.get_target_label() == "Ritmo", "The tea should target rhythm play.")
+		_check(
+			tea.get_effect_description() == "Amplía la ventana de acierto de la nota activa en +0.8 s.",
+			"The tea tooltip should describe its timing grace with one decimal place."
+		)
+	var umbrella := _find_item(DODGE_ITEM)
+	if umbrella != null:
+		_check(umbrella.get_target_label() == "Esquiva", "The umbrella should target dodge play.")
+		_check(
+			umbrella.get_effect_description() == "Bloquea el siguiente golpe recibido.",
+			"The umbrella tooltip should describe its one-hit shield."
+		)
+	var bread := _find_item(HEAL_ITEM)
+	if bread != null:
+		_check(
+			bread.get_effect_description() == "Recupera 20 de vida.",
+			"The bread tooltip should describe its healing as a whole number."
+		)
+	var garlic := _find_item(GARLIC_ITEM)
+	if garlic != null:
+		_check(
+			garlic.get_effect_description() == "Elimina el proyectil más cercano.",
+			"Garlic should describe its dodge-only clear."
+		)
+	var water := _find_item(HOLY_WATER_ITEM)
+	if water != null:
+		_check(
+			water.get_target_label() == "Ritmo y esquiva",
+			"Holy water should target both minigames."
+		)
+		_check(
+			water.get_effect_description() == "Elimina todas las trampas y proyectiles en pantalla.",
+			"Holy water tooltip should describe a full-screen clear."
+		)
+	var crucifix := _find_item(CRUCIFIX_ITEM)
+	if crucifix != null:
+		_check(
+			crucifix.get_effect_description() == "Daña a Tintín con 15 de daño.",
+			"The crucifix tooltip should describe its damage."
+		)
+
+
+func _test_inventory_tooltip() -> void:
+	_game_state.reset()
+	_game_state.add_item(RHYTHM_ITEM, 2)
+	var panel := INVENTORY_PANEL_SCENE.instantiate()
+	root.add_child(panel)
+	panel.configure(DEFAULT_CONFIG)
+	await process_frame
+	panel.open_inventory()
+	await process_frame
+
+	var card: Control = panel._item_rows.get(RHYTHM_ITEM)
+	_check(card != null, "The tooltip test needs the rhythm item card.")
+	if card == null:
+		panel.close_inventory()
+		panel.queue_free()
+		await create_timer(0.05).timeout
+		return
+
+	var use_button := card.find_child("UseButton", true, false) as Button
+	_check(use_button != null, "Each item card should expose its use button.")
+	if use_button != null:
+		use_button.grab_focus()
+		panel._update_tooltip()
+		_check(panel._tooltip.visible, "Focusing an item's use button should show the effect tooltip.")
+		_check(panel._tooltip_title.text == "Té", "The tooltip should show the item name.")
+		_check(
+			"+0.8 s" in panel._tooltip_effect.text,
+			"The tooltip should describe the item effect."
+		)
+		_check(panel._tooltip_target.text == "Ritmo", "The tooltip should show the item target.")
+		_check(
+			panel._tooltip_count.text == "Tienes: 2",
+			"The tooltip should show the current stock."
+		)
+
+	panel._close_button.grab_focus()
+	panel._update_tooltip()
+	_check(
+		not panel._tooltip.visible,
+		"Focusing the close button should hide the tooltip."
+	)
+	panel.close_inventory()
+	panel.queue_free()
+	await create_timer(0.05).timeout
+
+
+func _find_item(item_id: StringName) -> TintinMinigameItemDefinition:
+	for item in _get_minigame_items():
+		if item is TintinMinigameItemDefinition and item.item_id == item_id:
+			return item
+	return null
 
 
 func _test_house_pickups_and_no_house_use() -> void:
@@ -166,7 +320,7 @@ func _test_duel_panel_view_only() -> void:
 			"Duel panel should list owned minigame items."
 		)
 		_check(
-			(duel._inventory_panel._item_rows[RHYTHM_ITEM].get_node("UseButton") as Button).disabled,
+			(duel._inventory_panel._item_rows[RHYTHM_ITEM].find_child("UseButton", true, false) as Button).disabled,
 			"Minigame items should remain unusable in the duel panel."
 		)
 	_check(
