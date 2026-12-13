@@ -72,7 +72,8 @@ const WHISTLE_MAX_DISTANCE := 1400.0
 const WHISTLE_2D_GAIN_DB := 14.0
 
 # La ventana ocupa las celdas (-3, -10) y (-4, -10).
-# La chimenea ocupa el rectángulo (-9, -8) a (-7, -11).
+# La zona de interacción de la chimenea corresponde al centro de la celda (12, 2)
+# en House/Decoration (200, 40 píxeles en coordenadas del mundo).
 const ENTRY_POINTS := {
 	&"window": {
 		"label": "la ventana",
@@ -82,7 +83,7 @@ const ENTRY_POINTS := {
 	&"chimney": {
 		"label": "la chimenea",
 		"outside_position": Vector2(-120, -192),
-		"inside_position": Vector2(-120, -96),
+		"inside_position": Vector2(200, 40),
 	},
 }
 
