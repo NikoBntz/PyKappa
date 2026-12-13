@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://gaunrf42noiw"]
 
 [ext_resource type="Script" uid="uid://cdi1dylwji2br" path="res://scenes/Instructions/instructions.gd" id="1_6k25c"]
-[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://UI/fondo_menu.png" id="2_u5his"]
+[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://ui/fondo_menu.png" id="2_u5his"]
 [ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="3_c57p3"]
 [ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="4_52gu8"]
-[ext_resource type="Texture2D" uid="uid://mppssxki38y3" path="res://UI/back_icon.png" id="5_u5his"]
+[ext_resource type="Texture2D" uid="uid://mppssxki38y3" path="res://ui/back_icon.png" id="5_u5his"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8we5"]
 bg_color = Color(0, 0, 0, 0.85882354)

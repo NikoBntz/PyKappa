@@ -98,7 +98,7 @@ func set_status(
 	_escapes_used = escapes_used
 	_max_escapes = max_escapes
 	var state := state_text.to_upper()
-	var escapes_text := "ESCAPES %d/%d" % [_escapes_used, _max_escapes]
+	var escapes_text := "ESCAPES %d/%d" % [_escapes_remaining(), _max_escapes]
 	if state.is_empty():
 		_base_status_text = "OLEADA %d · %s" % [wave_number, escapes_text]
 	else:
@@ -111,10 +111,14 @@ func show_alert(entry_label: String, seconds_left: float) -> void:
 		_wave_number,
 		entry_label.to_upper(),
 		maxi(0, ceili(seconds_left)),
-		_escapes_used,
+		_escapes_remaining(),
 		_max_escapes,
 	]
 	_status_label.add_theme_color_override("font_color", ALERT_COLOR)
+
+
+func _escapes_remaining() -> int:
+	return maxi(0, _max_escapes - _escapes_used)
 
 
 func clear_alert() -> void:

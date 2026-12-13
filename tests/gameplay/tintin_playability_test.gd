@@ -607,8 +607,21 @@ func _test_entry_alert_and_timeout() -> void:
 
 	var qte := game._escape_qte
 	_check(qte.is_active(), "The escape quick time event should be running.")
+	_check(
+		qte.is_showing_instructions(),
+		"The escape QTE should explain the controls before starting."
+	)
 	_check(qte.get_total_hits() == config.escape_qte_hits, "The QTE should use the configured hit count.")
 	_check(qte.size.x > 0.0 and qte.size.y > 0.0, "The QTE overlay should fill the viewport.")
+	_check(
+		qte.get_marker_position() == 0.0,
+		"The marker should stay still while the instructions are shown."
+	)
+
+	qte.continue_after_instructions()
+	await process_frame
+	_check(not qte.is_showing_instructions(), "E or Space should dismiss the instructions.")
+	_check(qte.is_active(), "Dismissing the instructions should keep the QTE running.")
 
 	for _hit in range(config.escape_qte_hits):
 		qte._marker_t = qte.get_target_center()
@@ -669,6 +682,11 @@ func _test_escape_qte_failure_and_limit() -> void:
 	failure_game._start_escape_attempt()
 	_check(failure_game._qte_active, "The house should start the escape QTE.")
 	_check(failure_game._escape_qte.is_active(), "The QTE should accept input while active.")
+	_check(
+		failure_game._escape_qte.is_showing_instructions(),
+		"The QTE should explain the controls before the first hit."
+	)
+	failure_game._escape_qte.continue_after_instructions()
 	failure_game._escape_qte._marker_t = -1.0
 	failure_game._escape_qte.try_hit()
 	await process_frame

@@ -2,7 +2,8 @@ extends Control
 class_name TintinEscapeQTE
 
 ## Quick time event de escape: tres golpes de precisión seguidos.
-## El jugador debe pulsar E o Espacio cuando el marcador cruza la zona verde.
+## Antes de empezar muestra una explicación; el jugador la cierra con E o Espacio.
+## Después debe pulsar E o Espacio cuando el marcador cruza la zona verde.
 
 signal escape_finished(success: bool)
 
@@ -14,10 +15,15 @@ const MIN_HIT_SECONDS := 0.35
 const TITLE_COLOR := Color("#ff514d")
 const ZONE_COLOR := Color("#6ee7a8")
 const MARKER_COLOR := Color("#fff6d5")
+const CONTINUE_COLOR := Color("#ffd166")
+const INSTRUCTIONS_PROMPT := "PULSA E O ESPACIO EN LA ZONA VERDE"
+const INSTRUCTIONS_CONTINUE := "PULSA E O ESPACIO PARA CONTINUAR"
 
 var _config: TintinGameplayConfig
 var _rng := RandomNumberGenerator.new()
 var _active := false
+var _showing_instructions := false
+var _instruction_time := 0.0
 var _total_hits := 3
 var _hit_index := 0
 var _escape_number := 0
@@ -32,6 +38,7 @@ var _title_label: Label
 var _prompt_label: Label
 var _hit_label: Label
 var _escape_label: Label
+var _continue_label: Label
 var _timer_label: Label
 
 
@@ -67,9 +74,13 @@ func _build_ui() -> void:
 	_title_label = _make_label("¡TINTÍN TE HA ATRAPADO!", 11, TITLE_COLOR)
 	content.add_child(_title_label)
 
-	_prompt_label = _make_label("PULSA E O ESPACIO EN LA ZONA VERDE", 7, Color("#ffd166"))
+	_prompt_label = _make_label("", 7, Color("#ffd166"))
 	_prompt_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_prompt_label)
+
+	_continue_label = _make_label("PULSA E O ESPACIO PARA CONTINUAR", 8, CONTINUE_COLOR)
+	_continue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(_continue_label)
 
 	_hit_label = _make_label("GOLPE 1/3", 7, Color("#9fd8ff"))
 	content.add_child(_hit_label)
@@ -113,16 +124,47 @@ func start_escape(
 	_total_hits = maxi(1, gameplay_config.escape_qte_hits)
 	_hit_index = 0
 	_active = true
+	_showing_instructions = true
+	_instruction_time = 0.0
 	visible = true
 	set_process(true)
 	set_process_input(true)
 	_rng.randomize()
-	_escape_label.text = "ESCAPES: %d/%d" % [_escape_number, _max_escapes]
-	_begin_hit()
+	_escape_label.text = "ESCAPES: %d/%d" % [maxi(0, _max_escapes - _escape_number), _max_escapes]
+	_title_label.text = "¡TINTÍN TE HA ATRAPADO!"
+	_prompt_label.text = _instructions_text()
+	_continue_label.text = INSTRUCTIONS_CONTINUE
+	_continue_label.modulate.a = 1.0
+	_continue_label.visible = true
+	_hit_label.visible = false
+	_timer_label.text = ""
+	queue_redraw()
 
 
 func is_active() -> bool:
 	return _active
+
+
+func is_showing_instructions() -> bool:
+	return _showing_instructions
+
+
+func continue_after_instructions() -> void:
+	if not _active or not _showing_instructions:
+		return
+	_showing_instructions = false
+	_prompt_label.text = INSTRUCTIONS_PROMPT
+	_continue_label.visible = false
+	_hit_label.visible = true
+	_begin_hit()
+
+
+func _instructions_text() -> String:
+	return (
+		"Tintín forcejea contigo. Cuando aparezca la barra, pulsa E o ESPACIO "
+		+ "justo cuando el marcador blanco cruce la zona verde. Necesitas %d "
+		+ "golpes seguidos: si fallas uno, pierdes."
+	) % _total_hits
 
 
 func get_hit_index() -> int:
@@ -150,7 +192,7 @@ func get_marker_position() -> float:
 
 
 func try_hit() -> bool:
-	if not _active:
+	if not _active or _showing_instructions:
 		return false
 	var half_width := _zone_width * 0.5
 	if absf(_marker_t - _target_center) > half_width:
@@ -191,6 +233,10 @@ func _begin_hit() -> void:
 func _process(delta: float) -> void:
 	if not _active:
 		return
+	if _showing_instructions:
+		_instruction_time += delta
+		_continue_label.modulate.a = 0.55 + 0.45 * sin(_instruction_time * 4.0)
+		return
 	_marker_t += delta / _hit_duration
 	if _marker_t >= 1.0:
 		_marker_t = 1.0
@@ -214,6 +260,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key_event.physical_keycode != KEY_E and key_event.physical_keycode != KEY_SPACE:
 		return
 	get_viewport().set_input_as_handled()
+	if _showing_instructions:
+		continue_after_instructions()
+		return
 	try_hit()
 
 
@@ -221,6 +270,7 @@ func _finish(success: bool) -> void:
 	if not _active:
 		return
 	_active = false
+	_showing_instructions = false
 	set_process(false)
 	visible = false
 	escape_finished.emit(success)
@@ -231,6 +281,8 @@ func _draw() -> void:
 		return
 	var viewport_size := get_viewport_rect().size
 	draw_rect(Rect2(Vector2.ZERO, viewport_size), Color(0, 0, 0, 0.62))
+	if _showing_instructions:
+		return
 	var bar_origin := Vector2(
 		(viewport_size.x - BAR_WIDTH) * 0.5,
 		viewport_size.y * 0.60
