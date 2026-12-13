@@ -8,22 +8,23 @@
 
 - Open the inventory in city, house, or duel; see configured items and current counts.
 - Pause gameplay while the panel is open; close with B or Escape and restore gameplay.
-- Use an owned item only in an allowed house alert or player duel turn.
+- Use an owned item only from a minigame's own item row; the inventory panel is read-only.
 - Keep B available to the alphabet-key music minigame.
 
 ## Test evidence
 
 | Guarantee | Test | Result |
 |---|---|---|
-| City mounts the shared inventory, shows counts, disables use, and pauses/resumes via B and Escape | `_test_city_inventory_panel` in `tests/gameplay/inventory_ui_test.gd` | PASS |
-| House panel use consumes an item and repels Tintín without advancing the wave | `_test_house_inventory_use` | PASS |
-| Duel panel use spends an owned item on the player's turn | `_test_duel_inventory_use` | PASS |
+| City mounts the shared inventory, shows counts, and pauses/resumes via B and Escape | `_test_city_inventory_panel` in `tests/gameplay/inventory_ui_test.gd` | PASS |
+| House mounts the shared inventory panel and starts it closed | `_test_house_pickups_and_no_house_use` | PASS |
+| Inventory cards never mount a use button; item use stays inside minigames | `_test_inventory_list`, `_test_duel_panel_view_only` | PASS |
+| Duel defense row keeps its usable item buttons outside the panel | `_test_duel_panel_view_only` | PASS |
 | House minigame input keeps B when the inventory toggle is disabled | `_test_toggle_disabled_during_music_battle` | PASS |
 | The persistent `B: INVENTARIO` hint is absent while B/Escape controls still work | `_test_city_inventory_panel` | PASS |
 | Every configured item renders a framed icon slot; unowned items stay listed but dimmed; missing sprites show a placeholder | `_test_inventory_slots` | PASS |
 | An assigned item `icon` texture renders inside the slot | `_test_inventory_slots` | PASS |
 | Each item effect/target produces readable Spanish copy with clean number formatting | `_test_item_descriptions` | PASS |
-| Focusing an item's use button shows a tooltip with name, effect, target, and stock; focusing close hides it | `_test_inventory_tooltip` | PASS |
+| Focusing an item card shows a tooltip with name, effect, target, and stock; focusing close hides it | `_test_inventory_tooltip` | PASS |
 
 ## RED/GREEN
 
@@ -38,4 +39,4 @@
 
 ## Coverage and known gaps
 
-No coverage runner or coverage configuration exists for these Godot `SceneTree` tests, so no percentage is reported. Tests cover panel mounting, sprite-sheet use, stock display, context-valid use, pause/resume, and minigame key protection. Test runs still print an invalid audio UID fallback and ObjectDB cleanup diagnostics; they exit successfully.
+No coverage runner or coverage configuration exists for these Godot `SceneTree` tests, so no percentage is reported. Tests cover panel mounting, sprite-sheet use, stock display, read-only cards, pause/resume, and minigame key protection. Test runs still print an invalid audio UID fallback and ObjectDB cleanup diagnostics; they exit successfully.

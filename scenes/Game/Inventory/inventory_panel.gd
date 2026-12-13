@@ -35,8 +35,6 @@ const COLOR_TEXT_DIM := Color("#7d8ea3")
 @export var gameplay_config: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 
 var _game_state: Node
-var _can_use_item: Callable
-var _use_item: Callable
 var _overlay: Control
 var _dim: ColorRect
 var _panel: PanelContainer
@@ -54,6 +52,7 @@ var _tooltip_count: Label
 var _tooltip_item_id: StringName = &""
 var _is_open := false
 var _toggle_enabled := true
+var _minigame_active := false
 var _paused_before_open := false
 var _previous_focus: Control
 
@@ -86,9 +85,9 @@ func configure(
 		can_use_item: Callable = Callable(),
 		use_item: Callable = Callable()
 	) -> void:
+	# El panel solo muestra el inventario; el uso de objetos ocurre dentro de
+	# cada minijuego. Los callables se aceptan por compatibilidad y se ignoran.
 	gameplay_config = config
-	_can_use_item = can_use_item
-	_use_item = use_item
 	if is_node_ready():
 		refresh_inventory()
 
@@ -97,6 +96,14 @@ func set_toggle_enabled(enabled: bool) -> void:
 	_toggle_enabled = enabled
 	if not enabled and _is_open:
 		close_inventory()
+
+
+func set_minigame_active(active: bool) -> void:
+	_minigame_active = active
+	_toggle_enabled = not active
+	if active and _is_open:
+		close_inventory()
+	refresh_inventory()
 
 
 func is_open() -> bool:
@@ -159,7 +166,7 @@ func _input(event: InputEvent) -> void:
 	if not key_event.pressed or key_event.echo:
 		return
 
-	if _toggle_enabled and key_event.is_action_pressed(INVENTORY_ACTION):
+	if _toggle_enabled and not _minigame_active and key_event.is_action_pressed(INVENTORY_ACTION):
 		if _is_open:
 			close_inventory()
 		else:
@@ -293,6 +300,9 @@ func _add_item_card(item: TintinMinigameItemDefinition) -> void:
 	card.add_theme_stylebox_override("panel", _card_style(has_stock))
 	if not has_stock:
 		card.modulate = Color(1.0, 1.0, 1.0, 0.55)
+	# Sin botón de uso, la tarjeta misma recibe el foco para que el tooltip
+	# también funcione con teclado.
+	card.focus_mode = Control.FOCUS_ALL
 	_item_grid.add_child(card)
 	_item_rows[item.item_id] = card
 	_item_defs[item.item_id] = item
@@ -313,16 +323,6 @@ func _add_item_card(item: TintinMinigameItemDefinition) -> void:
 	name_label.add_theme_font_size_override("font_size", FONT_SIZE_BODY)
 	name_label.add_theme_color_override("font_color", COLOR_TEXT if has_stock else COLOR_TEXT_DIM)
 	body.add_child(name_label)
-
-	var use_button := Button.new()
-	use_button.name = "UseButton"
-	use_button.text = "USAR"
-	use_button.custom_minimum_size = Vector2(0.0, 18.0)
-	use_button.add_theme_font_size_override("font_size", FONT_SIZE_BODY)
-	use_button.disabled = not _can_use_item_definition(item.item_id)
-	_style_button(use_button)
-	use_button.pressed.connect(_on_use_item_pressed.bind(item.item_id))
-	body.add_child(use_button)
 
 
 func _build_icon_slot(
@@ -484,7 +484,9 @@ func _find_tooltip_item() -> StringName:
 			continue
 		if card.get_global_rect().has_point(mouse):
 			return item_id
-		if focused != null and focused_item == &"" and card.is_ancestor_of(focused):
+		if focused != null and focused_item == &"" and (
+			focused == card or card.is_ancestor_of(focused)
+		):
 			focused_item = item_id
 	return focused_item
 
@@ -602,19 +604,6 @@ func _style_button(button: Button) -> void:
 	button.add_theme_color_override("font_hover_color", COLOR_ACCENT)
 	button.add_theme_color_override("font_pressed_color", COLOR_ACCENT)
 	button.add_theme_color_override("font_disabled_color", COLOR_TEXT_DIM)
-
-
-func _can_use_item_definition(item_id: StringName) -> bool:
-	if _game_state == null or _game_state.get_item_count(item_id) <= 0:
-		return false
-	return _can_use_item.is_valid() and bool(_can_use_item.call(item_id))
-
-
-func _on_use_item_pressed(item_id: StringName) -> void:
-	if not _can_use_item_definition(item_id) or not _use_item.is_valid():
-		return
-	_use_item.call(item_id)
-	refresh_inventory()
 
 
 func _is_cancel_event(event: InputEventKey) -> bool:

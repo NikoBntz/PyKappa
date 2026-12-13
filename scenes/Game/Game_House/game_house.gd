@@ -14,6 +14,7 @@ const DAY_EXIT_MESSAGE := "Aún es de día. La noche todavía no ha caído."
 const NIGHT_FADE_DURATION := 0.6
 const NIGHT_WAKE_MESSAGE := "La noche ha caído. La puerta ya está abierta."
 const MAX_ESCAPES := 3
+const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_panel.tscn")
 const INTRO_DIALOGUE: Array[Dictionary] = [
 	{
 		"speaker": "Abuelo",
@@ -128,6 +129,7 @@ var _active_entry: StringName = &""
 var _last_entry: StringName = &""
 var _near_entries: Dictionary[StringName, bool] = {}
 var _near_inventory_pickups: Dictionary[StringName, TintinInventoryPickup] = {}
+var _inventory_panel: Node
 var _whistle_cooldown := 0.0
 var _attempt_cooldown := 0.0
 var _entry_timeout := 0.0
@@ -186,6 +188,10 @@ func _ready() -> void:
 	_escape_qte.name = "EscapeQTE"
 	qte_layer.add_child(_escape_qte)
 	_escape_qte.escape_finished.connect(_on_escape_finished)
+
+	_inventory_panel = INVENTORY_PANEL_SCENE.instantiate()
+	add_child(_inventory_panel)
+	_inventory_panel.configure(_config)
 
 	_whistle_player = AudioStreamPlayer2D.new()
 	_whistle_player.stream = _make_whistle_stream()
@@ -541,6 +547,8 @@ func _start_escape_attempt() -> void:
 
 	_qte_active = true
 	_state = RunState.ESCAPE_QTE
+	if _inventory_panel != null:
+		_inventory_panel.set_minigame_active(true)
 	tintin.stop_patrol()
 	if _whistle_player != null:
 		_whistle_player.stop()
@@ -557,6 +565,8 @@ func _on_escape_finished(success: bool) -> void:
 	if not _qte_active:
 		return
 	_qte_active = false
+	if _inventory_panel != null:
+		_inventory_panel.set_minigame_active(false)
 	if not success:
 		_hud.visible = true
 		_finish_run("DERROTA", "Fallaste el forcejeo. Tintín te atrapó. Fin del juego.")
@@ -619,6 +629,8 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 	if _battle_active:
 		return
 	_battle_active = true
+	if _inventory_panel != null:
+		_inventory_panel.set_minigame_active(true)
 	tintin.stop_patrol()
 	if _whistle_player != null:
 		_whistle_player.stop()
@@ -632,6 +644,8 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 
 func _on_battle_finished(victory: bool) -> void:
 	_battle_active = false
+	if _inventory_panel != null:
+		_inventory_panel.set_minigame_active(false)
 	_hud.visible = true
 	if victory:
 		main_character.set_physics_process(true)
