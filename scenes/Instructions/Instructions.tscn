@@ -28,6 +28,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1510709479]
+modulate = Color(0.6452097, 0.6452098, 0.6452097, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -36,23 +37,21 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_u5his")
 
-[node name="MenuLayout" type="VBoxContainer" parent="." unique_id=387271168]
+[node name="MainVBox" type="VBoxContainer" parent="." unique_id=1993802745]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -210.0
-offset_top = -120.0
-offset_right = 210.0
-offset_bottom = 120.0
+offset_left = -396.5
+offset_top = -142.5
+offset_right = 396.5
+offset_bottom = 142.5
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
-alignment = 1
 
-[node name="Title" type="Label" parent="MenuLayout" unique_id=1442284396]
+[node name="Title" type="Label" parent="MainVBox" unique_id=1442284396]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(1, 1, 1, 1)
@@ -60,17 +59,130 @@ theme_override_fonts/font = ExtResource("3_c57p3")
 theme_override_font_sizes/font_size = 53
 text = "Instrucciones"
 
-[node name="InstructionsText" type="Label" parent="MenuLayout" unique_id=906841250]
-custom_minimum_size = Vector2(420, 72)
+[node name="CardsRow" type="HBoxContainer" parent="MainVBox" unique_id=20106577]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("4_52gu8")
-theme_override_font_sizes/font_size = 24
-text = "Muévete con WASD o las flechas del teclado.
-Acércate a la puerta de la ultima casa para entrar."
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Card1" type="PanelContainer" parent="MainVBox/CardsRow" unique_id=1535555761]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainVBox/CardsRow/Card1" unique_id=945918234]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainVBox/CardsRow/Card1/VBoxContainer" unique_id=1753201809]
+layout_mode = 2
+
+[node name="CardImage" type="TextureRect" parent="MainVBox/CardsRow/Card1/VBoxContainer" unique_id=972698461]
+custom_minimum_size = Vector2(190, 150)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CardCaption" type="Label" parent="MainVBox/CardsRow/Card1/VBoxContainer" unique_id=2058775728]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Sobrevive hasta que salga el sol"
 horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
+autowrap_mode = 2
+
+[node name="Card2" type="PanelContainer" parent="MainVBox/CardsRow" unique_id=1137456236]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainVBox/CardsRow/Card2" unique_id=1851642712]
+layout_mode = 2
+
+[node name="CardImage" type="TextureRect" parent="MainVBox/CardsRow/Card2/VBoxContainer" unique_id=1193041006]
+custom_minimum_size = Vector2(190, 150)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CardCaption" type="Label" parent="MainVBox/CardsRow/Card2/VBoxContainer" unique_id=1418723615]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Completa cada prueba antes de que acabe el tiempo."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Card3" type="PanelContainer" parent="MainVBox/CardsRow" unique_id=1810732395]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainVBox/CardsRow/Card3" unique_id=1359359634]
+layout_mode = 2
+
+[node name="CardImage" type="TextureRect" parent="MainVBox/CardsRow/Card3/VBoxContainer" unique_id=1861197861]
+custom_minimum_size = Vector2(190, 150)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CardCaption" type="Label" parent="MainVBox/CardsRow/Card3/VBoxContainer" unique_id=1768481336]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Completa cada prueba antes de que acabe el tiempo."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Card4" type="PanelContainer" parent="MainVBox/CardsRow" unique_id=444372704]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainVBox/CardsRow/Card4" unique_id=535310764]
+layout_mode = 2
+
+[node name="CardImage" type="TextureRect" parent="MainVBox/CardsRow/Card4/VBoxContainer" unique_id=1954441699]
+custom_minimum_size = Vector2(190, 150)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="CardCaption" type="Label" parent="MainVBox/CardsRow/Card4/VBoxContainer" unique_id=1533497590]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Muévete e interactúa."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="PageLabel" type="Label" parent="MainVBox" unique_id=1148062145]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 8
+
+[node name="PrevButton" type="Button" parent="." unique_id=1496640588]
+anchors_preset = 8
+anchor_left = 0.02
+anchor_top = 0.42
+anchor_right = 0.10
+anchor_bottom = 0.58
+offset_left = 2.0
+offset_top = 0.0
+offset_right = -2.0
+offset_bottom = 0.0
+text = "<"
+theme_override_font_sizes/font_size = 24
+
+[node name="NextButton" type="Button" parent="." unique_id=1514787392]
+anchors_preset = 8
+anchor_left = 0.90
+anchor_top = 0.42
+anchor_right = 0.98
+anchor_bottom = 0.58
+offset_left = 2.0
+offset_top = 0.0
+offset_right = -2.0
+offset_bottom = 0.0
+text = ">"
+theme_override_font_sizes/font_size = 24
 
 [node name="BackButton" type="Button" parent="." unique_id=1030474355]
 layout_mode = 1

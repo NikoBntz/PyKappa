@@ -3,6 +3,7 @@ extends Node
 const DEFAULT_PLAYER_NAME := "Elena"
 var player_name: String = DEFAULT_PLAYER_NAME
 var intro_completed := false
+var has_cross := false
 
 func set_player_name(raw_name: String) -> void:
 	var cleaned := raw_name.strip_edges()

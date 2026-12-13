@@ -1,0 +1,118 @@
+[gd_scene format=3 uid="uid://bl18o04ipyar"]
+
+[ext_resource type="Script" uid="uid://dddm5kg6ssumx" path="res://scenes/Credits/credits.gd" id="1_m08mg"]
+[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://ui/fondo_menu.png" id="2_4n3sx"]
+[ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="3_q0in1"]
+[ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="4_6aloj"]
+[ext_resource type="Texture2D" uid="uid://mppssxki38y3" path="res://ui/back_icon.png" id="5_os68j"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8we5"]
+bg_color = Color(0, 0, 0, 0.85882354)
+
+[node name="root" type="Control" unique_id=662904117]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_m08mg")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1862818647]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1510709479]
+modulate = Color(0.64705884, 0.64705884, 0.64705884, 1)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_4n3sx")
+
+[node name="MenuLayout" type="VBoxContainer" parent="." unique_id=387271168]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -210.0
+offset_top = -120.0
+offset_right = 210.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="MenuLayout" unique_id=1442284396]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_q0in1")
+theme_override_font_sizes/font_size = 32
+text = "CRÉDITOS"
+
+[node name="CreditsScroll" type="ScrollContainer" parent="MenuLayout" unique_id=1036907002]
+custom_minimum_size = Vector2(420, 170)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="InstructionsText" type="Label" parent="MenuLayout/CreditsScroll" unique_id=906841250]
+custom_minimum_size = Vector2(400, 290)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_6aloj")
+theme_override_font_sizes/font_size = 16
+text = "Equipo de Desarrollo
+[Nombre]
+[Nombre]
+[Nombre]
+[Nombre]
+
+Arte y Escenarios
+Sprites y escenarios propios del equipo
+Recursos seleccionados de itch.io (Game Assets)
+
+Historia y Folclore
+Inspirado en relatos y tradiciones de la costa ecuatoriana
+Guion, adaptación y diseño narrativo: [Nombre]
+[Nombre]
+[Nombre]
+[Nombre]
+
+Audio y Efectos de Sonido
+Recursos seleccionados de itch.io (Game Assets)
+
+Hecho con
+Godot 4 Engine
+
+Agradecimientos
+A quienes probaron el juego y acompañaron el proceso"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="." unique_id=1030474355]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.015
+anchor_top = 0.015
+anchor_right = 0.087000005
+anchor_bottom = 0.14400001
+offset_right = 7.4399986
+offset_bottom = -2.8300018
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("4_6aloj")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_y8we5")
+icon = ExtResource("5_os68j")
+flat = true
+icon_alignment = 1
