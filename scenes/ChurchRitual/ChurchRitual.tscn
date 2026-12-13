@@ -1,0 +1,503 @@
+[gd_scene format=3 uid="uid://cbl6uyukdqm6k"]
+
+[ext_resource type="Script" uid="uid://dnuo4f4o3fb0e" path="res://scenes/ChurchRitual/church_ritual.gd" id="1_5rdhd"]
+[ext_resource type="FontFile" uid="uid://dyk2oh426sor5" path="res://scenes/TintinBattle/PressStart2P-Regular.ttf" id="2_5rdhd"]
+[ext_resource type="Texture2D" uid="uid://cy0gbhr36ybt" path="res://sprites/Objects_Sprites/Cross_spritesheet.png" id="3_5rdhd"]
+[ext_resource type="Texture2D" uid="uid://dsnqnale2lnyo" path="res://sprites/Map_Sprites/minijuegos/hurch_altar_bg.png.jpeg" id="3_66pdt"]
+[ext_resource type="Texture2D" uid="uid://vxrad5h0qyid" path="res://sprites/Objects_Sprites/Candle_spritesheet.png" id="4_66pdt"]
+
+[sub_resource type="Theme" id="Theme_pixel"]
+default_font = ExtResource("2_5rdhd")
+default_font_size = 8
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b3cer"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(0, 0, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ec817"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(71, 0, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m86dp"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(142, 0, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_50r40"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(213, 0, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y3lh1"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(284, 0, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dr5e1"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(355, 0, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_do2o0"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(0, 120, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5t1rm"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(71, 120, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_33yjp"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(142, 120, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_guuyd"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(213, 120, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ghdbq"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(284, 120, 71, 120)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bn2kk"]
+atlas = ExtResource("4_66pdt")
+region = Rect2(355, 120, 71, 120)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_ihh3e"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b3cer")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ec817")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m86dp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_50r40")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y3lh1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dr5e1")
+}],
+"loop": 1,
+"name": &"burning",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_do2o0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5t1rm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_33yjp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_guuyd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ghdbq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bn2kk")
+}],
+"loop": 1,
+"name": &"off",
+"speed": 5.0
+}]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.05, 0.06, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.3, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_player_fill"]
+bg_color = Color(0.26, 0.82, 0.46, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.6, 1, 0.72, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_66pdt"]
+bg_color = Color(0.05, 0.06, 0.1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.3, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b3cer"]
+bg_color = Color(0.92, 0.58, 0.22, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.82, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_result"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+bg_color = Color(0.04, 0.05, 0.09, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.55, 0.78, 1)
+
+[node name="ChurchRitual" type="CanvasLayer" unique_id=383407269]
+layer = 10
+script = ExtResource("1_5rdhd")
+
+[node name="RitualRoot" type="Control" parent="." unique_id=1715758938]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_pixel")
+
+[node name="Background" type="ColorRect" parent="RitualRoot" unique_id=237284036]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03529412, 0.039215688, 0.07058824, 1)
+
+[node name="ShakeRoot" type="Control" parent="RitualRoot" unique_id=1709305846]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 8.0
+offset_bottom = 8.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TextureRect" type="TextureRect" parent="RitualRoot/ShakeRoot" unique_id=1812900403]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_66pdt")
+expand_mode = 1
+
+[node name="CrossReward" type="Sprite2D" parent="RitualRoot/ShakeRoot" unique_id=1651242385]
+position = Vector2(240, 136)
+texture = ExtResource("3_5rdhd")
+
+[node name="CandlesRow" type="HBoxContainer" parent="RitualRoot/ShakeRoot" unique_id=911775568]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -104.0
+offset_top = -5.0
+offset_right = 106.0
+offset_bottom = 115.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 50
+alignment = 1
+
+[node name="Candle1" type="Control" parent="RitualRoot/ShakeRoot/CandlesRow" unique_id=420654575]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="CandleAnim" type="AnimatedSprite2D" parent="RitualRoot/ShakeRoot/CandlesRow/Candle1" unique_id=1648437679]
+sprite_frames = SubResource("SpriteFrames_ihh3e")
+animation = &"off"
+
+[node name="CandleButtom" type="TextureButton" parent="RitualRoot/ShakeRoot/CandlesRow/Candle1" unique_id=1169919725]
+custom_minimum_size = Vector2(20, 100)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -45.0
+offset_right = 10.0
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Candle2" type="Control" parent="RitualRoot/ShakeRoot/CandlesRow" unique_id=314116318]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="CandleAnim" type="AnimatedSprite2D" parent="RitualRoot/ShakeRoot/CandlesRow/Candle2" unique_id=989164526]
+sprite_frames = SubResource("SpriteFrames_ihh3e")
+animation = &"off"
+
+[node name="CandleButtom" type="TextureButton" parent="RitualRoot/ShakeRoot/CandlesRow/Candle2" unique_id=1139230093]
+custom_minimum_size = Vector2(20, 100)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -45.0
+offset_right = 10.0
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Candle3" type="Control" parent="RitualRoot/ShakeRoot/CandlesRow" unique_id=725945989]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="CandleAnim" type="AnimatedSprite2D" parent="RitualRoot/ShakeRoot/CandlesRow/Candle3" unique_id=111774912]
+sprite_frames = SubResource("SpriteFrames_ihh3e")
+animation = &"off"
+
+[node name="CandleButtom" type="TextureButton" parent="RitualRoot/ShakeRoot/CandlesRow/Candle3" unique_id=1808402452]
+custom_minimum_size = Vector2(20, 100)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -45.0
+offset_right = 10.0
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Candle4" type="Control" parent="RitualRoot/ShakeRoot/CandlesRow" unique_id=299003602]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="CandleAnim" type="AnimatedSprite2D" parent="RitualRoot/ShakeRoot/CandlesRow/Candle4" unique_id=914173498]
+sprite_frames = SubResource("SpriteFrames_ihh3e")
+animation = &"off"
+
+[node name="CandleButtom" type="TextureButton" parent="RitualRoot/ShakeRoot/CandlesRow/Candle4" unique_id=103054851]
+custom_minimum_size = Vector2(20, 100)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -45.0
+offset_right = 10.0
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Candle5" type="Control" parent="RitualRoot/ShakeRoot/CandlesRow" unique_id=613226966]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="CandleAnim" type="AnimatedSprite2D" parent="RitualRoot/ShakeRoot/CandlesRow/Candle5" unique_id=1776183941]
+sprite_frames = SubResource("SpriteFrames_ihh3e")
+animation = &"off"
+
+[node name="CandleButtom" type="TextureButton" parent="RitualRoot/ShakeRoot/CandlesRow/Candle5" unique_id=765419031]
+custom_minimum_size = Vector2(20, 100)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -45.0
+offset_right = 10.0
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="HUD" type="Control" parent="RitualRoot" unique_id=1183433319]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PlayerName" type="Label" parent="RitualRoot/HUD" unique_id=830126813]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 120.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.65, 0.95, 0.75, 1)
+theme_override_font_sizes/font_size = 8
+text = "TU"
+
+[node name="PlayerBar" type="ProgressBar" parent="RitualRoot/HUD" unique_id=100931557]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 26.0
+offset_right = 202.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_player_fill")
+value = 100.0
+show_percentage = false
+
+[node name="TimeName" type="Label" parent="RitualRoot/HUD" unique_id=1702704072]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 8.0
+offset_right = 358.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(1, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 8
+text = "TIEMPO"
+
+[node name="TimeValue" type="Label" parent="RitualRoot/HUD" unique_id=200819058]
+layout_mode = 0
+offset_left = 384.0
+offset_top = 8.0
+offset_right = 460.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(1, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 8
+text = "30s"
+horizontal_alignment = 2
+
+[node name="TimeBar" type="ProgressBar" parent="RitualRoot/HUD" unique_id=1545799822]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 26.0
+offset_right = 460.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_66pdt")
+theme_override_styles/fill = SubResource("StyleBoxFlat_b3cer")
+value = 100.0
+show_percentage = false
+
+[node name="StepName" type="Label" parent="RitualRoot/HUD" unique_id=1016009435]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 8.0
+offset_right = 358.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(1, 0.78, 0.45, 1)
+theme_override_font_sizes/font_size = 8
+text = "TIEMPO"
+
+[node name="StepLabel" type="Label" parent="RitualRoot/HUD" unique_id=2116671232]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -468.0
+offset_top = 47.0
+offset_right = -428.0
+offset_bottom = 55.0
+grow_horizontal = 0
+
+[node name="FeedbackLabel" type="Label" parent="RitualRoot/HUD" unique_id=494408355]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 100.0
+offset_right = 440.0
+offset_bottom = 140.0
+pivot_offset = Vector2(200, 20)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RedFlash" type="ColorRect" parent="RitualRoot" unique_id=116172195]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.06, 0.06, 0)
+
+[node name="ResultPanel" type="PanelContainer" parent="RitualRoot" unique_id=1085814096]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -70.0
+offset_right = 140.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_result")
+
+[node name="VBox" type="VBoxContainer" parent="RitualRoot/ResultPanel" unique_id=1495500955]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResultTitle" type="Label" parent="RitualRoot/ResultPanel/VBox" unique_id=1231028708]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.4, 1)
+theme_override_font_sizes/font_size = 16
+text = "VICTORIA"
+horizontal_alignment = 1
+
+[node name="ResultBody" type="Label" parent="RitualRoot/ResultPanel/VBox" unique_id=448972205]
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "El Tintin retrocede."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ResultButtons" type="HBoxContainer" parent="RitualRoot/ResultPanel/VBox" unique_id=1780776191]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="ContinueButton" type="Button" parent="RitualRoot/ResultPanel/VBox/ResultButtons" unique_id=1751317150]
+custom_minimum_size = Vector2(130, 28)
+layout_mode = 2
+theme_override_font_sizes/font_size = 8
+text = "CONTINUAR"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=179125737]

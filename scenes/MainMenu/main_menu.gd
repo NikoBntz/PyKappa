@@ -38,6 +38,7 @@ func _on_quit_button_pressed() -> void:
 
 func _on_start_button_pressed() -> void:
 	GameData.intro_completed = false
+	GameData.has_cross = false
 	GameState.reset()
 	var hearts := get_node_or_null("/root/BarraCorazones")
 	if hearts != null:

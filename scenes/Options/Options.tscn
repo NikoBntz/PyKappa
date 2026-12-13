@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://ui/fondo_menu.png" id="2_w238l"]
 [ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="3_s26ps"]
 [ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="4_p1xw0"]
-[ext_resource type="Texture2D" uid="uid://be6he32yj22wx" path="res://ui/back_icon.png" id="5_3rr4g"]
+[ext_resource type="Texture2D" uid="uid://mppssxki38y3" path="res://ui/back_icon.png" id="5_3rr4g"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xwhcx"]
 bg_color = Color(0, 0, 0, 0.85882354)
@@ -44,6 +44,7 @@ grow_vertical = 2
 color = Color(0, 0, 0, 1)
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1510709479]
+modulate = Color(0.64705884, 0.64705884, 0.64705884, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
