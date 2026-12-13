@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://b3m3rp8fpv174"]
+
+[ext_resource type="Script" uid="uid://bfinbft73nkux" path="res://ui/barra_corazones.gd" id="1_script"]
+
+[node name="BarraCorazones" type="CanvasLayer" unique_id=2101300572]
+process_mode = 3
+layer = 10
+script = ExtResource("1_script")
+
+[node name="FullScreen" type="Control" parent="." unique_id=1919359418]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HeartsContainer" type="HBoxContainer" parent="FullScreen" unique_id=1453227290]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -79.36
+offset_top = 10.0
+offset_right = -18.0
+offset_bottom = 25.12
+grow_horizontal = 0
+theme_override_constants/separation = 8
+
+[node name="Heart1" type="TextureRect" parent="FullScreen/HeartsContainer" unique_id=1123959073]
+texture_filter = 1
+custom_minimum_size = Vector2(15.12, 15.12)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart2" type="TextureRect" parent="FullScreen/HeartsContainer" unique_id=1637733097]
+texture_filter = 1
+custom_minimum_size = Vector2(15.12, 15.12)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Heart3" type="TextureRect" parent="FullScreen/HeartsContainer" unique_id=548084756]
+texture_filter = 1
+custom_minimum_size = Vector2(15.12, 15.12)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5

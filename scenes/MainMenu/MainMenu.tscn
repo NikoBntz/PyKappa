@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://48p3q74ratmv" path="res://scenes/MainMenu/main_menu.gd" id="1_otibh"]
 [ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="2_bold"]
-[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://UI/fondo_menu.png" id="2_oheeu"]
+[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://ui/fondo_menu.png" id="2_oheeu"]
 [ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="3_gwiro"]
-[ext_resource type="Texture2D" uid="uid://hiuhhr13soi4" path="res://UI/book_icon.png" id="7_7j8ul"]
+[ext_resource type="Texture2D" uid="uid://hiuhhr13soi4" path="res://ui/book_icon.png" id="7_7j8ul"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8rqm"]
 bg_color = Color(0, 0, 0, 0.85882354)

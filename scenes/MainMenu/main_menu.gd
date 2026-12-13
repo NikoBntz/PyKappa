@@ -39,6 +39,9 @@ func _on_quit_button_pressed() -> void:
 func _on_start_button_pressed() -> void:
 	GameData.intro_completed = false
 	GameState.reset()
+	var hearts := get_node_or_null("/root/BarraCorazones")
+	if hearts != null:
+		hearts.call("reiniciar_forcejeos")
 	MusicManager.play_click_sfx()
 	await get_tree().create_timer(0.1).timeout
 	await MusicManager.fade_out_music()

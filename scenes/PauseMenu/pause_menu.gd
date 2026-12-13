@@ -1,9 +1,11 @@
 extends CanvasLayer
 
+const TintinDuelState = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
+const HOUSE_SCENE := "res://scenes/Game/Game_House/game_house.tscn"
+
 @export var main_menu_scene: String = "res://scenes/MainMenu/MainMenu.tscn"
 @export var options_scene: PackedScene
 
-@onready var pause_button: Button = $PauseButton
 @onready var overlay: ColorRect = $Overlay
 @onready var options_button: Button = $Overlay/PanelContainer/MarginContainer/VBoxContainer/OptionsButton
 @onready var resume_button: Button = $Overlay/PanelContainer/MarginContainer/VBoxContainer/ResumeButton
@@ -14,7 +16,6 @@ var _options_open := false
 
 func _ready() -> void:
 	overlay.visible = false
-	pause_button.pressed.connect(_toggle_pause)
 	options_button.pressed.connect(_open_options)
 	resume_button.pressed.connect(_resume_game)
 	restart_button.pressed.connect(_restart_night)
@@ -36,16 +37,31 @@ func _toggle_pause() -> void:
 func _pause_game() -> void:
 	get_tree().paused = true
 	overlay.visible = true
-	pause_button.visible = false
 
 func _resume_game() -> void:
 	get_tree().paused = false
 	overlay.visible = false
-	pause_button.visible = true
 
 func _restart_night() -> void:
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	TintinDuelState.entry_point = &"window"
+	TintinDuelState.last_entry_point = &""
+	TintinDuelState.wave_number = 1
+	TintinDuelState.last_result = &""
+	TintinDuelState.next_wave = 1
+	TintinDuelState.cleared_wave = 0
+	var game_state := get_node_or_null("/root/GameState")
+	var restart_at_wave_one := game_state != null and bool(game_state.get("is_night"))
+	if game_state != null:
+		game_state.set("escape_count", 0)
+		game_state.set("spawn_at_house_exit", false)
+	var hearts := get_node_or_null("/root/BarraCorazones")
+	if hearts != null:
+		hearts.call("reiniciar_forcejeos")
+	if restart_at_wave_one:
+		get_tree().change_scene_to_file(HOUSE_SCENE)
+	else:
+		get_tree().reload_current_scene()
 
 func _open_options() -> void:
 	if options_scene == null:

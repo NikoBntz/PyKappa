@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://g00rt1wld5ca"
-path="res://.godot/imported/pause_icon.png-07940f36e4e8731b7fef4ac94bcb58c8.ctex"
+uid="uid://cp6lhw82wh7u3"
+path="res://.godot/imported/#1 - Transparent Icons.png-6c98f906d3c5768f5b7f5864603b3ac4.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://UI/pause_icon.png"
-dest_files=["res://.godot/imported/pause_icon.png-07940f36e4e8731b7fef4ac94bcb58c8.ctex"]
+source_file="res://ui/#1 - Transparent Icons.png"
+dest_files=["res://.godot/imported/#1 - Transparent Icons.png-6c98f906d3c5768f5b7f5864603b3ac4.ctex"]
 
 [params]
 

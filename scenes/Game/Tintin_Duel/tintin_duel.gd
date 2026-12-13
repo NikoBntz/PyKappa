@@ -353,6 +353,9 @@ func _reset_session() -> void:
 	if state != null:
 		state.clear_inventory()
 		state.set("escape_count", 0)
+		var hearts := get_node_or_null("/root/BarraCorazones")
+		if hearts != null:
+			hearts.call("reiniciar_forcejeos")
 
 
 func _entry_label() -> String:

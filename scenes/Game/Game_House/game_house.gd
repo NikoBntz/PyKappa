@@ -10,6 +10,9 @@ const INTRO_TEXT := "Tras celebrar sus 18 años en el pueblo, cae la noche..."
 const CITY_GAME := "res://scenes/Game/Game/game.tscn"
 const DUEL_SCENE := "res://scenes/Game/Tintin_Duel/tintin_duel.tscn"
 const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
+const DAY_EXIT_MESSAGE := "Aún es de día. La noche todavía no ha caído."
+const NIGHT_FADE_DURATION := 0.6
+const NIGHT_WAKE_MESSAGE := "La noche ha caído. La puerta ya está abierta."
 const MAX_ESCAPES := 3
 const INTRO_DIALOGUE: Array[Dictionary] = [
 	{
@@ -106,6 +109,8 @@ signal duel_requested(entry_point: StringName)
 @onready var old_man: CharacterBody2D = $OldMan
 @onready var intro_overlay: Control = $IntroTransition/Overlay
 @onready var intro_label: Label = $IntroTransition/Overlay/IntroLabel
+@onready var tintin_laugh_audio: AudioStreamPlayer2D = $TintinLaughAudio
+@onready var fade_rect: ColorRect = $NightTransitionLayer/FadeRect
 
 var _config: TintinGameplayConfig
 var _game_data: Node
@@ -130,11 +135,28 @@ var _initial_message := ""
 var _run_finished := false
 var _transition_started := false
 var _run_started := false
+var _cinematic_active := false
+
+
+func _is_night() -> bool:
+	return bool(_game_state.is_night) if _game_state != null else false
+
+
+func _set_night(value: bool) -> void:
+	if _game_state != null:
+		_game_state.is_night = value
+
+
+func _set_spawn_at_house_exit(value: bool) -> void:
+	if _game_state != null:
+		_game_state.spawn_at_house_exit = value
 
 
 func _ready() -> void:
 	intro_overlay.visible = false
 	entrance.body_entered.connect(_on_entrance_body_entered)
+	if fade_rect != null:
+		fade_rect.modulate.a = 0.0
 	_configure_entry_area(window_entry, &"window")
 	_configure_entry_area(chimney_entry, &"chimney")
 
@@ -145,6 +167,8 @@ func _ready() -> void:
 		push_error("GameData is required to start the house scene.")
 	if _game_state == null:
 		push_error("GameState is required to collect inventory items.")
+	else:
+		_update_hearts_hud()
 	_configure_inventory_pickups()
 	tintin_battle.configure_inventory(_config.minigame_items)
 	chimney_dodge.configure_inventory(_config.minigame_items)
@@ -176,6 +200,10 @@ func _ready() -> void:
 	tintin_battle.battle_finished.connect(_on_battle_finished)
 	chimney_dodge.dodge_finished.connect(_on_battle_finished)
 	_apply_pending_result()
+	# Durante el día Tintín permanece fuera de escena hasta que el abuelo
+	# termina de contar lo que pasa y cae la noche.
+	tintin.visible = false
+	tintin.show_character(false)
 	if _game_data != null and bool(_game_data.get("intro_completed")):
 		old_man.queue_free()
 		_start_round()
@@ -201,7 +229,7 @@ func _play_intro_transition() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _run_started or _battle_active or _qte_active:
+	if not _run_started or _battle_active or _qte_active or _cinematic_active:
 		return
 	if _run_finished or _transition_started:
 		return
@@ -227,8 +255,73 @@ func _on_intro_dialogue_finished() -> void:
 		return
 	_game_data.set("intro_completed", true)
 	old_man.queue_free()
+	# La noche solo empieza cuando terminan los diálogos del abuelo.
+	if _is_night():
+		main_character.set_physics_process(true)
+		_start_round()
+		return
+	_start_night_cinematic()
+
+
+func _start_night_cinematic() -> void:
+	if _cinematic_active or _is_night():
+		return
+	_cinematic_active = true
+	main_character.set_physics_process(false)
+	if _whistle_player != null:
+		_whistle_player.stop()
+	tintin.stop_patrol()
+	if _hud != null:
+		_hud.set_interaction_prompt("")
+		_hud.set_message("")
+
+	var fade := _ensure_fade_rect()
+	fade.modulate.a = 0.0
+	var fade_out := create_tween()
+	fade_out.tween_property(fade, "modulate:a", 1.0, NIGHT_FADE_DURATION).set_trans(
+		Tween.TRANS_SINE
+	).set_ease(Tween.EASE_IN_OUT)
+	await fade_out.finished
+
+	if tintin_laugh_audio != null and tintin_laugh_audio.stream != null:
+		tintin_laugh_audio.stop()
+		tintin_laugh_audio.play()
+		await tintin_laugh_audio.finished
+
+	_set_night(true)
+	# La puerta queda desbloqueada al comprobar el estado nocturno en el área.
+
+	var fade_in := create_tween()
+	fade_in.tween_property(fade, "modulate:a", 0.0, NIGHT_FADE_DURATION).set_trans(
+		Tween.TRANS_SINE
+	).set_ease(Tween.EASE_IN_OUT)
+	await fade_in.finished
+
 	main_character.set_physics_process(true)
+	_cinematic_active = false
+	# A partir de la noche se recupera el minijuego original de Tintín.
 	_start_round()
+	if _hud != null:
+		_hud.set_message(NIGHT_WAKE_MESSAGE)
+
+
+func _ensure_fade_rect() -> ColorRect:
+	if fade_rect != null:
+		return fade_rect
+
+	var layer := CanvasLayer.new()
+	layer.name = "NightTransitionLayer"
+	layer.layer = 100
+	add_child(layer)
+
+	fade_rect = ColorRect.new()
+	fade_rect.name = "FadeRect"
+	fade_rect.color = Color.BLACK
+	fade_rect.modulate.a = 0.0
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(fade_rect)
+	return fade_rect
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -332,6 +425,7 @@ func _start_round() -> void:
 	_attempt_cooldown = _roll_attempt_delay()
 	_whistle_cooldown = _roll_whistle_interval()
 
+	tintin.visible = true
 	tintin.reset_for_new_run(_config, _rng)
 	tintin.setup_patrol(PATROL_POINTS, _config.patrol_speed)
 	tintin.global_position = PATROL_POINTS[0]
@@ -469,9 +563,10 @@ func _on_escape_finished(success: bool) -> void:
 		return
 
 	_game_state.set("escape_count", _escape_count() + 1)
+	_update_hearts_hud()
 	main_character.set_physics_process(true)
 	_hud.visible = true
-	_initial_message = "¡Escapaste! (%d/%d)" % [_escape_count(), MAX_ESCAPES]
+	_initial_message = "¡Escapaste! (%d/%d)" % [maxi(0, MAX_ESCAPES - _escape_count()), MAX_ESCAPES]
 	_start_round()
 
 
@@ -582,6 +677,17 @@ func _reset_duel_session() -> void:
 	TintinDuel.cleared_wave = 0
 	if _game_state != null:
 		_game_state.set("escape_count", 0)
+	_update_hearts_hud(true)
+
+
+func _update_hearts_hud(reset: bool = false) -> void:
+	var hearts := get_node_or_null("/root/BarraCorazones")
+	if hearts == null:
+		return
+	if reset:
+		hearts.call("reiniciar_forcejeos")
+	else:
+		hearts.call("actualizar_forcejeos", MAX_ESCAPES - _escape_count(), MAX_ESCAPES)
 
 
 func _refresh_hud() -> void:
@@ -689,7 +795,13 @@ func _make_whistle_stream() -> AudioStreamWAV:
 
 
 func _on_entrance_body_entered(body: Node2D) -> void:
-	if body != main_character or _battle_active or _qte_active or _transition_started or _run_finished:
+	if body != main_character or _cinematic_active or _transition_started:
+		return
+	if not _is_night():
+		if _hud != null:
+			_hud.set_message(DAY_EXIT_MESSAGE)
+		return
+	if _battle_active or _qte_active or _run_finished:
 		return
 	if _state == RunState.ENTRY_ALERT:
 		if _hud != null:
@@ -697,6 +809,7 @@ func _on_entrance_body_entered(body: Node2D) -> void:
 		return
 
 	_transition_started = true
+	_set_spawn_at_house_exit(true)
 	call_deferred("_change_to_city")
 
 
