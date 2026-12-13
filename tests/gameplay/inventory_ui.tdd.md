@@ -17,6 +17,7 @@
 |---|---|---|
 | City mounts the shared inventory, shows counts, and pauses/resumes via B and Escape | `_test_city_inventory_panel` in `tests/gameplay/inventory_ui_test.gd` | PASS |
 | House mounts the shared inventory panel and starts it closed | `_test_house_pickups_and_no_house_use` | PASS |
+| House item pickups render their assigned sprite in the world instead of an initials marker | `_test_house_pickups_and_no_house_use` | PASS |
 | Inventory cards never mount a use button; item use stays inside minigames | `_test_inventory_list`, `_test_duel_panel_view_only` | PASS |
 | Duel defense row keeps its usable item buttons outside the panel | `_test_duel_panel_view_only` | PASS |
 | House minigame input keeps B when the inventory toggle is disabled | `_test_toggle_disabled_during_music_battle` | PASS |
