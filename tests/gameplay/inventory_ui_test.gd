@@ -84,10 +84,9 @@ func _test_inventory_list() -> void:
 		count_label != null and count_label.text == "2",
 		"Inventory should display the current minigame item stock."
 	)
-	var use_button := panel._item_rows[RHYTHM_ITEM].find_child("UseButton", true, false) as Button
 	_check(
-		use_button != null and use_button.disabled,
-		"Items should remain unusable outside a combat minigame."
+		panel._item_rows[RHYTHM_ITEM].find_child("UseButton", true, false) == null,
+		"Inventory cards should not expose a use button outside minigames."
 	)
 	panel.queue_free()
 	await create_timer(0.05).timeout
@@ -207,22 +206,23 @@ func _test_inventory_tooltip() -> void:
 		await create_timer(0.05).timeout
 		return
 
-	var use_button := card.find_child("UseButton", true, false) as Button
-	_check(use_button != null, "Each item card should expose its use button.")
-	if use_button != null:
-		use_button.grab_focus()
-		panel._update_tooltip()
-		_check(panel._tooltip.visible, "Focusing an item's use button should show the effect tooltip.")
-		_check(panel._tooltip_title.text == "Té", "The tooltip should show the item name.")
-		_check(
-			"+0.8 s" in panel._tooltip_effect.text,
-			"The tooltip should describe the item effect."
-		)
-		_check(panel._tooltip_target.text == "Ritmo", "The tooltip should show the item target.")
-		_check(
-			panel._tooltip_count.text == "Tienes: 2",
-			"The tooltip should show the current stock."
-		)
+	_check(
+		card.find_child("UseButton", true, false) == null,
+		"The inventory card should not expose a use button."
+	)
+	card.grab_focus()
+	panel._update_tooltip()
+	_check(panel._tooltip.visible, "Focusing an item card should show the effect tooltip.")
+	_check(panel._tooltip_title.text == "Té", "The tooltip should show the item name.")
+	_check(
+		"+0.8 s" in panel._tooltip_effect.text,
+		"The tooltip should describe the item effect."
+	)
+	_check(panel._tooltip_target.text == "Ritmo", "The tooltip should show the item target.")
+	_check(
+		panel._tooltip_count.text == "Tienes: 2",
+		"The tooltip should show the current stock."
+	)
 
 	panel._close_button.grab_focus()
 	panel._update_tooltip()
@@ -252,9 +252,14 @@ func _test_house_pickups_and_no_house_use() -> void:
 	root.add_child(house)
 	await process_frame
 
+	var house_panel := house.get_node_or_null("InventoryPanel")
 	_check(
-		house.get_node_or_null("InventoryPanel") == null,
-		"House exploration should not mount a usable inventory panel."
+		house_panel != null,
+		"House exploration should mount the shared inventory panel."
+	)
+	_check(
+		house_panel != null and not house_panel.is_open(),
+		"House inventory should start closed."
 	)
 	_check(
 		not house.has_method("use_defense_item"),
@@ -320,8 +325,10 @@ func _test_duel_panel_view_only() -> void:
 			"Duel panel should list owned minigame items."
 		)
 		_check(
-			(duel._inventory_panel._item_rows[RHYTHM_ITEM].find_child("UseButton", true, false) as Button).disabled,
-			"Minigame items should remain unusable in the duel panel."
+			duel._inventory_panel._item_rows[RHYTHM_ITEM].find_child(
+				"UseButton", true, false
+			) == null,
+			"Duel panel cards should not expose a use button."
 		)
 	_check(
 		duel._defense_row.get_child_count() == 1,
