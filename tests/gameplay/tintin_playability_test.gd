@@ -118,6 +118,26 @@ func _test_house_setup() -> void:
 
 	_check(game.entrance == game.get_node("MainDoor"), "House exit should bind the root MainDoor.")
 	_check((game.entrance.collision_mask & 4) != 0, "House exit should detect the player's collision layer.")
+	var kitchen_wall := game.get_node_or_null("House/Boundaries/KitchenLowerWall") as CollisionShape2D
+	_check(kitchen_wall != null, "The kitchen's lower wall should have a dedicated collision shape.")
+	if kitchen_wall != null:
+		var kitchen_wall_shape := kitchen_wall.shape as RectangleShape2D
+		_check(
+			kitchen_wall_shape != null
+				and kitchen_wall_shape.size.is_equal_approx(Vector2(208.0, 2.0))
+				and kitchen_wall.position.is_equal_approx(Vector2(136.0, -15.0)),
+			"The kitchen wall collision should stay thin and align with cells x=2..14, y=-2."
+		)
+	var chimney_footprint := game.get_node_or_null("House/Boundaries/ChimneyFootprint") as CollisionShape2D
+	_check(chimney_footprint != null, "The chimney should have a collision footprint.")
+	if chimney_footprint != null:
+		var chimney_shape := chimney_footprint.shape as RectangleShape2D
+		_check(
+			chimney_shape != null
+				and chimney_shape.size.is_equal_approx(Vector2(16.0, 2.0))
+				and chimney_footprint.position.is_equal_approx(Vector2(200.0, 47.0)),
+			"The chimney collision should align with its bottom edge."
+		)
 	_check(game.tintin.is_patrolling(), "Tintín should start patrolling outside the house.")
 	_check(
 		not game.tintin._visual.visible,
@@ -133,18 +153,27 @@ func _test_house_setup() -> void:
 	)
 	_check(game.tintin._patrol_points.size() == 4, "Tintín should have a patrol route around the house.")
 	_check(
-		game.window_entry.position.is_equal_approx(Vector2(-48, -112)),
-		"The window interaction area should sit inside the window at tiles (-3,-10) and (-4,-10)."
+		game.second_window_entry.position.is_equal_approx(Vector2(-48, -112)),
+		"The second-window interaction area should match tiles (-3,-10) and (-4,-10)."
+	)
+	_check(
+		game.first_window_entry.position.is_equal_approx(Vector2(-200, -144)),
+		"The first-window interaction area should match tiles (-13,-9) and (-12,-9)."
 	)
 	_check(
 		game.chimney_entry.position.is_equal_approx(Vector2(-120, -96)),
 		"The chimney interaction area should sit inside the chimney rectangle."
 	)
-	_check((game.window_entry.collision_mask & 4) != 0, "The window should detect the player.")
+	_check((game.second_window_entry.collision_mask & 4) != 0, "The second window should detect the player.")
+	_check((game.first_window_entry.collision_mask & 4) != 0, "The first window should detect the player.")
 	_check((game.chimney_entry.collision_mask & 4) != 0, "The chimney should detect the player.")
 	_check(
-		TintinGameHouse.ENTRY_POINTS[&"window"]["outside_position"].is_equal_approx(Vector2(-48, -184)),
-		"Tintín should interact with the window from outside the top wall."
+		TintinGameHouse.ENTRY_POINTS[&"second_window"]["outside_position"].is_equal_approx(Vector2(-48, -184)),
+		"Tintín should interact with the second window from outside the top wall."
+	)
+	_check(
+		TintinGameHouse.ENTRY_POINTS[&"first_window"]["outside_position"].is_equal_approx(Vector2(-200, -192)),
+		"Tintín should interact with the first window from outside."
 	)
 	_check(
 		TintinGameHouse.ENTRY_POINTS[&"chimney"]["outside_position"].is_equal_approx(Vector2(-120, -192)),
@@ -331,7 +360,7 @@ func _test_battle_alphabet_only() -> void:
 	battle.auto_start = false
 	root.add_child(battle)
 	await process_frame
-	battle.start_battle(&"window")
+	battle.start_battle(&"second_window")
 
 	var circle := HIT_CIRCLE_SCENE.instantiate()
 	battle._spawn_area.add_child(circle)
@@ -438,7 +467,7 @@ func _test_house_minigame_routing() -> void:
 	var window_game := _create_game(window_config)
 	await process_frame
 
-	_start_house_encounter(window_game, &"window")
+	_start_house_encounter(window_game, &"second_window")
 	_check(
 		window_game.tintin_battle._battle_active,
 		"The window must start the music battle."
@@ -449,6 +478,26 @@ func _test_house_minigame_routing() -> void:
 	)
 
 	window_game.queue_free()
+	await create_timer(0.05).timeout
+	_reset_session()
+
+	var first_window_config := _fast_config(134)
+	first_window_config.entry_attempt_delay_min_seconds = 30.0
+	first_window_config.entry_attempt_delay_max_seconds = 30.0
+	var first_window_game := _create_game(first_window_config)
+	await process_frame
+
+	_start_house_encounter(first_window_game, &"first_window")
+	_check(
+		first_window_game.first_window_barricade.is_running(),
+		"The first window must start the barricade minigame."
+	)
+	_check(
+		not first_window_game.tintin_battle._battle_active,
+		"The first window must not start the music battle."
+	)
+
+	first_window_game.queue_free()
 	await create_timer(0.05).timeout
 	_reset_session()
 
@@ -463,14 +512,16 @@ func _test_entry_alternation() -> void:
 
 	# Simula seis oleadas seguidas por la misma ruta que usa una victoria
 	# (_choose_entry_point -> _begin_entry_attempt -> _start_round). Tintín
-	# debe alternar ventana/chimenea: la chimenea no puede quedar fuera
-	# durante varias oleadas seguidas.
+	# debe poder elegir cualquiera de las dos ventanas o la chimenea,
+	# sin repetir la misma entrada en oleadas consecutivas.
 	var seen: Array[StringName] = []
 	for _wave in range(6):
 		var entry_point := game._choose_entry_point()
 		_check(
-			entry_point == &"window" or entry_point == &"chimney",
-			"Cada oleada debe elegir la ventana o la chimenea."
+			entry_point == &"first_window"
+				or entry_point == &"second_window"
+				or entry_point == &"chimney",
+			"Cada oleada debe elegir una ventana o la chimenea."
 		)
 		if not seen.is_empty():
 			_check(
@@ -488,8 +539,7 @@ func _test_entry_alternation() -> void:
 			"Empezar una oleada nueva no debe borrar la última entrada."
 		)
 
-	_check(seen.count(&"chimney") == 3, "La chimenea debe aparecer la mitad de las oleadas.")
-	_check(seen.count(&"window") == 3, "La ventana debe aparecer la mitad de las oleadas.")
+	_check(seen.size() == 6, "Deben procesarse las seis oleadas de prueba.")
 
 	# La alternancia también debe sobrevivir a una recarga de la escena.
 	var last_seen: StringName = seen.back()
@@ -583,8 +633,10 @@ func _test_entry_alert_and_timeout() -> void:
 		return
 
 	_check(
-		game._active_entry == &"window" or game._active_entry == &"chimney",
-		"Tintín should only target the window or the chimney."
+		game._active_entry == &"first_window"
+			or game._active_entry == &"second_window"
+			or game._active_entry == &"chimney",
+		"Tintín should only target a window or the chimney."
 	)
 	var active_label: String = game._entry_label(game._active_entry)
 	_check(
@@ -709,7 +761,7 @@ func _test_escape_qte_failure_and_limit() -> void:
 	await process_frame
 	_get_game_state().set("escape_count", TintinGameHouse.MAX_ESCAPES)
 	limit_game._state = TintinGameHouse.RunState.ENTRY_ALERT
-	limit_game._active_entry = &"window"
+	limit_game._active_entry = &"second_window"
 	limit_game._entry_timeout = 0.01
 	await _wait_until(func() -> bool: return limit_game._run_finished, 0.5)
 
@@ -774,7 +826,7 @@ func _test_player_prepares_duel() -> void:
 func _test_duel_victory() -> void:
 	_reset_session()
 	_get_game_state().call("add_item", &"mirror", 4)
-	TintinDuel.entry_point = &"window"
+	TintinDuel.entry_point = &"second_window"
 	TintinDuel.wave_number = 1
 
 	var config := _fast_config(128)
@@ -904,7 +956,7 @@ func _wait_until(condition: Callable, timeout_seconds: float) -> bool:
 
 func _reset_session() -> void:
 	TintinDuel.last_result = &""
-	TintinDuel.entry_point = &"window"
+	TintinDuel.entry_point = &"second_window"
 	TintinDuel.last_entry_point = &""
 	TintinDuel.wave_number = 1
 	TintinDuel.next_wave = 1

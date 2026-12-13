@@ -4,6 +4,7 @@ class_name TintinGameHouse
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
 const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
 const EscapeQTE = preload("res://scenes/Game/Game_House/escape_qte.gd")
+const FirstWindowBarricadeMinigame = preload("res://scenes/Game/Window-Barricade-Minigame/window_barricade.gd")
 const OLDMAN_PORTRAIT := preload("res://sprites/Character_Sprites/OldMan_portrait.png")
 const PLAYER_PORTRAIT := preload("res://sprites/Character_Sprites/MainCharacter_portrait.png")
 const INTRO_TEXT := "Tras celebrar sus 18 años en el pueblo, cae la noche..."
@@ -71,14 +72,20 @@ const HOUSE_TOP_Y := -176.0
 const WHISTLE_MAX_DISTANCE := 1400.0
 const WHISTLE_2D_GAIN_DB := 14.0
 
-# La ventana ocupa las celdas (-3, -10) y (-4, -10).
+# La primera ventana está en las celdas (-13, -9) y (-12, -9).
+# La segunda ventana ocupa las celdas (-3, -10) y (-4, -10).
 # La zona de interacción de la chimenea corresponde al centro de la celda (12, 2)
 # en House/Decoration (200, 40 píxeles en coordenadas del mundo).
 const ENTRY_POINTS := {
-	&"window": {
-		"label": "la ventana",
+	&"second_window": {
+		"label": "la segunda ventana",
 		"outside_position": Vector2(-48, -184),
 		"inside_position": Vector2(-48, -112),
+	},
+	&"first_window": {
+		"label": "la primera ventana",
+		"outside_position": Vector2(-200, -192),
+		"inside_position": Vector2(-200, -144),
 	},
 	&"chimney": {
 		"label": "la chimenea",
@@ -102,10 +109,12 @@ signal duel_requested(entry_point: StringName)
 @onready var tintin: TintinController = $Tintin
 @onready var entrance: Area2D = $MainDoor
 @onready var main_character: CharacterBody2D = $Main_Character
-@onready var window_entry: Area2D = $WindowEntry
+@onready var second_window_entry: Area2D = $SecondWindowEntry
+@onready var first_window_entry: Area2D = $FirstWindowEntry
 @onready var chimney_entry: Area2D = $ChimneyEntry
 @onready var tintin_battle: TintinBattleMinigame = $TintinBattle
 @onready var chimney_dodge: TintinChimneyDodgeMinigame = $TintinChimneyDodge
+@onready var first_window_barricade: FirstWindowBarricadeMinigame = $FirstWindowBarricade
 @onready var inventory_pickups: Node2D = $InventoryPickups
 @onready var dialogue_box: GameDialogueBox = $DialogueBox
 @onready var old_man: CharacterBody2D = $OldMan
@@ -160,7 +169,8 @@ func _ready() -> void:
 	entrance.body_entered.connect(_on_entrance_body_entered)
 	if fade_rect != null:
 		fade_rect.modulate.a = 0.0
-	_configure_entry_area(window_entry, &"window")
+	_configure_entry_area(second_window_entry, &"second_window")
+	_configure_entry_area(first_window_entry, &"first_window")
 	_configure_entry_area(chimney_entry, &"chimney")
 
 	_config = gameplay_config
@@ -206,6 +216,7 @@ func _ready() -> void:
 	tintin.encounter_started.connect(_on_tintin_encounter_started)
 	tintin_battle.battle_finished.connect(_on_battle_finished)
 	chimney_dodge.dodge_finished.connect(_on_battle_finished)
+	first_window_barricade.barricade_finished.connect(_on_battle_finished)
 	_apply_pending_result()
 	# Durante el día Tintín permanece fuera de escena hasta que el abuelo
 	# termina de contar lo que pasa y cae la noche.
@@ -440,7 +451,7 @@ func _start_round() -> void:
 
 	_hud.hide_overlays()
 	_hud.clear_alert()
-	_hud.set_interaction_prompt("Vigila la ventana y la chimenea.")
+	_hud.set_interaction_prompt("Vigila las ventanas y la chimenea.")
 	_hud.set_message(
 		_initial_message if not _initial_message.is_empty()
 		else "Escucha el silbido de Tintín."
@@ -509,7 +520,7 @@ func _begin_entry_attempt() -> void:
 
 
 func _choose_entry_point() -> StringName:
-	var choices: Array[StringName] = [&"window", &"chimney"]
+	var choices: Array[StringName] = [&"second_window", &"first_window", &"chimney"]
 	if not _last_entry.is_empty():
 		choices.erase(_last_entry)
 	return choices[_rng.randi_range(0, choices.size() - 1)]
@@ -639,6 +650,8 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 	_hud.visible = false
 	if entry_point == &"chimney":
 		chimney_dodge.start_dodge(entry_point)
+	elif entry_point == &"first_window":
+		first_window_barricade.start_barricade(entry_point, _wave_number)
 	else:
 		tintin_battle.start_battle(entry_point)
 
@@ -685,7 +698,7 @@ func _on_menu_selected() -> void:
 
 func _reset_duel_session() -> void:
 	TintinDuel.last_result = &""
-	TintinDuel.entry_point = &"window"
+	TintinDuel.entry_point = &"second_window"
 	TintinDuel.last_entry_point = &""
 	TintinDuel.wave_number = 1
 	TintinDuel.next_wave = 1
@@ -743,7 +756,7 @@ func _refresh_interaction_prompt() -> void:
 		RunState.ESCAPE_QTE:
 			_hud.set_interaction_prompt("")
 		_:
-			_hud.set_interaction_prompt("Vigila la ventana y la chimenea.")
+			_hud.set_interaction_prompt("Vigila las ventanas y la chimenea.")
 
 
 func _state_label() -> String:

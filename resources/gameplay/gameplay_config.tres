@@ -5,7 +5,7 @@
 [ext_resource type="Resource" uid="uid://ylen87128a3j" path="res://resources/gameplay/defenses/guitar.tres" id="2"]
 [ext_resource type="Resource" uid="uid://cu5elklf5dskr" path="res://resources/gameplay/defenses/mirror.tres" id="3"]
 [ext_resource type="Resource" uid="uid://cikdgkyktvwom" path="res://resources/gameplay/defenses/rice_seeds.tres" id="4"]
-[ext_resource type="Script" path="res://resources/gameplay/minigame_item_definition.gd" id="5_item_script"]
+[ext_resource type="Script" uid="uid://jqpbahqo0jb3" path="res://resources/gameplay/minigame_item_definition.gd" id="5_item_script"]
 [ext_resource type="Resource" path="res://resources/gameplay/items/timing_tea.tres" id="5_timing_tea"]
 [ext_resource type="Resource" path="res://resources/gameplay/items/pocket_umbrella.tres" id="6_pocket_umbrella"]
 [ext_resource type="Resource" path="res://resources/gameplay/items/sweet_bread.tres" id="7_sweet_bread"]
@@ -21,14 +21,6 @@ wave_interval_seconds = 30.0
 stalking_delay_min_seconds = 5.0
 stalking_delay_max_seconds = 12.0
 retreat_duration_seconds = 3.0
-defense_timeout_seconds = 5.0
-escape_qte_hits = 3
-escape_qte_base_hit_seconds = 1.8
-escape_qte_hit_time_shrink = 0.82
-escape_qte_escape_time_shrink = 0.92
-escape_qte_base_zone_ratio = 0.32
-escape_qte_hit_zone_shrink = 0.78
-escape_qte_escape_zone_shrink = 0.9
 distant_whistle_volume_db = -26.0
 close_whistle_volume_db = -10.0
 decoy_whistle_volume_db = -4.0

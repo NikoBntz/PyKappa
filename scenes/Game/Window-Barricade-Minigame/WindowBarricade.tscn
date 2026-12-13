@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/Game/Window-Barricade-Minigame/window_barricade.gd" id="1_script"]
+
+[node name="FirstWindowBarricade" type="CanvasLayer"]
+process_mode = 4
+visible = false
+script = ExtResource("1_script")

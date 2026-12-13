@@ -6,7 +6,7 @@ const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_pa
 const HOUSE_SCENE := "res://scenes/Game/Game_House/game_house.tscn"
 const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
 
-static var entry_point: StringName = &"window"
+static var entry_point: StringName = &"second_window"
 static var last_entry_point: StringName = &""
 static var wave_number: int = 1
 static var last_result: StringName = &""
@@ -344,7 +344,7 @@ func _on_menu_pressed() -> void:
 
 func _reset_session() -> void:
 	last_result = &""
-	entry_point = &"window"
+	entry_point = &"second_window"
 	last_entry_point = &""
 	wave_number = 1
 	next_wave = 1
@@ -360,8 +360,10 @@ func _reset_session() -> void:
 
 func _entry_label() -> String:
 	match entry_point:
-		&"window":
-			return "la ventana"
+		&"second_window":
+			return "la segunda ventana"
+		&"first_window":
+			return "la primera ventana"
 		&"chimney":
 			return "la chimenea"
 		_:
