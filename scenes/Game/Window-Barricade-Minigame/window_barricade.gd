@@ -4,7 +4,8 @@ class_name TintinFirstWindowBarricadeMinigame
 signal barricade_started(entry_point: StringName)
 signal barricade_finished(victory: bool)
 
-const DIRECTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right"]
+const DIRECTIONS: Array[StringName] = [&"W", &"S", &"A", &"D"]
+const MAPPED_KEYS: Array[Key] = [KEY_W, KEY_S, KEY_A, KEY_D]
 const ARROW_GLYPHS: Array[String] = ["W", "S", "A", "D"]
 const DEFAULT_MISS_PENALTY_SECONDS := 1.5
 const ARROW_COLORS: Array[Color] = [
@@ -66,7 +67,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	for direction_index in range(DIRECTIONS.size()):
-		if key_event.is_action_pressed(DIRECTIONS[direction_index], false):
+		var matched := false
+		if direction_index < MAPPED_KEYS.size() and key_event.keycode == MAPPED_KEYS[direction_index]:
+			matched = true
+		elif InputMap.has_action(DIRECTIONS[direction_index]) and key_event.is_action_pressed(DIRECTIONS[direction_index], false):
+			matched = true
+
+		if matched:
 			get_viewport().set_input_as_handled()
 			_register_direction(direction_index)
 			return
