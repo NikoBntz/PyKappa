@@ -14,6 +14,7 @@ const DOOR_ARM_DELAY := 0.4
 @onready var entrance: Area2D = $City/MainHouse_door
 @onready var main_character: CharacterBody2D = $Main_Character
 @onready var city: CityNightController = $City
+@onready var items_root: Node2D = $Items
 
 var _inventory_panel: Node
 var _escape_qte: Node
@@ -22,6 +23,8 @@ var transition_started := false
 var _game_state = null
 var _door_enabled := false
 var _city_forcejeo_active := false
+var _near_city_pickups: Dictionary[StringName, TintinInventoryPickup] = {}
+var _pickup_prompt: TintinPickupPrompt
 
 
 func _ready() -> void:
@@ -31,6 +34,8 @@ func _ready() -> void:
 	add_child(_inventory_panel)
 	_inventory_panel.configure(DEFAULT_GAMEPLAY_CONFIG)
 	city.forcejeo_started.connect(_on_city_forcejeo_started)
+	_configure_item_pickups()
+	_build_pickup_prompt()
 	_setup_escape_qte()
 	_update_hearts()
 	_apply_night_state()
@@ -40,6 +45,92 @@ func _ready() -> void:
 func _arm_door() -> void:
 	await get_tree().create_timer(DOOR_ARM_DELAY).timeout
 	_door_enabled = true
+
+
+func _configure_item_pickups() -> void:
+	if _game_state == null:
+		return
+	for child in items_root.get_children():
+		var pickup := child as TintinInventoryPickup
+		if pickup == null:
+			continue
+		if pickup.respawn_seconds <= 0.0:
+			pickup.respawn_seconds = DEFAULT_GAMEPLAY_CONFIG.pickup_respawn_seconds
+		pickup.body_entered.connect(_on_city_pickup_body_entered.bind(pickup))
+		pickup.body_exited.connect(_on_city_pickup_body_exited.bind(pickup))
+		if _game_state.has_collected_pickup(pickup.pickup_id):
+			pickup.set_available(false)
+
+
+func _on_city_pickup_body_entered(body: Node2D, pickup: TintinInventoryPickup) -> void:
+	if body != main_character or not pickup.is_available():
+		return
+	_near_city_pickups[pickup.pickup_id] = pickup
+	_refresh_pickup_prompt()
+
+
+func _on_city_pickup_body_exited(body: Node2D, pickup: TintinInventoryPickup) -> void:
+	if body != main_character:
+		return
+	if _near_city_pickups.erase(pickup.pickup_id):
+		_refresh_pickup_prompt()
+
+
+func _collect_city_pickup() -> bool:
+	if (
+		_game_state == null
+		or transition_started
+		or _city_forcejeo_active
+		or _defeat_layer != null
+	):
+		return false
+	for pickup in _near_city_pickups.values():
+		if not is_instance_valid(pickup):
+			_near_city_pickups.erase(pickup.pickup_id)
+			continue
+		if not pickup.is_available():
+			_near_city_pickups.erase(pickup.pickup_id)
+			continue
+		if not _game_state.collect_pickup(
+			pickup.pickup_id, pickup.item_definition.item_id, pickup.respawn_seconds
+		):
+			push_warning("Could not collect inventory pickup '%s'." % pickup.pickup_id)
+			_pickup_prompt.show_confirmation("No se pudo recoger el objeto.")
+			return false
+		_near_city_pickups.erase(pickup.pickup_id)
+		var display_name: String = pickup.item_definition.display_name
+		pickup.set_available(false)
+		_pickup_prompt.show_confirmation("%s recogido." % display_name)
+		return true
+	return false
+
+
+func _on_pickup_input(event: InputEvent) -> bool:
+	if not (event is InputEventKey):
+		return false
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return false
+	if key_event.physical_keycode != KEY_E:
+		return false
+	return _collect_city_pickup()
+
+
+func _build_pickup_prompt() -> void:
+	_pickup_prompt = TintinPickupPrompt.new()
+	_pickup_prompt.name = "PickupPromptLayer"
+	add_child(_pickup_prompt)
+
+
+func _refresh_pickup_prompt() -> void:
+	if _pickup_prompt == null:
+		return
+	for pickup in _near_city_pickups.values():
+		if not is_instance_valid(pickup) or not pickup.is_available():
+			continue
+		_pickup_prompt.show_prompt("E: recoger %s" % pickup.item_definition.display_name)
+		return
+	_pickup_prompt.hide_prompt()
 
 
 func _is_night() -> bool:
@@ -61,6 +152,11 @@ func _apply_night_state() -> void:
 		main_character.global_position = city.get_house_exit_position()
 		_set_spawn_at_house_exit(false)
 	city.activate_night(main_character)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _on_pickup_input(event):
+		get_viewport().set_input_as_handled()
 
 
 func _on_entrance_body_entered(body: Node2D) -> void:
@@ -94,6 +190,8 @@ func _on_city_forcejeo_started() -> void:
 	if _city_forcejeo_active:
 		return
 	_city_forcejeo_active = true
+	if _pickup_prompt != null:
+		_pickup_prompt.hide_prompt()
 	main_character.set_physics_process(false)
 	if _escape_count() >= MAX_ESCAPES:
 		_show_city_defeat()
@@ -114,6 +212,7 @@ func _on_city_escape_finished(success: bool) -> void:
 	_city_forcejeo_active = false
 	city.resolve_forcejeo(true)
 	main_character.set_physics_process(true)
+	_refresh_pickup_prompt()
 
 
 func _escape_count() -> int:

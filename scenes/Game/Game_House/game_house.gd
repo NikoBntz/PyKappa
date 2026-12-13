@@ -128,6 +128,7 @@ var _game_data: Node
 var _game_state: Node
 var _rng := RandomNumberGenerator.new()
 var _hud: TintinGameplayHUD
+var _pickup_prompt: TintinPickupPrompt
 var _whistle_player: AudioStreamPlayer2D
 var _battle_active := false
 var _escape_qte: TintinEscapeQTE
@@ -191,6 +192,10 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.restart_selected.connect(_on_restart_selected)
 	_hud.menu_selected.connect(_on_menu_selected)
+
+	_pickup_prompt = TintinPickupPrompt.new()
+	_pickup_prompt.name = "PickupPromptLayer"
+	add_child(_pickup_prompt)
 
 	var qte_layer := CanvasLayer.new()
 	qte_layer.layer = 30
@@ -376,25 +381,42 @@ func _configure_inventory_pickups() -> void:
 		var pickup := child as TintinInventoryPickup
 		if pickup == null:
 			continue
-		if _game_state.has_collected_pickup(pickup.pickup_id):
-			pickup.queue_free()
-			continue
+		if pickup.respawn_seconds <= 0.0 and _config != null:
+			pickup.respawn_seconds = _config.pickup_respawn_seconds
 		pickup.body_entered.connect(_on_inventory_pickup_body_entered.bind(pickup))
 		pickup.body_exited.connect(_on_inventory_pickup_body_exited.bind(pickup))
+		if _game_state.has_collected_pickup(pickup.pickup_id):
+			pickup.set_available(false)
 
 
 func _on_inventory_pickup_body_entered(body: Node2D, pickup: TintinInventoryPickup) -> void:
 	if body != main_character or _battle_active or _state != RunState.PATROLLING:
 		return
+	if not pickup.is_available():
+		return
 	_near_inventory_pickups[pickup.pickup_id] = pickup
-	if _run_started:
-		_hud.set_message("Presiona E para recoger %s." % pickup.item_definition.display_name)
+	_refresh_pickup_prompt()
 
 
 func _on_inventory_pickup_body_exited(body: Node2D, pickup: TintinInventoryPickup) -> void:
 	if body != main_character:
 		return
-	_near_inventory_pickups.erase(pickup.pickup_id)
+	if _near_inventory_pickups.erase(pickup.pickup_id):
+		_refresh_pickup_prompt()
+
+
+func _refresh_pickup_prompt() -> void:
+	if _pickup_prompt == null:
+		return
+	if not _run_started or _battle_active or _state != RunState.PATROLLING:
+		_pickup_prompt.hide_prompt()
+		return
+	for pickup in _near_inventory_pickups.values():
+		if not is_instance_valid(pickup) or not pickup.is_available():
+			continue
+		_pickup_prompt.show_prompt("E: recoger %s" % pickup.item_definition.display_name)
+		return
+	_pickup_prompt.hide_prompt()
 
 
 func _collect_inventory_pickup() -> bool:
@@ -403,13 +425,19 @@ func _collect_inventory_pickup() -> bool:
 	for pickup in _near_inventory_pickups.values():
 		if not is_instance_valid(pickup):
 			continue
-		if not _game_state.collect_pickup(pickup.pickup_id, pickup.item_definition.item_id):
+		if not pickup.is_available():
+			_near_inventory_pickups.erase(pickup.pickup_id)
+			continue
+		if not _game_state.collect_pickup(
+			pickup.pickup_id, pickup.item_definition.item_id, pickup.respawn_seconds
+		):
 			push_warning("Could not collect inventory pickup '%s'." % pickup.pickup_id)
-			_hud.set_message("No se pudo recoger el objeto.")
+			_pickup_prompt.show_confirmation("No se pudo recoger el objeto.")
 			return false
 		_near_inventory_pickups.erase(pickup.pickup_id)
-		pickup.queue_free()
-		_hud.set_message("%s recogido." % pickup.item_definition.display_name)
+		var display_name: String = pickup.item_definition.display_name
+		pickup.set_available(false)
+		_pickup_prompt.show_confirmation("%s recogido." % display_name)
 		return true
 	return false
 
@@ -458,6 +486,7 @@ func _start_round() -> void:
 	)
 	_initial_message = ""
 	_refresh_hud()
+	_refresh_pickup_prompt()
 
 
 func _update_whistle(delta: float) -> void:
@@ -517,6 +546,7 @@ func _begin_entry_attempt() -> void:
 	_entry_timeout = 0.0
 	tintin.walk_to(ENTRY_POINTS[entry_point]["outside_position"])
 	_refresh_hud()
+	_pickup_prompt.hide_prompt()
 
 
 func _choose_entry_point() -> StringName:
@@ -651,7 +681,7 @@ func _on_tintin_encounter_started(entry_point: StringName) -> void:
 	if entry_point == &"chimney":
 		chimney_dodge.start_dodge(entry_point)
 	elif entry_point == &"first_window":
-		first_window_barricade.start_barricade(entry_point, _wave_number)
+		first_window_barricade.start_barricade(entry_point, _wave_number, _config)
 	else:
 		tintin_battle.start_battle(entry_point)
 

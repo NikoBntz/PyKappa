@@ -5,6 +5,7 @@ const DODGE_SCENE := preload("res://scenes/Game/Dodge-Minigame/ChimneyDodge.tscn
 const HIT_CIRCLE_SCENE := preload("res://scenes/Game/Ryhtm-Minigame/HitCircle.tscn")
 const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_panel.tscn")
 const HOUSE_SCENE := preload("res://scenes/Game/Game_House/game_house.tscn")
+const CITY_SCENE := preload("res://scenes/Game/Game/game.tscn")
 const DUEL_SCENE := preload("res://scenes/Game/Tintin_Duel/tintin_duel.tscn")
 const GAME_STATE_SCRIPT := preload("res://GameState.gd")
 const GAME_DATA_SCRIPT := preload("res://scripts/game_data.gd")
@@ -49,6 +50,8 @@ func _run() -> void:
 	await _test_item_descriptions()
 	await _test_inventory_tooltip()
 	await _test_house_pickups_and_no_house_use()
+	await _test_city_pickups_and_prompt()
+	await _test_pickup_respawn()
 	await _test_duel_panel_view_only()
 	await _test_rhythm_items(items)
 	await _test_dodge_items(items)
@@ -322,6 +325,14 @@ func _test_house_pickups_and_no_house_use() -> void:
 		house.main_character.global_position = pickup.global_position
 		for _frame in 3:
 			await physics_frame
+		_check(
+			house._pickup_prompt.is_prompt_visible(),
+			"House should show the pickup prompt near an item."
+		)
+		_check(
+			"recoger" in house._pickup_prompt.get_prompt_text().to_lower(),
+			"House pickup prompt should explain how to collect the item."
+		)
 		var event := InputEventKey.new()
 		event.physical_keycode = KEY_E
 		event.pressed = true
@@ -335,7 +346,7 @@ func _test_house_pickups_and_no_house_use() -> void:
 			"Collecting a house pickup should remove its interaction target."
 		)
 
-	for node_name in ["HolyWaterPickup", "GarlicPickup", "CrucifixPickup"]:
+	for node_name in ["TimingTeaPickup", "PocketUmbrellaPickup", "SweetBreadPickup", "GarlicPickup"]:
 		_check(
 			house.get_node_or_null("InventoryPickups/%s" % node_name) != null,
 			"House should provide the %s pickup." % node_name
@@ -343,6 +354,151 @@ func _test_house_pickups_and_no_house_use() -> void:
 
 	house.queue_free()
 	await create_timer(0.05).timeout
+
+
+func _test_city_pickups_and_prompt() -> void:
+	_game_state.reset()
+	var city_game := CITY_SCENE.instantiate()
+	root.add_child(city_game)
+	await process_frame
+	await process_frame
+
+	var holy_water_pickup := city_game.get_node_or_null(
+		"Items/HolyWaterPickup"
+	) as TintinInventoryPickup
+	var crucifix_pickup := city_game.get_node_or_null(
+		"Items/CrucifixPickup"
+	) as TintinInventoryPickup
+	_check(holy_water_pickup != null, "City should provide the HolyWaterPickup pickup.")
+	_check(crucifix_pickup != null, "City should provide the CrucifixPickup pickup.")
+
+	if holy_water_pickup != null:
+		var pickup_icon := holy_water_pickup.get_node_or_null("Icon") as Sprite2D
+		_check(
+			pickup_icon != null and pickup_icon.visible and pickup_icon.texture != null,
+			"City pickups should render the item sprite in the world."
+		)
+		if pickup_icon != null and pickup_icon.texture != null:
+			var world_size := pickup_icon.texture.get_size() * pickup_icon.scale
+			_check(
+				is_equal_approx(
+					maxf(world_size.x, world_size.y),
+					TintinInventoryPickup.PICKUP_ICON_SIZE
+				),
+				"City pickup icons should match the configured pickup size."
+			)
+
+		city_game.main_character.global_position = holy_water_pickup.global_position
+		for _frame in 3:
+			await physics_frame
+		_check(
+			city_game._pickup_prompt.is_prompt_visible(),
+			"City should show the pickup prompt near an item."
+		)
+		_check(
+			"recoger" in city_game._pickup_prompt.get_prompt_text().to_lower(),
+			"City pickup prompt should explain how to collect the item."
+		)
+		var event := InputEventKey.new()
+		event.physical_keycode = KEY_E
+		event.pressed = true
+		city_game._unhandled_input(event)
+		_check(
+			int(_game_state.get_item_count(HOLY_WATER_ITEM)) == 1,
+			"Collecting a city pickup should add its minigame item."
+		)
+		_check(
+			city_game._near_city_pickups.is_empty(),
+			"Collecting a city pickup should remove its interaction target."
+		)
+		_check(
+			_game_state.has_collected_pickup(holy_water_pickup.pickup_id),
+			"Collecting a city pickup should persist its pickup ID."
+		)
+
+	city_game.queue_free()
+	await create_timer(0.05).timeout
+
+	var reloaded_city := CITY_SCENE.instantiate()
+	root.add_child(reloaded_city)
+	await process_frame
+	var reloaded_holy_water := reloaded_city.get_node_or_null(
+		"Items/HolyWaterPickup"
+	) as TintinInventoryPickup
+	_check(
+		reloaded_holy_water != null,
+		"Collected city pickups should stay in the scene after the city reloads."
+	)
+	_check(
+		reloaded_holy_water != null and not reloaded_holy_water.visible,
+		"Collected city pickups should stay hidden after the city reloads."
+	)
+	reloaded_city.queue_free()
+	await create_timer(0.05).timeout
+	_game_state.reset()
+
+
+func _test_pickup_respawn() -> void:
+	_game_state.reset()
+	var city_game := CITY_SCENE.instantiate()
+	root.add_child(city_game)
+	await process_frame
+	await process_frame
+
+	var pickup := city_game.get_node_or_null("Items/HolyWaterPickup") as TintinInventoryPickup
+	_check(pickup != null, "Respawn test needs the city Holy Water pickup.")
+	if pickup == null:
+		city_game.queue_free()
+		await create_timer(0.05).timeout
+		return
+
+	city_game.main_character.global_position = pickup.global_position
+	for _frame in 3:
+		await physics_frame
+	var event := InputEventKey.new()
+	event.physical_keycode = KEY_E
+	event.pressed = true
+	city_game._unhandled_input(event)
+	await process_frame
+
+	_check(not pickup.visible, "Collected pickups should hide immediately.")
+	var pickup_shape := pickup.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	_check(
+		pickup_shape != null and pickup_shape.disabled,
+		"Collected pickups should disable their collision."
+	)
+	_check(
+		not bool(_game_state.call(
+			"collect_pickup", pickup.pickup_id, HOLY_WATER_ITEM, 45.0
+		)),
+		"Active pickups should reject duplicate collection."
+	)
+	_check(
+		int(_game_state.get_item_count(HOLY_WATER_ITEM)) == 1,
+		"Duplicate pickup attempts should not add stock."
+	)
+
+	_game_state.call("_process", 46.0)
+	await process_frame
+	_check(
+		pickup.visible,
+		"Pickups should become visible when the respawn timer expires."
+	)
+	_check(
+		pickup_shape != null and not pickup_shape.disabled,
+		"Pickups should re-enable collision when the respawn timer expires."
+	)
+	for _frame in 3:
+		await physics_frame
+	city_game._unhandled_input(event)
+	_check(
+		int(_game_state.get_item_count(HOLY_WATER_ITEM)) == 2,
+		"Respawned pickups should be collectable again."
+	)
+
+	city_game.queue_free()
+	await create_timer(0.05).timeout
+	_game_state.reset()
 
 
 func _test_duel_panel_view_only() -> void:

@@ -50,3 +50,5 @@ class_name TintinGameplayConfig
 @export_range(0.0, 100.0, 1.0) var attack_action_weight: float = 0.0
 @export var defense_definitions: Array[TintinDefenseDefinition] = []
 @export var minigame_items: Array[TintinMinigameItemDefinition] = []
+@export_range(0.0, 600.0, 0.5) var pickup_respawn_seconds: float = 45.0
+@export_range(0.0, 10.0, 0.1) var barricade_miss_penalty_seconds: float = 1.5

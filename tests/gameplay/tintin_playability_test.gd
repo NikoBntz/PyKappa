@@ -212,10 +212,29 @@ func _test_inventory_state() -> void:
 	_check(not bool(state.call("add_item", &"", 1)), "Inventory should reject empty item identifiers.")
 	state.call("reset")
 	_check(int(state.call("get_item_count", &"timing_tea")) == 0, "Reset should clear inventory.")
-	_check(bool(state.call("collect_pickup", &"house_timing_tea", &"timing_tea")), "A pickup should be collectable once.")
-	_check(not bool(state.call("collect_pickup", &"house_timing_tea", &"timing_tea")), "A collected pickup should not grant stock twice.")
+	_check(bool(state.call("collect_pickup", &"house_timing_tea", &"timing_tea", 45.0)), "A pickup should be collectable once.")
+	_check(not bool(state.call("collect_pickup", &"house_timing_tea", &"timing_tea", 45.0)), "A collected pickup should not grant stock twice.")
 	_check(bool(state.call("has_collected_pickup", &"house_timing_tea")), "Collected pickups should be tracked.")
 	_check(int(state.call("get_item_count", &"timing_tea")) == 1, "Duplicate pickup collection should not add stock.")
+	_check(not bool(state.call("is_pickup_available", &"house_timing_tea")), "Collected pickups should be unavailable.")
+	state.call("_process", 44.0)
+	_check(
+		not bool(state.call("is_pickup_available", &"house_timing_tea")),
+		"Pickups should stay collected before the respawn timer expires."
+	)
+	state.call("_process", 1.5)
+	_check(
+		bool(state.call("is_pickup_available", &"house_timing_tea")),
+		"Pickups should respawn after the respawn timer expires."
+	)
+	_check(
+		bool(state.call("collect_pickup", &"house_timing_tea", &"timing_tea", 45.0)),
+		"Respawned pickups should be collectable again."
+	)
+	_check(
+		int(state.call("get_item_count", &"timing_tea")) == 2,
+		"Collecting a respawned pickup should add stock again."
+	)
 	state.call("reset")
 	_check(not bool(state.call("has_collected_pickup", &"house_timing_tea")), "New game reset should restore pickups.")
 
@@ -256,7 +275,12 @@ func _test_house_inventory_pickups() -> void:
 	await process_frame
 
 	_check(int(state.call("get_item_count", &"timing_tea")) == 1, "Pressing E near a pickup should add one item.")
-	_check(not is_instance_valid(tea_pickup), "Collected world pickups should disappear.")
+	_check(not tea_pickup.visible, "Collected world pickups should be hidden.")
+	var pickup_shape := tea_pickup.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	_check(
+		pickup_shape != null and pickup_shape.disabled,
+		"Collected world pickups should disable their collision."
+	)
 	game._start_round()
 	_check(
 		int(state.call("get_item_count", &"timing_tea")) == 1,
@@ -271,9 +295,16 @@ func _test_house_inventory_pickups() -> void:
 		int(state.call("get_item_count", &"timing_tea")) == 1,
 		"Inventory should persist after the house scene reloads."
 	)
+	var reloaded_pickup := reloaded.get_node_or_null(
+		"InventoryPickups/TimingTeaPickup"
+	) as TintinInventoryPickup
 	_check(
-		reloaded.get_node_or_null("InventoryPickups/TimingTeaPickup") == null,
-		"Collected pickups should stay gone after a house scene reload."
+		reloaded_pickup != null,
+		"Collected pickups should stay in the scene after a house scene reload."
+	)
+	_check(
+		reloaded_pickup != null and not reloaded_pickup.visible,
+		"Collected pickups should stay hidden after a house scene reload."
 	)
 	reloaded.queue_free()
 	await create_timer(0.05).timeout

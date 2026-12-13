@@ -4,10 +4,13 @@
 [ext_resource type="PackedScene" uid="uid://cd4to4qyo8x86" path="res://scenes/places/City/city.tscn" id="2_qikps"]
 [ext_resource type="Script" uid="uid://bhexx6mj1xv3q" path="res://addons/phantom_camera/scripts/phantom_camera/phantom_camera_2d.gd" id="3_bfxw3"]
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4_7dfdq"]
+[ext_resource type="PackedScene" path="res://scenes/Game/Inventory/inventory_pickup.tscn" id="4_f6pa6"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/holy_water.tres" id="5_2ia67"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_7dfdq"]
 [ext_resource type="Script" uid="uid://ccn7ofraywugu" path="res://scenes/Game/Game/game.gd" id="6_game"]
-[ext_resource type="PackedScene" uid="uid://b70kxfjrqlw6i" path="res://scenes/PauseMenu/PauseMenu.tscn" id="7_pause"]
+[ext_resource type="Resource" path="res://resources/gameplay/items/crucifix.tres" id="6_hhguv"]
 [ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/Old_Man/old_man.tscn" id="6_t5wam"]
+[ext_resource type="PackedScene" uid="uid://b70kxfjrqlw6i" path="res://scenes/PauseMenu/PauseMenu.tscn" id="7_pause"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7dfdq"]
 size = Vector2(19, 31)
@@ -39,25 +42,36 @@ shape = SubResource("RectangleShape2D_7dfdq")
 
 [node name="Main_Character" parent="." unique_id=536268459 instance=ExtResource("1_qxfds")]
 
-[node name="WorldBounds" type="StaticBody2D" parent="."]
-collision_layer = 1
+[node name="WorldBounds" type="StaticBody2D" parent="." unique_id=2071408669]
 collision_mask = 0
 
-[node name="Left" type="CollisionShape2D" parent="WorldBounds"]
+[node name="Left" type="CollisionShape2D" parent="WorldBounds" unique_id=1718835819]
 position = Vector2(-256, 40)
 shape = SubResource("RectangleShape2D_bound_vertical")
 
-[node name="Right" type="CollisionShape2D" parent="WorldBounds"]
+[node name="Right" type="CollisionShape2D" parent="WorldBounds" unique_id=412697359]
 position = Vector2(816, 40)
 shape = SubResource("RectangleShape2D_bound_vertical")
 
-[node name="Top" type="CollisionShape2D" parent="WorldBounds"]
+[node name="Top" type="CollisionShape2D" parent="WorldBounds" unique_id=970248272]
 position = Vector2(280, -161)
 shape = SubResource("RectangleShape2D_bound_horizontal")
 
-[node name="Bottom" type="CollisionShape2D" parent="WorldBounds"]
+[node name="Bottom" type="CollisionShape2D" parent="WorldBounds" unique_id=549887743]
 position = Vector2(280, 256)
 shape = SubResource("RectangleShape2D_bound_horizontal")
+
+[node name="Items" type="Node2D" parent="." unique_id=8430595]
+
+[node name="HolyWaterPickup" parent="Items" unique_id=337768920 instance=ExtResource("4_f6pa6")]
+position = Vector2(323, -37)
+item_definition = ExtResource("5_2ia67")
+pickup_id = &"city_holy_water"
+
+[node name="CrucifixPickup" parent="Items" unique_id=1426073244 instance=ExtResource("4_f6pa6")]
+position = Vector2(263, -37)
+item_definition = ExtResource("6_hhguv")
+pickup_id = &"city_crucifix"
 
 [node name="PhantomCamera2D" type="Node2D" parent="." unique_id=1743899207 node_paths=PackedStringArray("follow_target")]
 top_level = true
@@ -65,11 +79,11 @@ script = ExtResource("3_bfxw3")
 follow_mode = 1
 follow_target = NodePath("../Main_Character")
 zoom = Vector2(1.2, 1.2)
+tween_resource = SubResource("Resource_bfxw3")
 limit_left = -240
 limit_top = -160
 limit_right = 800
 limit_bottom = 240
-tween_resource = SubResource("Resource_bfxw3")
 metadata/_custom_type_script = "uid://bhexx6mj1xv3q"
 
 [node name="OldMan" parent="." unique_id=466711567 instance=ExtResource("6_t5wam")]
@@ -90,4 +104,4 @@ process_physics_priority = 300
 script = ExtResource("5_7dfdq")
 metadata/_custom_type_script = "uid://bd046eokvcnu2"
 
-[node name="PauseMenu" parent="." instance=ExtResource("7_pause")]
+[node name="PauseMenu" parent="." unique_id=1301577029 instance=ExtResource("7_pause")]

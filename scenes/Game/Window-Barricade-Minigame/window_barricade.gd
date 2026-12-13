@@ -6,6 +6,7 @@ signal barricade_finished(victory: bool)
 
 const DIRECTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right"]
 const ARROW_GLYPHS: Array[String] = ["↑", "↓", "←", "→"]
+const DEFAULT_MISS_PENALTY_SECONDS := 1.5
 const ARROW_COLORS: Array[Color] = [
 	Color("#8fd8ff"),
 	Color("#8cffb0"),
@@ -25,6 +26,7 @@ var _sequence_index := 0
 var _input_index := 0
 var _time_limit := 30.0
 var _time_left := 0.0
+var _miss_penalty_seconds := DEFAULT_MISS_PENALTY_SECONDS
 var _audio_player: AudioStreamPlayer
 var _hit_stream: AudioStreamWAV
 var _error_stream: AudioStreamWAV
@@ -70,11 +72,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 
 
-func start_barricade(entry: StringName = &"first_window", wave: int = 1) -> void:
+func start_barricade(
+	entry: StringName = &"first_window", wave: int = 1, config: TintinGameplayConfig = null
+) -> void:
 	if _active:
 		return
 	_entry_point = entry if not entry.is_empty() else &"first_window"
 	_wave_number = maxi(1, wave)
+	_miss_penalty_seconds = (
+		maxf(0.0, config.barricade_miss_penalty_seconds)
+		if config != null
+		else DEFAULT_MISS_PENALTY_SECONDS
+	)
 	_plank_count = mini(5, 2 + floori(float(_wave_number - 1) / 2.0))
 	_sequence_length = mini(6, 4 + floori(float(_wave_number - 1) / 3.0))
 	_time_limit = maxf(14.0, 30.0 - float(_wave_number - 1))
@@ -120,10 +129,15 @@ func _register_direction(direction_index: int) -> void:
 		return
 
 	_input_index = 0
-	_feedback_label.text = "¡Flecha incorrecta! Repite este tablón."
+	var penalty := maxf(0.0, _miss_penalty_seconds)
+	_time_left = maxf(0.0, _time_left - penalty)
+	_time_bar.value = _time_left
+	_feedback_label.text = "¡Flecha incorrecta! -%.1f s. Repite este tablón." % penalty
 	_flash_red()
 	_shake_ui(5.0)
 	_play_tone(_error_stream)
+	if _time_left <= 0.0:
+		_finish(false)
 
 
 func _generate_sequence() -> void:
@@ -258,7 +272,7 @@ func _build_interface() -> void:
 	content.add_child(_feedback_label)
 
 	var instruction := Label.new()
-	instruction.text = "Usa ↑  ↓  ←  → en el orden indicado; un error reinicia el tablón."
+	instruction.text = "Usa ↑  ↓  ←  → en el orden indicado; un error reinicia el tablón y resta tiempo."
 	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	instruction.add_theme_font_size_override("font_size", 9)
 	instruction.add_theme_color_override("font_color", Color("#9baab5"))
