@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bhx8lu4phswe8"]
 
-[ext_resource type="Script" uid="uid://qw74bo50aaqu" path="res://dialogue_box.gd" id="1_mr4c6"]
+[ext_resource type="Script" uid="uid://dte4m187yv7nb" path="res://scripts/dialogue_box.gd" id="1_mr4c6"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialogue"]
 bg_color = Color(0.035, 0.043, 0.063, 0.88)
