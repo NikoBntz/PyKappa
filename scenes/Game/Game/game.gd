@@ -25,3 +25,8 @@ func _change_to_house() -> void:
 	if error != OK:
 		transition_started = false
 		push_error("Could not change to the house scene: %s" % error)
+
+func _on_church_door_body_entered(body: Node2D) -> void:
+	if body.name != "Main_Character":
+		return
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/places/Church/church.tscn")

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhb3l7n2tb261"
-path="res://.godot/imported/Exterior.png-14484383274d44b771c87e977c4303a8.ctex"
+uid="uid://b831bue1o7sea"
+path="res://.godot/imported/Parishioner2.png-ca4c7e73983259ec5b1edc1dda144ebb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://tile_sets/Exterior.png"
-dest_files=["res://.godot/imported/Exterior.png-14484383274d44b771c87e977c4303a8.ctex"]
+source_file="res://tile_sets/Tiled_files/Parishioner2.png"
+dest_files=["res://.godot/imported/Parishioner2.png-ca4c7e73983259ec5b1edc1dda144ebb.ctex"]
 
 [params]
 
