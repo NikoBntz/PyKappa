@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dntrmp8388y3c"
-path="res://.godot/imported/openBook_icon.png-be0b4010805400a0b4d20607cbe5f8a6.ctex"
+uid="uid://cmxf4n0ceu1qd"
+path="res://.godot/imported/fondo_menu.png-f51be271d9e55889be936f4040ae6541.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/openBook_icon.png"
-dest_files=["res://.godot/imported/openBook_icon.png-be0b4010805400a0b4d20607cbe5f8a6.ctex"]
+source_file="res://sprites/UI/fondo_menu.png"
+dest_files=["res://.godot/imported/fondo_menu.png-f51be271d9e55889be936f4040ae6541.ctex"]
 
 [params]
 

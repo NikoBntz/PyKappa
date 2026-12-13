@@ -9,7 +9,7 @@ class_name TintinChimneyDodgeMinigame
 signal dodge_started(entry_point: StringName)
 signal dodge_finished(victory: bool)
 
-const PROJECTILE_SCRIPT := preload("res://scenes/TintinChimneyDodge/dodge_projectile.gd")
+const PROJECTILE_SCRIPT := preload("res://scenes/Game/Dodge-Minigame/dodge_projectile.gd")
 const INVENTORY_ROW_SCRIPT := preload("res://scenes/Game/Inventory/minigame_inventory_row.gd")
 
 const MAX_HP := 100

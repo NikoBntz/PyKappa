@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/TintinBattle/hit_circle.gd" id="1_hitcircle"]
-[ext_resource type="FontFile" path="res://scenes/TintinBattle/PressStart2P-Regular.ttf" id="2_font"]
+[ext_resource type="Script" uid="uid://b4c22tp3egk4i" path="res://scenes/Game/Ryhtm-Minigame/hit_circle.gd" id="1_hitcircle"]
+[ext_resource type="FontFile" uid="uid://dyk2oh426sor5" path="res://scenes/Game/Ryhtm-Minigame/PressStart2P-Regular.ttf" id="2_font"]
 
 [node name="HitCircle" type="Control"]
 custom_minimum_size = Vector2(96, 96)

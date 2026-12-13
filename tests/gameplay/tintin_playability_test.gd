@@ -2,9 +2,9 @@ extends SceneTree
 
 const GAME_SCENE := preload("res://scenes/Game/Game_House/game_house.tscn")
 const DUEL_SCENE := preload("res://scenes/Game/Tintin_Duel/tintin_duel.tscn")
-const BATTLE_SCENE := preload("res://scenes/TintinBattle/TintinBattle.tscn")
-const HIT_CIRCLE_SCENE := preload("res://scenes/TintinBattle/HitCircle.tscn")
-const DODGE_SCENE := preload("res://scenes/TintinChimneyDodge/ChimneyDodge.tscn")
+const BATTLE_SCENE := preload("res://scenes/Game/Ryhtm-Minigame/TintinBattle.tscn")
+const HIT_CIRCLE_SCENE := preload("res://scenes/Game/Ryhtm-Minigame/HitCircle.tscn")
+const DODGE_SCENE := preload("res://scenes/Game/Dodge-Minigame/ChimneyDodge.tscn")
 const DEFAULT_CONFIG: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 const TintinDuel = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
 const GAME_STATE_SCRIPT := preload("res://GameState.gd")

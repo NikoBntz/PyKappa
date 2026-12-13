@@ -7,10 +7,10 @@
 [ext_resource type="Script" uid="uid://8umksf8e80fw" path="res://addons/phantom_camera/scripts/resources/tween_resource.gd" id="4_lhdwk"]
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_pu2q7"]
 [ext_resource type="Script" uid="uid://vrtd1kfjpepp" path="res://scenes/Game/Game_House/game_house.gd" id="6_gamehouse_script"]
-[ext_resource type="PackedScene" path="res://scenes/TintinBattle/TintinBattle.tscn" id="7_tintinbattle"]
-[ext_resource type="PackedScene" path="res://scenes/TintinChimneyDodge/ChimneyDodge.tscn" id="8_chimneydodge"]
+[ext_resource type="PackedScene" uid="uid://cbnby77jtli5b" path="res://scenes/Game/Ryhtm-Minigame/TintinBattle.tscn" id="7_tintinbattle"]
+[ext_resource type="PackedScene" uid="uid://b73qktdrleul4" path="res://scenes/Game/Dodge-Minigame/ChimneyDodge.tscn" id="8_chimneydodge"]
 [ext_resource type="PackedScene" uid="uid://bhx8lu4phswe8" path="res://scripts/dialogue_box.tscn" id="9_dialogue"]
-[ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/old_man/old_man.tscn" id="10_old_man"]
+[ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/Old_Man/old_man.tscn" id="10_old_man"]
 [ext_resource type="PackedScene" uid="uid://b70kxfjrqlw6i" path="res://scenes/PauseMenu/PauseMenu.tscn" id="12_hq6ja"]
 [ext_resource type="PackedScene" path="res://scenes/Game/Inventory/inventory_pickup.tscn" id="13_inventory_pickup"]
 [ext_resource type="Resource" path="res://resources/gameplay/items/timing_tea.tres" id="14_timing_tea"]
@@ -80,7 +80,7 @@ script = ExtResource("5_pu2q7")
 metadata/_custom_type_script = "uid://bd046eokvcnu2"
 
 [node name="WindowEntry" type="Area2D" parent="." unique_id=1600920259]
-position = Vector2(-48, -112)
+position = Vector2(-45, -118)
 collision_layer = 0
 collision_mask = 4
 
@@ -88,41 +88,41 @@ collision_mask = 4
 shape = SubResource("RectangleShape2D_72kqn")
 
 [node name="ChimneyEntry" type="Area2D" parent="." unique_id=759377109]
-position = Vector2(-120, -96)
+position = Vector2(-129, -121)
 collision_layer = 0
 collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ChimneyEntry" unique_id=1366368629]
 shape = SubResource("RectangleShape2D_3gdcn")
 
-[node name="InventoryPickups" type="Node2D" parent="."]
+[node name="InventoryPickups" type="Node2D" parent="." unique_id=332603301]
 
-[node name="TimingTeaPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+[node name="TimingTeaPickup" parent="InventoryPickups" unique_id=169964882 instance=ExtResource("13_inventory_pickup")]
 position = Vector2(-144, 72)
 item_definition = ExtResource("14_timing_tea")
 pickup_id = &"house_timing_tea"
 
-[node name="PocketUmbrellaPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+[node name="PocketUmbrellaPickup" parent="InventoryPickups" unique_id=877006702 instance=ExtResource("13_inventory_pickup")]
 position = Vector2(0, 72)
 item_definition = ExtResource("15_pocket_umbrella")
 pickup_id = &"house_pocket_umbrella"
 
-[node name="SweetBreadPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+[node name="SweetBreadPickup" parent="InventoryPickups" unique_id=1663905150 instance=ExtResource("13_inventory_pickup")]
 position = Vector2(144, 72)
 item_definition = ExtResource("16_sweet_bread")
 pickup_id = &"house_sweet_bread"
 
-[node name="HolyWaterPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+[node name="HolyWaterPickup" parent="InventoryPickups" unique_id=1837802691 instance=ExtResource("13_inventory_pickup")]
 position = Vector2(-72, 72)
 item_definition = ExtResource("17_holy_water")
 pickup_id = &"house_holy_water"
 
-[node name="GarlicPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+[node name="GarlicPickup" parent="InventoryPickups" unique_id=1878379217 instance=ExtResource("13_inventory_pickup")]
 position = Vector2(72, 72)
 item_definition = ExtResource("18_garlic")
 pickup_id = &"house_garlic"
 
-[node name="CrucifixPickup" parent="InventoryPickups" instance=ExtResource("13_inventory_pickup")]
+[node name="CrucifixPickup" parent="InventoryPickups" unique_id=744269583 instance=ExtResource("13_inventory_pickup")]
 position = Vector2(144, 104)
 item_definition = ExtResource("19_crucifix")
 pickup_id = &"house_crucifix"

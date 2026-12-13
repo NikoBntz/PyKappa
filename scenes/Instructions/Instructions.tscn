@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://gaunrf42noiw"]
 
 [ext_resource type="Script" uid="uid://cdi1dylwji2br" path="res://scenes/Instructions/instructions.gd" id="1_6k25c"]
-[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://ui/fondo_menu.png" id="2_u5his"]
+[ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://sprites/UI/fondo_menu.png" id="2_u5his"]
 [ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="3_c57p3"]
 [ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="4_52gu8"]
-[ext_resource type="Texture2D" uid="uid://mppssxki38y3" path="res://ui/back_icon.png" id="5_u5his"]
+[ext_resource type="Texture2D" uid="uid://mppssxki38y3" path="res://sprites/UI/back_icon.png" id="5_u5his"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8we5"]
 bg_color = Color(0, 0, 0, 0.85882354)
@@ -159,30 +159,26 @@ size_flags_horizontal = 4
 size_flags_vertical = 8
 
 [node name="PrevButton" type="Button" parent="." unique_id=1496640588]
-anchors_preset = 8
+layout_mode = 0
 anchor_left = 0.02
 anchor_top = 0.42
-anchor_right = 0.10
+anchor_right = 0.1
 anchor_bottom = 0.58
 offset_left = 2.0
-offset_top = 0.0
 offset_right = -2.0
-offset_bottom = 0.0
-text = "<"
 theme_override_font_sizes/font_size = 24
+text = "<"
 
 [node name="NextButton" type="Button" parent="." unique_id=1514787392]
-anchors_preset = 8
-anchor_left = 0.90
+layout_mode = 0
+anchor_left = 0.9
 anchor_top = 0.42
 anchor_right = 0.98
 anchor_bottom = 0.58
 offset_left = 2.0
-offset_top = 0.0
 offset_right = -2.0
-offset_bottom = 0.0
-text = ">"
 theme_override_font_sizes/font_size = 24
+text = ">"
 
 [node name="BackButton" type="Button" parent="." unique_id=1030474355]
 layout_mode = 1

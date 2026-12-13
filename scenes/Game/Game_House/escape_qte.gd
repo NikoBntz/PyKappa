@@ -7,7 +7,7 @@ class_name TintinEscapeQTE
 
 signal escape_finished(success: bool)
 
-const PIXEL_FONT = preload("res://scenes/TintinBattle/PressStart2P-Regular.ttf")
+const PIXEL_FONT = preload("res://scenes/Game/Ryhtm-Minigame/PressStart2P-Regular.ttf")
 const BAR_WIDTH := 300.0
 const BAR_HEIGHT := 18.0
 const MIN_ZONE_RATIO := 0.06

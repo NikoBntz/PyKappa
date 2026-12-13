@@ -1,8 +1,8 @@
 extends SceneTree
 
-const BATTLE_SCENE := preload("res://scenes/TintinBattle/TintinBattle.tscn")
-const DODGE_SCENE := preload("res://scenes/TintinChimneyDodge/ChimneyDodge.tscn")
-const HIT_CIRCLE_SCENE := preload("res://scenes/TintinBattle/HitCircle.tscn")
+const BATTLE_SCENE := preload("res://scenes/Game/Ryhtm-Minigame/TintinBattle.tscn")
+const DODGE_SCENE := preload("res://scenes/Game/Dodge-Minigame/ChimneyDodge.tscn")
+const HIT_CIRCLE_SCENE := preload("res://scenes/Game/Ryhtm-Minigame/HitCircle.tscn")
 const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_panel.tscn")
 const HOUSE_SCENE := preload("res://scenes/Game/Game_House/game_house.tscn")
 const DUEL_SCENE := preload("res://scenes/Game/Tintin_Duel/tintin_duel.tscn")

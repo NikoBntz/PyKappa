@@ -2,7 +2,7 @@ extends CanvasLayer
 class_name TintinInventoryPanel
 
 const INVENTORY_ACTION: StringName = &"inventory_toggle"
-const PIXEL_FONT = preload("res://scenes/TintinBattle/PressStart2P-Regular.ttf")
+const PIXEL_FONT = preload("res://scenes/Game/Ryhtm-Minigame/PressStart2P-Regular.ttf")
 
 const SPACING_XS := 2
 const SPACING_SM := 8

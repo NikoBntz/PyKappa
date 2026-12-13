@@ -6,7 +6,7 @@ signal battle_finished(victory: bool)
 
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
 const INVENTORY_ROW_SCRIPT := preload("res://scenes/Game/Inventory/minigame_inventory_row.gd")
-const HIT_CIRCLE_SCENE := preload("res://scenes/TintinBattle/HitCircle.tscn")
+const HIT_CIRCLE_SCENE := preload("res://scenes/Game/Ryhtm-Minigame/HitCircle.tscn")
 
 const MAX_HP := 100
 const CRITICAL_DAMAGE := 15

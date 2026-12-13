@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cp6lhw82wh7u3"
-path="res://.godot/imported/#1 - Transparent Icons.png-6c98f906d3c5768f5b7f5864603b3ac4.ctex"
+uid="uid://dntrmp8388y3c"
+path="res://.godot/imported/openBook_icon.png-43bb20cc47c81922f3ba9bff59cb728e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/#1 - Transparent Icons.png"
-dest_files=["res://.godot/imported/#1 - Transparent Icons.png-6c98f906d3c5768f5b7f5864603b3ac4.ctex"]
+source_file="res://sprites/UI/openBook_icon.png"
+dest_files=["res://.godot/imported/openBook_icon.png-43bb20cc47c81922f3ba9bff59cb728e.ctex"]
 
 [params]
 
