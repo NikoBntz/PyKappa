@@ -3,12 +3,12 @@
 importer="font_data_dynamic"
 type="FontFile"
 uid="uid://dyk2oh426sor5"
-path="res://.godot/imported/PressStart2P-Regular.ttf-a6e8f3246b9df2b85ac5919295dce745.fontdata"
+path="res://.godot/imported/PressStart2P-Regular.ttf-f41a6d6b5660bf9040602af4dbf3db59.fontdata"
 
 [deps]
 
-source_file="res://scenes/TintinBattle/PressStart2P-Regular.ttf"
-dest_files=["res://.godot/imported/PressStart2P-Regular.ttf-a6e8f3246b9df2b85ac5919295dce745.fontdata"]
+source_file="res://scenes/Game/Ryhtm-Minigame/PressStart2P-Regular.ttf"
+dest_files=["res://.godot/imported/PressStart2P-Regular.ttf-f41a6d6b5660bf9040602af4dbf3db59.fontdata"]
 
 [params]
 

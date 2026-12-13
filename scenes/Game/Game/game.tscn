@@ -7,7 +7,7 @@
 [ext_resource type="Script" uid="uid://bd046eokvcnu2" path="res://addons/phantom_camera/scripts/phantom_camera_host/phantom_camera_host.gd" id="5_7dfdq"]
 [ext_resource type="Script" uid="uid://ccn7ofraywugu" path="res://scenes/Game/Game/game.gd" id="6_game"]
 [ext_resource type="PackedScene" uid="uid://b70kxfjrqlw6i" path="res://scenes/PauseMenu/PauseMenu.tscn" id="7_pause"]
-[ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/old_man/old_man.tscn" id="6_t5wam"]
+[ext_resource type="PackedScene" uid="uid://bko40gl5os51b" path="res://scenes/characters/Old_Man/old_man.tscn" id="6_t5wam"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_7dfdq"]
 size = Vector2(19, 31)

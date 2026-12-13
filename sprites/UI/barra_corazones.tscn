@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://b3m3rp8fpv174"]
 
-[ext_resource type="Script" uid="uid://bfinbft73nkux" path="res://ui/barra_corazones.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bfinbft73nkux" path="res://sprites/UI/barra_corazones.gd" id="1_script"]
 
 [node name="BarraCorazones" type="CanvasLayer" unique_id=2101300572]
 process_mode = 3

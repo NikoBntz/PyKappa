@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://mppssxki38y3"
-path="res://.godot/imported/back_icon.png-c210420e0d55b049e522a65d95259e35.ctex"
+uid="uid://cp6lhw82wh7u3"
+path="res://.godot/imported/#1 - Transparent Icons.png-9a77c586864debc7bf254d8c3f48d5be.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/back_icon.png"
-dest_files=["res://.godot/imported/back_icon.png-c210420e0d55b049e522a65d95259e35.ctex"]
+source_file="res://sprites/UI/#1 - Transparent Icons.png"
+dest_files=["res://.godot/imported/#1 - Transparent Icons.png-9a77c586864debc7bf254d8c3f48d5be.ctex"]
 
 [params]
 

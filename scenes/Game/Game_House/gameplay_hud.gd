@@ -5,7 +5,7 @@ signal restart_selected
 signal menu_selected
 signal defense_item_selected(defense_id: StringName)
 
-const PIXEL_FONT = preload("res://scenes/TintinBattle/PressStart2P-Regular.ttf")
+const PIXEL_FONT = preload("res://scenes/Game/Ryhtm-Minigame/PressStart2P-Regular.ttf")
 const ALERT_COLOR := Color("#ff514d")
 const MESSAGE_COLOR := Color("#ffd166")
 const MESSAGE_DURATION := 3.0
