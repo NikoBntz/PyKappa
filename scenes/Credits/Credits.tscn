@@ -73,10 +73,10 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_6aloj")
 theme_override_font_sizes/font_size = 16
 text = "Equipo de Desarrollo
-[Nombre]
-[Nombre]
-[Nombre]
-[Nombre]
+Niko Benítez
+Maite Terán
+Nestor Santillan
+Pedro Avila
 
 Arte y Escenarios
 Sprites y escenarios propios del equipo
@@ -84,10 +84,10 @@ Recursos seleccionados de itch.io (Game Assets)
 
 Historia y Folclore
 Inspirado en relatos y tradiciones de la costa ecuatoriana
-Guion, adaptación y diseño narrativo: [Nombre]
-[Nombre]
-[Nombre]
-[Nombre]
+Guion, adaptación y diseño narrativo: Niko Benítez
+Maite Terán
+Nestor Santillan
+Pedro Avila
 
 Audio y Efectos de Sonido
 Recursos seleccionados de itch.io (Game Assets)

@@ -50,5 +50,3 @@ reinforce_action_weight = 1.0
 attack_action_weight = 1.0
 defense_definitions = Array[ExtResource("1_24xpo")]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
 minigame_items = Array[ExtResource("5_item_script")]([ExtResource("5_timing_tea"), ExtResource("6_pocket_umbrella"), ExtResource("7_sweet_bread"), ExtResource("8_holy_water"), ExtResource("9_garlic"), ExtResource("10_crucifix")])
-pickup_respawn_seconds = 45.0
-barricade_miss_penalty_seconds = 1.5
