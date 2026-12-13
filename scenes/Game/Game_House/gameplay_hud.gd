@@ -11,6 +11,10 @@ const MESSAGE_COLOR := Color("#ffd166")
 const MESSAGE_DURATION := 3.0
 const HUD_FONT_SIZE := 7
 
+const COLOR_PANEL_BG := Color("#11151c")
+const COLOR_PANEL_BORDER := Color("#55637a")
+const COLOR_TEXT := Color("#fff6e8")
+
 var _status_label: Label
 var _prompt_label: Label
 var _ending_panel: PanelContainer
@@ -54,11 +58,13 @@ func _ready() -> void:
 	_status_label.text = "OLEADA 1"
 	_status_label.clip_text = true
 	_status_label.add_theme_font_size_override("font_size", HUD_FONT_SIZE)
+	_status_label.add_theme_color_override("font_color", COLOR_TEXT)
 	status_box.add_child(_status_label)
 
 	_prompt_label = Label.new()
 	_prompt_label.clip_text = true
 	_prompt_label.add_theme_font_size_override("font_size", HUD_FONT_SIZE)
+	_prompt_label.add_theme_color_override("font_color", COLOR_TEXT)
 	status_box.add_child(_prompt_label)
 
 	_ending_panel = _make_center_panel(overlay)
@@ -91,28 +97,23 @@ func set_status(
 		wave_number: int,
 		state_text: String,
 		_next_whistle_seconds: float,
-		escapes_used: int = 0,
-		max_escapes: int = 3
+		_escapes_used: int = 0,
+		_max_escapes: int = 3
 	) -> void:
 	_wave_number = wave_number
-	_escapes_used = escapes_used
-	_max_escapes = max_escapes
 	var state := state_text.to_upper()
-	var escapes_text := "ESCAPES %d/%d" % [_escapes_remaining(), _max_escapes]
 	if state.is_empty():
-		_base_status_text = "OLEADA %d · %s" % [wave_number, escapes_text]
+		_base_status_text = "OLEADA %d" % wave_number
 	else:
-		_base_status_text = "OLEADA %d · %s · %s" % [wave_number, state, escapes_text]
+		_base_status_text = "OLEADA %d · %s" % [wave_number, state]
 	_status_label.text = _base_status_text
 
 
 func show_alert(entry_label: String, seconds_left: float) -> void:
-	_status_label.text = "OLEADA %d · ¡TINTÍN EN %s! · %ds · ESC %d/%d" % [
+	_status_label.text = "OLEADA %d · ¡TINTÍN EN %s! · %ds" % [
 		_wave_number,
 		entry_label.to_upper(),
 		maxi(0, ceili(seconds_left)),
-		_escapes_remaining(),
-		_max_escapes,
 	]
 	_status_label.add_theme_color_override("font_color", ALERT_COLOR)
 
@@ -229,8 +230,10 @@ func hide_overlays() -> void:
 func _make_hud_panel(parent: Control) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.035, 0.05, 0.57)
-	style.set_content_margin_all(4.0)
+	style.bg_color = COLOR_PANEL_BG
+	style.border_color = COLOR_PANEL_BORDER
+	style.set_border_width_all(2)
+	style.set_content_margin_all(6.0)
 	panel.add_theme_stylebox_override("panel", style)
 	parent.add_child(panel)
 	return panel
