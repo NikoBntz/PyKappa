@@ -20,6 +20,7 @@
 [ext_resource type="Resource" path="res://resources/gameplay/items/garlic.tres" id="18_garlic"]
 [ext_resource type="Resource" path="res://resources/gameplay/items/crucifix.tres" id="19_crucifix"]
 [ext_resource type="AudioStream" uid="uid://b4wqbhi1e5s5k" path="res://audio/sfx/Goblin Laugh.mp3" id="20_laugh"]
+[ext_resource type="PackedScene" path="res://scenes/Game/Window-Barricade-Minigame/WindowBarricade.tscn" id="21_barricade"]
 
 [sub_resource type="Resource" id="Resource_tq7gt"]
 script = ExtResource("4_lhdwk")
@@ -35,6 +36,9 @@ size = Vector2(64, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door_block"]
 size = Vector2(64, 9)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_window_2"]
+size = Vector2(48, 36)
 
 [node name="GameHouse" type="Node2D" unique_id=1867446524]
 script = ExtResource("6_gamehouse_script")
@@ -79,13 +83,21 @@ process_physics_priority = 300
 script = ExtResource("5_pu2q7")
 metadata/_custom_type_script = "uid://bd046eokvcnu2"
 
-[node name="WindowEntry" type="Area2D" parent="." unique_id=1600920259]
+[node name="SecondWindowEntry" type="Area2D" parent="." unique_id=1600920259]
 position = Vector2(-45, -118)
 collision_layer = 0
 collision_mask = 4
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WindowEntry" unique_id=330311124]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SecondWindowEntry" unique_id=330311124]
 shape = SubResource("RectangleShape2D_72kqn")
+
+[node name="FirstWindowEntry" type="Area2D" parent="." unique_id=1867446525]
+position = Vector2(-200, -144)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FirstWindowEntry"]
+shape = SubResource("RectangleShape2D_window_2")
 
 [node name="ChimneyEntry" type="Area2D" parent="." unique_id=759377109]
 position = Vector2(-129, -121)
@@ -166,6 +178,8 @@ auto_start = false
 process_mode = 4
 visible = false
 auto_start = false
+
+[node name="FirstWindowBarricade" parent="." instance=ExtResource("21_barricade")]
 
 [node name="IntroTransition" type="CanvasLayer" parent="." unique_id=1652428383]
 layer = 20

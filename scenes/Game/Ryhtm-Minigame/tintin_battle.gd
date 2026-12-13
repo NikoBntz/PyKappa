@@ -25,7 +25,7 @@ const MAX_ACTIVE_NOTES := 3
 const MIN_NOTE_DISTANCE := 92.0
 
 @export var auto_start := true
-@export var entry_point: StringName = &"window"
+@export var entry_point: StringName = &"second_window"
 @export var gameplay_config: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 
 @onready var _spawn_area: ReferenceRect = $BattleRoot/ShakeRoot/SpawnArea

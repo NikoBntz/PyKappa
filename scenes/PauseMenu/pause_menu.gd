@@ -44,7 +44,7 @@ func _resume_game() -> void:
 
 func _restart_night() -> void:
 	get_tree().paused = false
-	TintinDuelState.entry_point = &"window"
+	TintinDuelState.entry_point = &"second_window"
 	TintinDuelState.last_entry_point = &""
 	TintinDuelState.wave_number = 1
 	TintinDuelState.last_result = &""

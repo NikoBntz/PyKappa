@@ -240,8 +240,10 @@ func _format_number(value: float) -> String:
 
 func _entry_point_label(entry_point: StringName) -> String:
 	match entry_point:
-		&"window":
-			return "la ventana"
+		&"second_window":
+			return "la segunda ventana"
+		&"first_window":
+			return "la primera ventana"
 		&"chimney":
 			return "la chimenea"
 		_:
