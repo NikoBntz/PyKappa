@@ -108,9 +108,14 @@ func _test_inventory_slots() -> void:
 			card.find_child("Slot", true, false) != null,
 			"Each item card should frame an icon slot."
 		)
+		var icon_rect := card.find_child("Icon", true, false) as TextureRect
 		_check(
-			card.find_child("IconPlaceholder", true, false) != null,
-			"Items without a sprite should render a placeholder in the slot."
+			icon_rect != null and icon_rect.texture != null,
+			"Assigned item sprites should render inside the slot."
+		)
+		_check(
+			card.find_child("IconPlaceholder", true, false) == null,
+			"Items with a sprite should not render a placeholder."
 		)
 	var empty_card: Control = panel._item_rows.get(HEAL_ITEM)
 	_check(empty_card != null, "Unowned items should keep their slot.")
@@ -122,15 +127,38 @@ func _test_inventory_slots() -> void:
 	panel.queue_free()
 	await create_timer(0.05).timeout
 
+	var placeholder_config: TintinGameplayConfig = DEFAULT_CONFIG.duplicate(true)
+	var placeholder_item := (
+		placeholder_config.minigame_items[0].duplicate() as TintinMinigameItemDefinition
+	)
+	placeholder_item.icon = null
+	placeholder_config.minigame_items[0] = placeholder_item
+	var placeholder_panel := INVENTORY_PANEL_SCENE.instantiate()
+	root.add_child(placeholder_panel)
+	placeholder_panel.configure(placeholder_config)
+	await process_frame
+
+	var placeholder_card: Control = placeholder_panel._item_rows.get(placeholder_item.item_id)
+	_check(placeholder_card != null, "Configured items should render a card without a sprite.")
+	if placeholder_card != null:
+		_check(
+			placeholder_card.find_child("IconPlaceholder", true, false) != null,
+			"Items without a sprite should render a placeholder in the slot."
+		)
+	placeholder_panel.queue_free()
+	await create_timer(0.05).timeout
+
 	var config: TintinGameplayConfig = DEFAULT_CONFIG.duplicate(true)
 	var icon := ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
-	config.minigame_items[0].icon = icon
+	var icon_item := config.minigame_items[0].duplicate() as TintinMinigameItemDefinition
+	icon_item.icon = icon
+	config.minigame_items[0] = icon_item
 	var icon_panel := INVENTORY_PANEL_SCENE.instantiate()
 	root.add_child(icon_panel)
 	icon_panel.configure(config)
 	await process_frame
 
-	var icon_card: Control = icon_panel._item_rows.get(config.minigame_items[0].item_id)
+	var icon_card: Control = icon_panel._item_rows.get(icon_item.item_id)
 	_check(icon_card != null, "Configured items should render a slot card.")
 	if icon_card != null:
 		var icon_rect := icon_card.find_child("Icon", true, false) as TextureRect
@@ -277,6 +305,20 @@ func _test_house_pickups_and_no_house_use() -> void:
 	var pickup := house.get_node("InventoryPickups/TimingTeaPickup") as TintinInventoryPickup
 	_check(pickup != null, "House should provide the new rhythm item pickup.")
 	if pickup != null:
+		var pickup_icon := pickup.get_node_or_null("Icon") as Sprite2D
+		_check(
+			pickup_icon != null and pickup_icon.visible and pickup_icon.texture != null,
+			"House pickups should render the item sprite in the world."
+		)
+		if pickup_icon != null and pickup_icon.texture != null:
+			var world_size := pickup_icon.texture.get_size() * pickup_icon.scale
+			_check(
+				is_equal_approx(
+					maxf(world_size.x, world_size.y),
+					TintinInventoryPickup.PICKUP_ICON_SIZE
+				),
+				"World pickup icons should match the configured pickup size."
+			)
 		house.main_character.global_position = pickup.global_position
 		for _frame in 3:
 			await physics_frame
