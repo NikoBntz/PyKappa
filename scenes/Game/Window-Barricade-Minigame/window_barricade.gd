@@ -5,7 +5,7 @@ signal barricade_started(entry_point: StringName)
 signal barricade_finished(victory: bool)
 
 const DIRECTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right"]
-const ARROW_GLYPHS: Array[String] = ["↑", "↓", "←", "→"]
+const ARROW_GLYPHS: Array[String] = ["W", "S", "A", "D"]
 const DEFAULT_MISS_PENALTY_SECONDS := 1.5
 const ARROW_COLORS: Array[Color] = [
 	Color("#8fd8ff"),
@@ -272,7 +272,7 @@ func _build_interface() -> void:
 	content.add_child(_feedback_label)
 
 	var instruction := Label.new()
-	instruction.text = "Usa ↑  ↓  ←  → en el orden indicado; un error reinicia el tablón y resta tiempo."
+	instruction.text = "Usa W S A D en el orden indicado; un error reinicia el tablón y resta tiempo."
 	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	instruction.add_theme_font_size_override("font_size", 9)
 	instruction.add_theme_color_override("font_color", Color("#9baab5"))
