@@ -698,6 +698,9 @@ func _on_battle_finished(victory: bool) -> void:
 		TintinDuel.last_result = &"victory"
 		TintinDuel.cleared_wave = _wave_number
 		TintinDuel.next_wave = _wave_number + 1
+		if _wave_number >= 15:
+			_finish_run("¡VICTORIA!", "Has sobrevivido hasta el amanecer. El Tintín no te volverá a perseguir")
+			return
 		_initial_message = "¡Has ganado la oleada %d!" % _wave_number
 		_wave_number += 1
 		_start_round()
