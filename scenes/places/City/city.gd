@@ -10,8 +10,6 @@ const NAV_REPATH_INTERVAL := 0.7
 const NAV_TARGET_REPATH_DISTANCE := 48.0
 const NAV_WAYPOINT_REACHED_DISTANCE := 9.0
 
-## Controla el aspecto nocturno de la ciudad y la persecución de Tintín.
-## Durante el día la ciudad se ve normal y Tintín permanece oculto e inactivo.
 
 const TintinController = preload("res://scenes/characters/El_Tintin/tintin.gd")
 const NIGHT_COLOR := Color("#1b2847")
@@ -19,11 +17,14 @@ const NIGHT_COLOR := Color("#1b2847")
 @onready var house_exit_spawn: Marker2D = $HouseExitSpawn
 @onready var night_tint: CanvasModulate = $NightTint
 @onready var tintin: TintinController = $Tintin
+@onready var church_entrance: Area2D = $Church
 
 var _patrol_markers: Array[Node2D] = []
 var _player: Node2D
 var _night_active := false
 var _forcejeo_active := false
+var _church_ritual_active := false
+var _tintin_repelled := false
 var _navigation_grid: AStarGrid2D
 var _navigation_region := Rect2i()
 var _navigation_origin := Vector2.ZERO
@@ -43,9 +44,18 @@ func _ready() -> void:
 	activate_day()
 
 
+func set_church_access_enabled(enabled: bool) -> void:
+	if church_entrance == null:
+		return
+	church_entrance.monitoring = enabled
+
+
 func activate_day() -> void:
 	_night_active = false
 	_forcejeo_active = false
+	_church_ritual_active = false
+	_tintin_repelled = false
+	set_church_access_enabled(false)
 	_clear_navigation_path()
 	if night_tint != null:
 		night_tint.visible = false
@@ -61,6 +71,8 @@ func activate_day() -> void:
 func activate_night(player: Node2D) -> void:
 	_player = player
 	_forcejeo_active = false
+	_church_ritual_active = false
+	_tintin_repelled = false
 	_clear_navigation_path()
 	if night_tint != null:
 		night_tint.color = NIGHT_COLOR
@@ -94,8 +106,63 @@ func is_night_active() -> bool:
 	return _night_active
 
 
+func pause_for_church_ritual() -> void:
+	if not _night_active or tintin == null:
+		return
+	_church_ritual_active = true
+	_forcejeo_active = false
+	_clear_navigation_path()
+	tintin.set_city_collision_profile(_player, false)
+	tintin.set_physics_process(false)
+
+
+func resume_after_church_ritual() -> void:
+	if not _night_active or tintin == null or _player == null:
+		return
+	_church_ritual_active = false
+	tintin.set_city_collision_profile(_player, true)
+	tintin.set_physics_process(true)
+	tintin.start_chase(_player)
+
+
+func repel_tintin() -> void:
+	if not _night_active or tintin == null or _player == null:
+		return
+	_church_ritual_active = false
+	_tintin_repelled = true
+	_forcejeo_active = false
+	_clear_navigation_path()
+	var retreat_position := tintin.global_position
+	for marker in _patrol_markers:
+		if marker.global_position.distance_squared_to(_player.global_position) > retreat_position.distance_squared_to(_player.global_position):
+			retreat_position = marker.global_position
+	tintin.global_position = retreat_position
+	tintin.stop_patrol()
+	tintin.set_city_collision_profile(_player, false)
+	tintin.set_physics_process(false)
+
+
+func resume_tintin_chase() -> void:
+	if not _night_active or tintin == null or _player == null:
+		return
+	_tintin_repelled = false
+	_church_ritual_active = false
+	_clear_navigation_path()
+	tintin.visible = true
+	tintin.set_city_collision_profile(_player, true)
+	tintin.set_physics_process(true)
+	tintin.start_chase(_player)
+
+
 func _process(delta: float) -> void:
-	if not _night_active or tintin == null or _player == null or _forcejeo_active:
+	if (
+		not _night_active
+		or tintin == null
+		or _player == null
+		or _forcejeo_active
+		or _church_ritual_active
+		or _tintin_repelled
+	):
 		return
 
 	# Persecución permanente: Tintín detecta al jugador en cualquier punto del
