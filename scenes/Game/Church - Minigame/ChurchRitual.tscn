@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://dnuo4f4o3fb0e" path="res://scenes/Game/Church - Minigame/church_ritual.gd" id="1_g0h8h"]
 [ext_resource type="FontFile" uid="uid://dyk2oh426sor5" path="res://scenes/Game/Ryhtm-Minigame/PressStart2P-Regular.ttf" id="2_vedt3"]
 [ext_resource type="Texture2D" uid="uid://dsnqnale2lnyo" path="res://sprites/Map_Sprites/minijuegos/hurch_altar_bg.png.jpeg" id="3_4vy6r"]
-[ext_resource type="Texture2D" uid="uid://cy0gbhr36ybt" path="res://sprites/Objects_Sprites/Cross_spritesheet.png" id="4_q7wj2"]
 [ext_resource type="Texture2D" uid="uid://vxrad5h0qyid" path="res://sprites/Objects_Sprites/Candle_spritesheet.png" id="5_dqpav"]
 
 [sub_resource type="Theme" id="Theme_pixel"]
@@ -194,10 +193,6 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("3_4vy6r")
 expand_mode = 1
-
-[node name="CrossReward" type="Sprite2D" parent="RitualRoot/ShakeRoot" unique_id=1651242385]
-position = Vector2(240, 136)
-texture = ExtResource("4_q7wj2")
 
 [node name="CandlesRow" type="HBoxContainer" parent="RitualRoot/ShakeRoot" unique_id=911775568]
 layout_mode = 1

@@ -4,10 +4,16 @@ extends Node
 ## Se registra como Autoload "GameState" en project.godot.
 
 signal pickup_respawned(pickup_id: StringName)
+signal tintin_repel_ended
+
+const CHURCH_SPECIAL_WAVES: Array[int] = [8, 12]
+const CHURCH_REPEL_SECONDS := 30.0
 
 var is_night: bool = false
 var spawn_at_house_exit: bool = false
 var escape_count: int = 0
+var church_wave_pending := false
+var tintin_repel_remaining := 0.0
 var _inventory: Dictionary[StringName, int] = {}
 var _pickup_states: Dictionary[StringName, Dictionary] = {}
 var _pickup_clock: float = 0.0
@@ -21,13 +27,41 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_pickup_clock += delta
 	_expire_pickups()
+	if tintin_repel_remaining <= 0.0:
+		return
+	tintin_repel_remaining = maxf(0.0, tintin_repel_remaining - delta)
+	if tintin_repel_remaining == 0.0:
+		tintin_repel_ended.emit()
 
 
 func reset() -> void:
 	is_night = false
 	spawn_at_house_exit = false
 	escape_count = 0
+	church_wave_pending = false
+	tintin_repel_remaining = 0.0
 	clear_inventory()
+
+
+func begin_church_wave() -> bool:
+	if not is_night:
+		return false
+	church_wave_pending = true
+	return true
+
+
+func complete_church_wave() -> bool:
+	if not is_night or not church_wave_pending:
+		return false
+	church_wave_pending = false
+	return true
+
+
+func repel_tintin_for(duration_seconds: float) -> void:
+	if duration_seconds <= 0.0:
+		push_warning("Tintin repel duration must be positive.")
+		return
+	tintin_repel_remaining = maxf(tintin_repel_remaining, duration_seconds)
 
 
 func clear_inventory() -> void:

@@ -100,6 +100,7 @@ enum RunState {
 	MOVING_TO_ENTRY,
 	ENTRY_ALERT,
 	ESCAPE_QTE,
+	CHURCH_OBJECTIVE,
 	FINISHED,
 }
 
@@ -257,6 +258,10 @@ func _process(delta: float) -> void:
 	if not _run_started or _battle_active or _qte_active or _cinematic_active:
 		return
 	if _run_finished or _transition_started:
+		return
+
+	if _state == RunState.CHURCH_OBJECTIVE:
+		_refresh_hud()
 		return
 
 	_update_whistle(delta)
@@ -464,6 +469,28 @@ func _start_round() -> void:
 	_run_started = true
 	_run_finished = false
 	_transition_started = false
+	if GameState.CHURCH_SPECIAL_WAVES.has(_wave_number):
+		if _game_state == null or not _game_state.begin_church_wave():
+			push_error("Could not start the special church wave.")
+			return
+		TintinDuel.wave_number = _wave_number
+		_state = RunState.CHURCH_OBJECTIVE
+		_active_entry = &""
+		_near_entries.clear()
+		if _whistle_player != null:
+			_whistle_player.stop()
+		tintin.stop_patrol()
+		tintin.set_physics_process(false)
+		tintin.visible = false
+		_hud.hide_overlays()
+		_hud.clear_alert()
+		_hud.set_interaction_prompt("Sal a la ciudad por la puerta y busca el acceso.")
+		_hud.set_message("Oleada %d: completa el ritual en la ciudad." % _wave_number)
+		_initial_message = ""
+		_refresh_hud()
+		_pickup_prompt.hide_prompt()
+		return
+
 	_state = RunState.PATROLLING
 	_active_entry = &""
 	# No borrar _last_entry: debe sobrevivir entre oleadas para que Tintín
@@ -474,6 +501,7 @@ func _start_round() -> void:
 	_whistle_cooldown = _roll_whistle_interval()
 
 	tintin.visible = true
+	tintin.set_physics_process(true)
 	tintin.reset_for_new_run(_config, _rng)
 	tintin.setup_patrol(PATROL_POINTS, _config.patrol_speed)
 	tintin.global_position = PATROL_POINTS[0]
@@ -795,6 +823,10 @@ func _refresh_interaction_prompt() -> void:
 			)
 		RunState.ESCAPE_QTE:
 			_hud.set_interaction_prompt("")
+		RunState.CHURCH_OBJECTIVE:
+			_hud.set_interaction_prompt(
+				"Sal a la ciudad por la puerta y busca el acceso."
+			)
 		_:
 			_hud.set_interaction_prompt("Vigila las ventanas y la chimenea.")
 
@@ -809,6 +841,8 @@ func _state_label() -> String:
 			return "¡Intentando entrar por %s!" % _entry_label(_active_entry)
 		RunState.ESCAPE_QTE:
 			return "Forcejeando con Tintín"
+		RunState.CHURCH_OBJECTIVE:
+			return "Ritual especial"
 		RunState.FINISHED:
 			return "Fin"
 		_:

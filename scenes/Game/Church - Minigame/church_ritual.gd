@@ -33,7 +33,6 @@ const MISTAKE_DAMAGE := 20
 	$RitualRoot/ShakeRoot/CandlesRow/Candle4/CandleButtom,
 	$RitualRoot/ShakeRoot/CandlesRow/Candle5/CandleButtom,
 ]
-@onready var _cross_reward: Sprite2D = $RitualRoot/ShakeRoot/CrossReward
 @onready var _shake_root: Control = $RitualRoot/ShakeRoot
 @onready var _player_bar: ProgressBar = $RitualRoot/HUD/PlayerBar
 @onready var _time_bar: ProgressBar = $RitualRoot/HUD/TimeBar
@@ -69,7 +68,6 @@ func _ready() -> void:
 		_candle_buttons[index].pressed.connect(_on_candle_pressed.bind(index))
 	_continue_button.pressed.connect(_on_continue_pressed)
 	_result_panel.visible = false
-	_cross_reward.visible = false
 	_feedback_label.text = ""
 	_feedback_label.modulate.a = 0.0
 	_red_flash.color = Color(1.0, 0.06, 0.06, 0.0)
@@ -114,7 +112,6 @@ func start_ritual() -> void:
 	_time_value.text = "%ds" % ceili(_time_left)
 	_step_label.text = "Velas: 0 / %d" % CANDLE_COUNT
 	_result_panel.visible = false
-	_cross_reward.visible = false
 	_shake_root.position = Vector2.ZERO
 	_red_flash.color = Color(1.0, 0.06, 0.06, 0.0)
 	_feedback_label.text = ""
@@ -172,8 +169,6 @@ func _on_candle_pressed(index: int) -> void:
 	current_step += 1
 	_step_label.text = "Velas: %d / %d" % [current_step, CANDLE_COUNT]
 	if current_step == CANDLE_COUNT:
-		_cross_reward.visible = true
-		GameData.has_cross = true
 		_finish_ritual(true)
 
 
@@ -203,8 +198,6 @@ func _finish_ritual(won: bool, defeat_message: String = "") -> void:
 	_showing_hint = false
 	_set_candle_buttons_disabled(true)
 	if won:
-		_cross_reward.visible = true
-		GameData.has_cross = true
 		_play_sound(victory_sound)
 	else:
 		_play_sound(defeat_sound)
@@ -215,7 +208,7 @@ func _finish_ritual(won: bool, defeat_message: String = "") -> void:
 		Color("#ffe066") if won else Color("#ff6b6b")
 	)
 	if won:
-		_result_body.text = "Has encendido las cinco velas y encontrado la cruz."
+		_result_body.text = "Has completado el ritual. Tintín se aleja por un rato."
 	else:
 		_result_body.text = (
 			defeat_message

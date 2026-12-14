@@ -5,6 +5,7 @@ const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
 const INVENTORY_PANEL_SCENE := preload("res://scenes/Game/Inventory/inventory_panel.tscn")
 const EscapeQTE = preload("res://scenes/Game/Game_House/escape_qte.gd")
 const TintinDuelState = preload("res://scenes/Game/Tintin_Duel/tintin_duel.gd")
+const CHURCH_RITUAL_SCENE := preload("res://scenes/Game/Church - Minigame/ChurchRitual.tscn")
 const DEFAULT_GAMEPLAY_CONFIG: TintinGameplayConfig = preload("res://resources/gameplay/gameplay_config.tres")
 const MAX_ESCAPES := 3
 ## Al volver de la casa el jugador aparece junto a la puerta; este margen evita
@@ -23,6 +24,9 @@ var transition_started := false
 var _game_state = null
 var _door_enabled := false
 var _city_forcejeo_active := false
+var _church_ritual_active := false
+var _near_church_entrance := false
+var _church_ritual: Node
 var _near_city_pickups: Dictionary[StringName, TintinInventoryPickup] = {}
 var _pickup_prompt: TintinPickupPrompt
 
@@ -38,7 +42,12 @@ func _ready() -> void:
 	_build_pickup_prompt()
 	_setup_escape_qte()
 	_update_hearts()
+	city.church_entrance.body_entered.connect(_on_church_body_entered)
+	city.church_entrance.body_exited.connect(_on_church_body_exited)
+	if _game_state != null:
+		_game_state.tintin_repel_ended.connect(_on_tintin_repel_ended)
 	_apply_night_state()
+	_update_church_access()
 	_arm_door.call_deferred()
 
 
@@ -81,6 +90,7 @@ func _collect_city_pickup() -> bool:
 		_game_state == null
 		or transition_started
 		or _city_forcejeo_active
+		or _church_ritual_active
 		or _defeat_layer != null
 	):
 		return false
@@ -113,6 +123,8 @@ func _on_pickup_input(event: InputEvent) -> bool:
 		return false
 	if key_event.physical_keycode != KEY_E:
 		return false
+	if _start_church_ritual():
+		return true
 	return _collect_city_pickup()
 
 
@@ -124,6 +136,15 @@ func _build_pickup_prompt() -> void:
 
 func _refresh_pickup_prompt() -> void:
 	if _pickup_prompt == null:
+		return
+	if _game_state != null and bool(_game_state.get("church_wave_pending")):
+		if _near_church_entrance:
+			_pickup_prompt.show_prompt("E: iniciar el ritual")
+		else:
+			_pickup_prompt.show_prompt(
+				"Oleada %d: busca el punto de acceso en la ciudad."
+				% TintinDuelState.wave_number
+			)
 		return
 	for pickup in _near_city_pickups.values():
 		if not is_instance_valid(pickup) or not pickup.is_available():
@@ -152,6 +173,95 @@ func _apply_night_state() -> void:
 		main_character.global_position = city.get_house_exit_position()
 		_set_spawn_at_house_exit(false)
 	city.activate_night(main_character)
+	if float(_game_state.get("tintin_repel_remaining")) > 0.0:
+		city.repel_tintin()
+
+
+func _update_church_access() -> void:
+	var enabled := (
+		_game_state != null
+		and _is_night()
+		and bool(_game_state.get("church_wave_pending"))
+	)
+	city.set_church_access_enabled(enabled)
+	if not enabled:
+		_near_church_entrance = false
+	_refresh_pickup_prompt()
+
+
+func _on_church_body_entered(body: Node2D) -> void:
+	if body != main_character or _game_state == null:
+		return
+	if not bool(_game_state.get("church_wave_pending")):
+		return
+	_near_church_entrance = true
+	_refresh_pickup_prompt()
+
+
+func _on_church_body_exited(body: Node2D) -> void:
+	if body != main_character:
+		return
+	_near_church_entrance = false
+	_refresh_pickup_prompt()
+
+
+func _start_church_ritual() -> bool:
+	if (
+		not _near_church_entrance
+		or _game_state == null
+		or not bool(_game_state.get("church_wave_pending"))
+		or _church_ritual_active
+		or _city_forcejeo_active
+		or _defeat_layer != null
+	):
+		return false
+
+	_church_ritual_active = true
+	main_character.set_physics_process(false)
+	_pickup_prompt.hide_prompt()
+	city.pause_for_church_ritual()
+	_church_ritual = CHURCH_RITUAL_SCENE.instantiate()
+	_church_ritual.connect("ritual_finished", _on_church_ritual_finished)
+	add_child(_church_ritual)
+	return true
+
+
+func _on_church_ritual_finished(won: bool) -> void:
+	_church_ritual_active = false
+	if _church_ritual != null:
+		_church_ritual.queue_free()
+		_church_ritual = null
+	main_character.set_physics_process(true)
+
+	if not won:
+		city.resume_after_church_ritual()
+		_refresh_pickup_prompt()
+		_pickup_prompt.show_confirmation("El ritual falló. Tintín sigue cerca.")
+		return
+
+	if _game_state == null or not _game_state.complete_church_wave():
+		push_warning("The church ritual succeeded without an active church wave.")
+		city.resume_after_church_ritual()
+		_refresh_pickup_prompt()
+		return
+
+	var completed_wave := TintinDuelState.wave_number
+	TintinDuelState.last_result = &"victory"
+	TintinDuelState.cleared_wave = completed_wave
+	TintinDuelState.next_wave = completed_wave + 1
+	_update_church_access()
+	_game_state.repel_tintin_for(GameState.CHURCH_REPEL_SECONDS)
+	city.repel_tintin()
+	var repel_seconds := int(GameState.CHURCH_REPEL_SECONDS)
+	_pickup_prompt.show_confirmation(
+		"Ritual completado: Tintín se aleja por %d segundos. Vuelve a la casa."
+		% repel_seconds
+	)
+
+
+func _on_tintin_repel_ended() -> void:
+	if _is_night() and not _church_ritual_active:
+		city.resume_tintin_chase()
 
 
 func _unhandled_input(event: InputEvent) -> void:
