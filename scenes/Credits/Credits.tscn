@@ -72,36 +72,39 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("4_6aloj")
 theme_override_font_sizes/font_size = 16
-text = "Equipo de Desarrollo
+text = "EL TINTÍN
+
+Equipo de desarrollo
 Niko Benítez
 Maite Terán
 Nestor Santillan
 Pedro Avila
 
-Arte y Escenarios
+Guion, adaptación y diseño narrativo
+Niko Benítez
+Maite Terán
+Nestor Santillan
+Pedro Avila
+
+Arte y escenarios
 Sprites y escenarios propios del equipo
 Recursos seleccionados de itch.io (Game Assets)
+
+Audio y efectos de sonido
+Recursos gratuitos seleccionados de itch.io (Game Assets)
+
+Autores y licencias de recursos de terceros: ver README.md
 
 Leyenda
 Inspirado en la leyenda del Tintín (El Tin), relato popular de la costa
 ecuatoriana, en especial de Manabí y Guayas.
-
-Guion, adaptación y diseño narrativo:
-Niko Benítez
-Maite Terán
-Nestor Santillan
-Pedro Avila
-
-Audio y Efectos de Sonido
-Recursos gratuitos seleccionados de itch.io (Game Assets)
 
 Agradecimientos
 Universidad ESPOL
 PyWeekend 19na Edición · Leyendas urbanas del Ecuador
 A quienes probaron el juego y acompañaron el proceso
 
-Hecho con
-Godot 4 Engine"
+Hecho con Godot 4 Engine"
 horizontal_alignment = 1
 autowrap_mode = 3
 
