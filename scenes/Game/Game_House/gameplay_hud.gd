@@ -3,6 +3,7 @@ class_name TintinGameplayHUD
 
 signal restart_selected
 signal menu_selected
+signal credits_selected
 signal defense_item_selected(defense_id: StringName)
 
 const PIXEL_FONT = preload("res://scenes/Game/Ryhtm-Minigame/PressStart2P-Regular.ttf")
@@ -218,6 +219,12 @@ func show_ending(title_text: String, body_text: String) -> void:
 	_menu_button.custom_minimum_size = Vector2(62.0, 24.0)
 	_menu_button.pressed.connect(func() -> void: menu_selected.emit())
 	buttons.add_child(_menu_button)
+
+	var credits_button := Button.new()
+	credits_button.text = "CRÉDITOS"
+	credits_button.custom_minimum_size = Vector2(80.0, 24.0)
+	credits_button.pressed.connect(func() -> void: credits_selected.emit())
+	buttons.add_child(credits_button)
 
 	_restart_button.grab_focus()
 	_ending_panel.visible = true

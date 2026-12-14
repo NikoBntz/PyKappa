@@ -11,6 +11,7 @@ const INTRO_TEXT := "Tras celebrar sus 18 años en el pueblo, cae la noche..."
 const CITY_GAME := "res://scenes/Game/Game/game.tscn"
 const DUEL_SCENE := "res://scenes/Game/Tintin_Duel/tintin_duel.tscn"
 const MAIN_MENU_SCENE := "res://scenes/MainMenu/MainMenu.tscn"
+const CREDITS_SCENE := "res://scenes/Credits/Credits.tscn"
 const DAY_EXIT_MESSAGE := "Aún es de día. La noche todavía no ha caído."
 const NIGHT_FADE_DURATION := 0.6
 const NIGHT_WAKE_MESSAGE := "La noche ha caído. La puerta ya está abierta."
@@ -192,6 +193,7 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.restart_selected.connect(_on_restart_selected)
 	_hud.menu_selected.connect(_on_menu_selected)
+	_hud.credits_selected.connect(_on_credits_selected)
 
 	_pickup_prompt = TintinPickupPrompt.new()
 	_pickup_prompt.name = "PickupPromptLayer"
@@ -727,6 +729,11 @@ func _on_restart_selected() -> void:
 func _on_menu_selected() -> void:
 	_reset_duel_session()
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+
+func _on_credits_selected() -> void:
+	_reset_duel_session()
+	get_tree().change_scene_to_file(CREDITS_SCENE)
 
 
 func _reset_duel_session() -> void:
