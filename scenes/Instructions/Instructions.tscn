@@ -3,8 +3,12 @@
 [ext_resource type="Script" uid="uid://cdi1dylwji2br" path="res://scenes/Instructions/instructions.gd" id="1_6k25c"]
 [ext_resource type="Texture2D" uid="uid://cmxf4n0ceu1qd" path="res://sprites/UI/fondo_menu.png" id="2_u5his"]
 [ext_resource type="FontFile" uid="uid://b8dir670lejep" path="res://scenes/MainMenu/AlegreyaSans-Bold.ttf" id="3_c57p3"]
+[ext_resource type="Texture2D" uid="uid://ch7wdopyersiw" path="res://sprites/UI/Instructions/instruction1 (2).png" id="4_7qf16"]
 [ext_resource type="FontFile" uid="uid://co7khwc6xcr6r" path="res://scenes/MainMenu/AlegreyaSans-Regular.ttf" id="4_52gu8"]
+[ext_resource type="Texture2D" uid="uid://cr37ga6mooxhk" path="res://sprites/UI/Instructions/instruction2.png" id="5_3hnkm"]
 [ext_resource type="Texture2D" uid="uid://mppssxki38y3" path="res://sprites/UI/back_icon.png" id="5_u5his"]
+[ext_resource type="Texture2D" uid="uid://7dooordvv0vu" path="res://sprites/UI/Instructions/instruction3(2).png" id="6_y3yst"]
+[ext_resource type="Texture2D" uid="uid://cs1vt54cibvbs" path="res://sprites/UI/Instructions/instruction4.jpeg" id="7_1siny"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y8we5"]
 bg_color = Color(0, 0, 0, 0.85882354)
@@ -80,6 +84,7 @@ layout_mode = 2
 [node name="CardImage" type="TextureRect" parent="MainVBox/CardsRow/Card1/VBoxContainer" unique_id=972698461]
 custom_minimum_size = Vector2(190, 150)
 layout_mode = 2
+texture = ExtResource("4_7qf16")
 expand_mode = 1
 stretch_mode = 6
 
@@ -101,13 +106,14 @@ layout_mode = 2
 [node name="CardImage" type="TextureRect" parent="MainVBox/CardsRow/Card2/VBoxContainer" unique_id=1193041006]
 custom_minimum_size = Vector2(190, 150)
 layout_mode = 2
+texture = ExtResource("5_3hnkm")
 expand_mode = 1
 stretch_mode = 6
 
 [node name="CardCaption" type="Label" parent="MainVBox/CardsRow/Card2/VBoxContainer" unique_id=1418723615]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Completa cada prueba antes de que acabe el tiempo."
+text = "Reúne lo necesario y enfréntalo"
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -122,13 +128,14 @@ layout_mode = 2
 [node name="CardImage" type="TextureRect" parent="MainVBox/CardsRow/Card3/VBoxContainer" unique_id=1861197861]
 custom_minimum_size = Vector2(190, 150)
 layout_mode = 2
+texture = ExtResource("6_y3yst")
 expand_mode = 1
 stretch_mode = 6
 
 [node name="CardCaption" type="Label" parent="MainVBox/CardsRow/Card3/VBoxContainer" unique_id=1768481336]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Completa cada prueba antes de que acabe el tiempo."
+text = "Completa cada prueba antes de que acabe el tiempo"
 horizontal_alignment = 1
 autowrap_mode = 2
 
@@ -143,13 +150,15 @@ layout_mode = 2
 [node name="CardImage" type="TextureRect" parent="MainVBox/CardsRow/Card4/VBoxContainer" unique_id=1954441699]
 custom_minimum_size = Vector2(190, 150)
 layout_mode = 2
+texture = ExtResource("7_1siny")
 expand_mode = 1
 stretch_mode = 6
 
 [node name="CardCaption" type="Label" parent="MainVBox/CardsRow/Card4/VBoxContainer" unique_id=1533497590]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Muévete e interactúa."
+text = "Muévete e interactúa
+"
 horizontal_alignment = 1
 autowrap_mode = 2
 
