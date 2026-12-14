@@ -82,21 +82,26 @@ Arte y Escenarios
 Sprites y escenarios propios del equipo
 Recursos seleccionados de itch.io (Game Assets)
 
-Historia y Folclore
-Inspirado en relatos y tradiciones de la costa ecuatoriana
-Guion, adaptación y diseño narrativo: Niko Benítez
+Leyenda
+Inspirado en la leyenda del Tintín (El Tin), relato popular de la costa
+ecuatoriana, en especial de Manabí y Guayas.
+
+Guion, adaptación y diseño narrativo:
+Niko Benítez
 Maite Terán
 Nestor Santillan
 Pedro Avila
 
 Audio y Efectos de Sonido
-Recursos seleccionados de itch.io (Game Assets)
-
-Hecho con
-Godot 4 Engine
+Recursos gratuitos seleccionados de itch.io (Game Assets)
 
 Agradecimientos
-A quienes probaron el juego y acompañaron el proceso"
+Universidad ESPOL
+PyWeekend 19na Edición · Leyendas urbanas del Ecuador
+A quienes probaron el juego y acompañaron el proceso
+
+Hecho con
+Godot 4 Engine"
 horizontal_alignment = 1
 autowrap_mode = 3
 
